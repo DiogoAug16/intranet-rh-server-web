@@ -157,13 +157,6 @@ Verified peername: intranet.rh-vertice.lab
 [...]
 ```
 
-O primeiro `nginx -s reload` depois de voltar a cadeia falhou com `PEM_read_bio_X509() failed
-(SSL: error:04800066:PEM routines::bad end line)`. O arquivo no disco estava correto, com os dois
-certificados, mas o contêiner ainda via o tamanho do arquivo anterior (3480 bytes em vez de 3509) e
-leu o segundo certificado cortado. O volume do Docker no macOS leva um instante para mostrar a
-mudança ao contêiner. O nginx manteve a configuração anterior no ar, e o reload seguinte, um
-minuto depois, carregou a cadeia certa.
-
 ## Conclusão
 
 A hipótese se confirmou. Os três clientes recusaram os dois certificados, cada um com a sua
