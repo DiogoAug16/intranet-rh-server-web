@@ -49,7 +49,7 @@ git check-ignore -v app/.env
 ```
 
 No navegador, fizemos login e conferimos o cookie `sessao` e seus atributos nas ferramentas de
-desenvolvedor (F12 → Aplicativo → Cookies, no Edge).
+desenvolvedor (F12 → Aplicativo → Cookies).
 
 ## Evidência
 
@@ -93,17 +93,17 @@ Etapa 7 concluída: a verificação passou.
 
 ### No navegador
 
-Fizemos login como `teste` no Edge e abrimos F12 → Aplicativo → Cookies →
+Fizemos login como `teste` no navegador e abrimos F12 → Aplicativo → Cookies →
 `https://intranet.rh-vertice.lab`.
 
-![Ferramentas de desenvolvedor do Edge com o cookie sessao: HttpOnly e Seguro marcados, SameSite Strict e data de expiração](img/etapa-07-cookie-devtools.png)
+![Ferramentas de desenvolvedor do navegador com o cookie sessao: HttpOnly e Seguro marcados, SameSite Strict e data de expiração](img/etapa-07-cookie-devtools.png)
 
-*Figura 1: cookie `sessao` nas ferramentas de desenvolvedor do Edge, com o valor completo no
+*Figura 1: cookie `sessao` nas ferramentas de desenvolvedor do navegador, com o valor completo no
 painel de baixo.*
 
 Cada coluna da captura corresponde a um atributo que a app definiu no `Set-Cookie`:
 
-| Coluna no Edge | Valor na captura | O que o atributo faz |
+| Coluna no navegador | Valor na captura | O que o atributo faz |
 |---|---|---|
 | Domínio | `intranet.rh-vertice.lab` | A app não define `Domain`, então o cookie vale só para esse host |
 | Caminho | `/` | O navegador envia o cookie em todas as rotas do site |
@@ -128,7 +128,7 @@ nova, e é isso que o token forjado do terminal mostra.
 
 Para conferir a captura, recalculamos o HMAC do corpo da Figura 1 dentro do contêiner da app, que
 recebe a chave do `app/.env`, sem mostrar a chave na tela. O resultado é igual à assinatura que o
-Edge mostra:
+navegador mostra:
 
 ```text
 $ docker compose exec app python -c "import hmac, hashlib; from config import CHAVE_SESSAO; print(hmac.new(CHAVE_SESSAO, b'eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY0NjY3ODF9', hashlib.sha256).hexdigest() == '3b8259d65488eeba0e0c32e69ab3ced910f936d80b47c615186e364b694c6a2d')"
@@ -147,7 +147,7 @@ complemento, então o valor da Figura 1 aparece sem aspas.
 
 A hipótese se confirmou. O `Set-Cookie` saiu com `HttpOnly`, `Max-Age=1800`, `SameSite=strict` e
 `Secure`, e o arquivo de cookies marcou a linha com `#HttpOnly_`. O token válido abriu a página
-como `teste1`. No Edge, as ferramentas de desenvolvedor mostram o cookie `sessao` com HttpOnly e
+como `teste1`. No navegador, as ferramentas de desenvolvedor mostram o cookie `sessao` com HttpOnly e
 Seguro marcados, SameSite `Strict` e data de expiração (Figura 1). O token da captura decodifica
 para o usuário `teste` com vencimento 30 minutos depois do login, e a assinatura dele confere com
 a chave da app.

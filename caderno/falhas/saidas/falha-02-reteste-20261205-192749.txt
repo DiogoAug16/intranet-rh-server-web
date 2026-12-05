@@ -1,0 +1,16 @@
+# falha-02 (reteste)
+# Data e hora: 05/12/2026 19:27:49
+
+$ openssl x509 -in servidor/certs/cadeia.pem -noout -issuer
+issuer=O=RH Vertice, CN=RH Vertice Intermediaria
+
+$ openssl verify -x509_strict -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt ca/intermediaria/servidor.crt
+ca/intermediaria/servidor.crt: OK
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
+200
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null | grep -E "CONNECTION|Peer certificate|Verification"
+CONNECTION ESTABLISHED
+Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
+Verification: OK

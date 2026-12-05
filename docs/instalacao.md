@@ -142,12 +142,11 @@ qualquer certificado importado no navegador deixa de valer.
 
 ## Como usar
 
-1. Instale `ca/raiz/raiz.crt` como autoridade confiável no navegador do laboratório, sem
-   desativar nenhuma verificação. No Firefox, o caminho é Configurações → Privacidade e
-   segurança → Certificados → Ver certificados → Autoridades → Importar. Chrome e Edge usam o
-   repositório do sistema: Autoridades de Certificação Raiz Confiáveis no Windows (`certmgr.msc`),
-   Acesso às Chaves no macOS e, no Linux, Configurações → Privacidade e segurança → Segurança →
-   Gerenciar certificados.
+1. Instale `ca/raiz/raiz.crt` como autoridade confiável, sem desativar nenhuma verificação. A
+   maioria dos navegadores usa o repositório do sistema: Autoridades de Certificação Raiz
+   Confiáveis no Windows (`certmgr.msc`), Acesso às Chaves no macOS e o gerenciador de
+   certificados no Linux. Navegadores com repositório próprio têm a mesma opção nas
+   configurações de privacidade e segurança, em Certificados → Autoridades → Importar.
 2. Abra `https://intranet.rh-vertice.lab`, crie um usuário e faça login.
 3. Envie um arquivo. A app guarda o arquivo cifrado em `app/dados/arquivos/<usuário>/`, e ele
    só volta legível pelo link de download.

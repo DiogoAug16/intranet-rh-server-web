@@ -1,6 +1,6 @@
 # Falha 2: intermediária sem pathLen e sem keyUsage
 
-- Data e hora:
+- Data e hora: 05/12/2026, 19:09 (injeção) e 19:27 (reteste)
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -11,8 +11,8 @@ Clientes diferentes validam de formas diferentes.
 
 Esperamos que o `openssl verify` comum aceite a cadeia, porque sem `-x509_strict` o OpenSSL
 trata a falta de keyUsage numa CA como permissão para qualquer uso. Com `-x509_strict`, ele deve
-recusar a intermediária por falta de keyUsage. O curl deve aceitar, como o `verify` comum, e os
-navegadores, que aplicam regras mais rígidas, podem recusar. Sem pathLen, a intermediária fraca
+recusar a intermediária por falta de keyUsage. O curl deve aceitar, como o `verify` comum, e o
+navegador, que aplica regras mais rígidas, pode recusar. Sem pathLen, a intermediária fraca
 também poderia assinar outra CA abaixo dela.
 
 ## Injeção
@@ -44,25 +44,59 @@ docker compose exec nginx nginx -s reload
 curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
 ```
 
-No Edge e no Safari, abrimos `https://intranet.rh-vertice.lab` numa janela anônima.
+No navegador, abrimos `https://intranet.rh-vertice.lab` numa janela anônima.
 
 ## Evidência
 
-<!-- Capturas: salve cada imagem em caderno/falhas/img/ com o nome abaixo e troque este
-comentário pelas linhas de imagem:
-![descrição da captura](img/falha-02-edge.png)
-![descrição da captura](img/falha-02-safari.png)
--->
+### No terminal
 
-<!-- Cole a saída dos comandos e as capturas dos navegadores. -->
+Saída copiada do terminal (`saidas/falha-02-20261205-190924.txt`). Os trechos abaixo vêm da saída
+sem edição; `[...]` marca linhas omitidas.
+
+```text
+Certificate is to be certified until Dec  5 23:08:59 2027 GMT (365 days)
+[...]
+X509v3 Basic Constraints: 
+    CA:TRUE
+
+$ openssl verify -CAfile raiz/raiz.crt -untrusted intermediaria/fraca.crt intermediaria/servidor_fraca.crt
+intermediaria/servidor_fraca.crt: OK
+
+$ openssl verify -x509_strict -CAfile raiz/raiz.crt -untrusted intermediaria/fraca.crt intermediaria/servidor_fraca.crt
+O=RH Vertice, CN=intranet.rh-vertice.lab
+error 85 at 0 depth lookup: Missing Authority Key Identifier
+CN=Intermediaria Fraca
+error 92 at 1 depth lookup: CA cert does not include key usage extension
+CN=Intermediaria Fraca
+error 85 at 1 depth lookup: Missing Authority Key Identifier
+CN=Intermediaria Fraca
+error 86 at 1 depth lookup: Missing Subject Key Identifier
+error intermediaria/servidor_fraca.crt: verification failed
+
+$ curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
+<!doctype html>
+[...]
+  <title>Intranet RH Vértice</title>
+[...]
+```
+
+O `x509 -ext basicConstraints,keyUsage` mostrou só `CA:TRUE`: a intermediária fraca não tem
+`pathlen` nem `keyUsage`.
+
+### No navegador
+
+O navegador abriu a página normalmente, sem nenhum aviso. Ele só pediu um certificado de
+cliente, como em todo acesso, porque o nginx faz esse pedido no handshake por causa do mTLS do
+`/admin`.
+
+### Resultado de cada cliente
 
 | Cliente | Aceita a cadeia fraca? | Mensagem |
 |---|---|---|
-| `openssl verify` | | |
-| `openssl verify -x509_strict` | | |
-| curl | | |
-| Edge | | |
-| Safari | | |
+| `openssl verify` | Sim | `intermediaria/servidor_fraca.crt: OK` |
+| `openssl verify -x509_strict` | Não | `error 92: CA cert does not include key usage extension`, mais os erros 85 e 86 |
+| curl | Sim | Baixou a página inicial |
+| Navegador | Sim | Abriu a página sem aviso |
 
 ## Correção
 
@@ -81,10 +115,46 @@ cd ..
 openssl verify -x509_strict -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt \
   ca/intermediaria/servidor.crt
 curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
+openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -x509_strict \
+  -verify_return_error -brief </dev/null
 ```
 
-<!-- Cole a saída do reteste. -->
+Saída de `saidas/falha-02-reteste-20261205-192749.txt`, sem edição; `[...]` marca linhas omitidas:
+
+```text
+$ openssl x509 -in servidor/certs/cadeia.pem -noout -issuer
+issuer=O=RH Vertice, CN=RH Vertice Intermediaria
+
+$ openssl verify -x509_strict -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt ca/intermediaria/servidor.crt
+ca/intermediaria/servidor.crt: OK
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
+200
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null | grep -E "CONNECTION|Peer certificate|Verification"
+CONNECTION ESTABLISHED
+Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
+Verification: OK
+```
 
 ## Conclusão
 
-<!-- A hipótese se confirmou? Por quê? -->
+A hipótese se confirmou em parte. O `openssl verify` comum e o curl aceitaram a cadeia fraca, e o
+`openssl verify -x509_strict` recusou, como previmos. O navegador, que esperávamos mais rígido,
+também aceitou.
+
+O navegador e o curl seguem o algoritmo de validação do X.509, que só confere o `keyCertSign`
+quando a extensão `keyUsage` existe. Sem a extensão, a chave vale para qualquer uso, e basta o
+`CA:TRUE`. A validação estrita cobra também o que a CA deveria ter colocado no certificado: o
+`keyUsage` com `keyCertSign` (erro 92) e os identificadores de chave AKI e SKI (erros 85 e 86).
+
+A mesma cadeia passou num cliente e foi barrada em outro, então a proteção não pode depender de
+quem valida. Sem `pathlen`, a intermediária fraca pode assinar outra CA abaixo dela, e os clientes
+que aceitaram esta cadeia aceitariam também um certificado dessa sub-CA para qualquer site. Na
+intermediária correta, `pathlen:0` e o `keyUsage` limitam o que ela assina, seja qual for o
+cliente.
+
+No reteste, com a cadeia de volta à intermediária da etapa 3, a validação estrita passou: o
+`verify -x509_strict` deu `OK`, e o `s_client` com `-x509_strict` conectou ao servidor com
+`Verification: OK`. A intermediária correta tem tudo o que o modo estrito cobra, então ela passa
+nos clientes comuns e nos estritos.

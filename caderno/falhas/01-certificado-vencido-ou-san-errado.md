@@ -11,9 +11,9 @@ Erro em curl, navegador e `s_client`, com mensagens diferentes.
 
 Esperamos que os três clientes recusem os dois certificados, cada um com a sua mensagem.
 Para o certificado vencido, o curl deve dizer `certificate has expired`, o `s_client` deve dar o
-mesmo erro e o Chrome deve mostrar `NET::ERR_CERT_DATE_INVALID`. Para o SAN errado, o curl deve
+mesmo erro e o navegador deve mostrar `NET::ERR_CERT_DATE_INVALID`. Para o SAN errado, o curl deve
 dizer que nenhum nome alternativo confere com o host, o `s_client` deve acusar
-`hostname mismatch` e o Chrome deve mostrar `NET::ERR_CERT_COMMON_NAME_INVALID`.
+`hostname mismatch` e o navegador deve mostrar `NET::ERR_CERT_COMMON_NAME_INVALID`.
 
 ## Injeção
 
@@ -96,16 +96,16 @@ Verify return code: 62 (hostname mismatch)
 
 ### No navegador
 
-Com cada certificado no ar, abrimos `https://intranet.rh-vertice.lab` no Edge, que já confia na
+Com cada certificado no ar, abrimos `https://intranet.rh-vertice.lab` no navegador, que já confia na
 nossa raiz desde a etapa 5.
 
-![Edge com "Sua conexão não é privada" e o código NET::ERR_CERT_DATE_INVALID para intranet.rh-vertice.lab](img/falha-01-navegador-vencido.png)
+![Navegador com "Sua conexão não é privada" e o código NET::ERR_CERT_DATE_INVALID para intranet.rh-vertice.lab](img/falha-01-navegador-vencido.png)
 
-*Figura 1: Edge com o certificado vencido no servidor.*
+*Figura 1: navegador com o certificado vencido no servidor.*
 
-![Edge com "Sua conexão não é privada" e o código NET::ERR_CERT_COMMON_NAME_INVALID para intranet.rh-vertice.lab](img/falha-01-navegador-san-errado.png)
+![Navegador com "Sua conexão não é privada" e o código NET::ERR_CERT_COMMON_NAME_INVALID para intranet.rh-vertice.lab](img/falha-01-navegador-san-errado.png)
 
-*Figura 2: Edge com o certificado emitido para `outro.rh-vertice.lab`.*
+*Figura 2: navegador com o certificado emitido para `outro.rh-vertice.lab`.*
 
 As duas páginas têm o mesmo título, "Sua conexão não é privada", e o mesmo aviso. O que muda é o
 código abaixo do aviso: `NET::ERR_CERT_DATE_INVALID` para o vencido e
@@ -118,7 +118,7 @@ causa atrás de uma mensagem genérica; o código fica para quem precisa diagnos
 |---|---|---|
 | curl | `(60) SSL certificate problem: certificate has expired` | `(60) SSL: no alternative certificate subject name matches target host name` |
 | `s_client` | `verify error:num=10:certificate has expired` | `verify error:num=62:hostname mismatch` |
-| Edge | `NET::ERR_CERT_DATE_INVALID` (Figura 1) | `NET::ERR_CERT_COMMON_NAME_INVALID` (Figura 2) |
+| Navegador | `NET::ERR_CERT_DATE_INVALID` (Figura 1) | `NET::ERR_CERT_COMMON_NAME_INVALID` (Figura 2) |
 
 ## Correção
 
@@ -167,8 +167,7 @@ minuto depois, carregou a cadeia certa.
 ## Conclusão
 
 A hipótese se confirmou. Os três clientes recusaram os dois certificados, cada um com a sua
-mensagem. O Edge mostrou os mesmos códigos que previmos para o Chrome, porque os dois usam o mesmo
-motor (Chromium).
+mensagem, e o navegador mostrou os códigos que previmos.
 
 Nos dois casos, a assinatura estava correta: os dois certificados foram emitidos pela nossa
 intermediária, e o `s_client` subiu a cadeia até a raiz sem erro (`depth=2` e `depth=1` com

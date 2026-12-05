@@ -398,8 +398,8 @@ Para medir direto, cadastre um usuário novo.
 
 Verificamos as etapas 7 e 8 no navegador e no disco:
 
-- Etapa 7: nas ferramentas de desenvolvedor (aba Armazenamento no Firefox, Aplicativo no
-  Chrome e no Edge), o cookie `sessao` mostra `Secure`, `HttpOnly` e `SameSite`. Um token alterado com
+- Etapa 7: nas ferramentas de desenvolvedor do navegador (aba Armazenamento ou Aplicativo), o
+  cookie `sessao` mostra `Secure`, `HttpOnly` e `SameSite`. Um token alterado com
   `falhas/falha7_token.py` volta para a tela de login.
 - Etapa 8: `xxd app/dados/arquivos/<usuário>/<arquivo>.bin | head` mostra só bytes ilegíveis.
   Mude um byte do `.bin` e o download falha.

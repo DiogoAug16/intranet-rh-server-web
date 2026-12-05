@@ -169,19 +169,19 @@ Etapa 5 concluída: a verificação passou.
 
 ### No navegador
 
-Com a raiz instalada no repositório de confiança do sistema, o Edge abriu
+Com a raiz instalada no repositório de confiança do sistema, o navegador abriu
 `https://intranet.rh-vertice.lab` sem aviso. Pelo cadeado da barra de endereços, abrimos o
 visualizador de certificados.
 
-![Visualizador de certificados do Edge para intranet.rh-vertice.lab: emitido pela RH Vertice Intermediaria, válido de 05/12/2026 a 03/06/2027](img/etapa-05-cadeado.png)
+![Visualizador de certificados do navegador para intranet.rh-vertice.lab: emitido pela RH Vertice Intermediaria, válido de 05/12/2026 a 03/06/2027](img/etapa-05-cadeado.png)
 
-*Figura 1: aba Geral do visualizador de certificados do Edge, com o certificado que o nginx
+*Figura 1: aba Geral do visualizador de certificados do navegador, com o certificado que o nginx
 apresentou no handshake.*
 
 A aba Geral mostra os campos do bloco TBS (*to be signed*) que identificam o certificado, mais
 duas impressões digitais que o próprio navegador calcula:
 
-| Campo no Edge | Valor na captura | Campo do X.509 |
+| Campo no navegador | Valor na captura | Campo do X.509 |
 |---|---|---|
 | Emitido para | CN `intranet.rh-vertice.lab`, O `RH Vertice` | Subject (titular) |
 | Emitido por | CN `RH Vertice Intermediaria`, O `RH Vertice` | Issuer (emissor) |
@@ -189,11 +189,11 @@ duas impressões digitais que o próprio navegador calcula:
 | Impressões digitais SHA-256 | `9d619dd9...41f7` (certificado) e `cdbed172...2b05` (chave pública) | Não fazem parte do certificado |
 
 O emissor é a intermediária, que assinou o certificado na etapa 3. O nginx envia o servidor e a
-intermediária no `cadeia.pem`, e o Edge completou o caminho com a raiz que instalamos. Antes de
+intermediária no `cadeia.pem`, e o navegador completou o caminho com a raiz que instalamos. Antes de
 mostrar a conexão como segura, o navegador fez as verificações descritas em
 [O que o cliente confere](../../docs/funcionamento.md#o-que-o-cliente-confere):
 
-- Assinatura: o Edge recalculou o hash do TBS e conferiu a assinatura com a chave pública da
+- Assinatura: o navegador recalculou o hash do TBS e conferiu a assinatura com a chave pública da
   intermediária; depois fez o mesmo com a intermediária e a raiz. Se alguém trocasse a chave
   pública do servidor, o hash do TBS mudaria e a assinatura da intermediária deixaria de conferir.
 - Validade: a data da conexão está entre `notBefore` e `notAfter`.
@@ -201,14 +201,14 @@ mostrar a conexão como segura, o navegador fez as verificações descritas em
   e `localhost`.
 - Uso: o Extended Key Usage traz `TLS Web Server Authentication` (`serverAuth`).
 
-O Edge mostra as datas no fuso da máquina (UTC−4), e o OpenSSL mostra em GMT: 05:51:48 na captura
+O navegador mostra as datas no fuso da máquina (UTC−4), e o OpenSSL mostra em GMT: 05:51:48 na captura
 é o mesmo instante que 09:51:48 GMT no certificado. De 05/12/2026 a 03/06/2027 são os 180 dias que a
 ficha define para o servidor.
 
 As impressões digitais são o SHA-256 do certificado inteiro (em DER) e o SHA-256 da chave pública.
 Basta mudar um bit da entrada para o hash dar outro resultado, então duas impressões iguais indicam
 o mesmo certificado. Recalculamos as duas no terminal a partir do `cadeia.pem`, cujo
-primeiro certificado é o do servidor, e elas batem com a Figura 1. Ou seja, o Edge recebeu o
+primeiro certificado é o do servidor, e elas batem com a Figura 1. Ou seja, o navegador recebeu o
 certificado que a etapa 3 emitiu:
 
 ```text
@@ -220,11 +220,11 @@ SHA2-256(stdin)= cdbed17217c1d4ae19eb07858a2464ef49b5eb9cb759f5cd760ddb4ee7a72b0
 ```
 
 Depois importamos o `admin.p12` e abrimos `/admin`. O nginx pede certificado de cliente em todo
-handshake (`ssl_verify_client optional`), então o Edge mostrou a janela de escolha do certificado.
+handshake (`ssl_verify_client optional`), então o navegador mostrou a janela de escolha do certificado.
 
-![Área administrativa aberta no Edge com o certificado do admin, mostrando CN=admin,O=RH Vertice e os usuários cadastrados](img/etapa-05-admin.png)
+![Área administrativa aberta no navegador com o certificado do admin, mostrando CN=admin,O=RH Vertice e os usuários cadastrados](img/etapa-05-admin.png)
 
-*Figura 2: área administrativa aberta no Edge com o certificado do admin.*
+*Figura 2: área administrativa aberta no navegador com o certificado do admin.*
 
 No TLS 1.3, o cliente responde ao pedido do servidor com duas mensagens. A *Certificate* leva o
 certificado do admin. A *CertificateVerify* leva uma assinatura ECDSA P-256, feita com a chave
@@ -266,8 +266,8 @@ mostrou o DN `CN=admin,O=RH Vertice`. Com o descartável revogado na etapa 4, re
 consultou a CRL e recusou o certificado antes de a requisição chegar à app. O `touch` falhou com
 `Read-only file system`, então o contêiner não consegue alterar as chaves.
 
-No Edge, com a raiz instalada no sistema e sem nenhuma verificação desativada, o site abriu com a
+No navegador, com a raiz instalada no sistema e sem nenhuma verificação desativada, o site abriu com a
 conexão segura (Figura 1). O certificado foi emitido pela intermediária e vale 180 dias, como pede
 a ficha, e as impressões digitais da captura batem com as do `cadeia.pem`. Com o `admin.p12`
-importado, o Edge apresentou o certificado do admin, e a área administrativa abriu com o DN dele
+importado, o navegador apresentou o certificado do admin, e a área administrativa abriu com o DN dele
 (Figura 2).

@@ -1,0 +1,56 @@
+# falha-02
+# Data e hora: 05/12/2026 19:09:24
+# Saída copiada do terminal, rodada de dentro de ca/ na branch falha-2
+# O HTML que o curl recebeu foi encurtado; [...] marca as linhas omitidas.
+
+$ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out intermediaria/fraca.key
+$ openssl req -config openssl.cnf -new -key intermediaria/fraca.key -subj "/CN=Intermediaria Fraca" -out intermediaria/fraca.csr
+$ openssl ca -config openssl.cnf -name ca_raiz -batch -notext -days 365 -extfile <(echo "basicConstraints=CA:TRUE") \
+  -in intermediaria/fraca.csr -out intermediaria/fraca.crt
+$ openssl x509 -in intermediaria/fraca.crt -noout -ext basicConstraints,keyUsage
+Using configuration from openssl.cnf
+Enter pass phrase for raiz/raiz.key:
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+commonName            :ASN.1 12:'Intermediaria Fraca'
+Certificate is to be certified until Dec  5 23:08:59 2027 GMT (365 days)
+
+Write out database with 1 new entries
+Database updated
+X509v3 Basic Constraints: 
+    CA:TRUE
+
+$ openssl x509 -req -in intermediaria/servidor.csr -CA intermediaria/fraca.crt -CAkey intermediaria/fraca.key -days 180 \
+  -copy_extensions copy -extfile <(echo "extendedKeyUsage=serverAuth") -out intermediaria/servidor_fraca.crt
+Certificate request self-signature ok
+subject=O=RH Vertice, CN=intranet.rh-vertice.lab
+
+$ openssl verify -CAfile raiz/raiz.crt -untrusted intermediaria/fraca.crt intermediaria/servidor_fraca.crt
+$ openssl verify -x509_strict -CAfile raiz/raiz.crt -untrusted intermediaria/fraca.crt intermediaria/servidor_fraca.crt
+intermediaria/servidor_fraca.crt: OK
+O=RH Vertice, CN=intranet.rh-vertice.lab
+error 85 at 0 depth lookup: Missing Authority Key Identifier
+CN=Intermediaria Fraca
+error 92 at 1 depth lookup: CA cert does not include key usage extension
+CN=Intermediaria Fraca
+error 85 at 1 depth lookup: Missing Authority Key Identifier
+CN=Intermediaria Fraca
+error 86 at 1 depth lookup: Missing Subject Key Identifier
+error intermediaria/servidor_fraca.crt: verification failed
+
+$ cat intermediaria/servidor_fraca.crt intermediaria/fraca.crt > ../servidor/certs/cadeia.pem
+$ docker compose exec nginx nginx -s reload
+$ curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
+2026/12/05 23:09:24 [notice] 168#168: signal process started
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intranet RH Vértice</title>
+[...]
+      <h1>Intranet RH Vértice</h1>
+      <p class="suave">Entre com seu usuário para acessar contracheques e documentos do RH.</p>
+[...]
+</html>

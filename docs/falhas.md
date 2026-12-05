@@ -7,7 +7,7 @@ reteste, e os comandos exatos ficam na entrada da falha em [`caderno/falhas/`](.
 | # | Falha | Como injetar | Evidência esperada |
 |---|---|---|---|
 | 1 | Certificado vencido ou SAN errado | Emitir com datas passadas ou com outro domínio | curl, navegador e `s_client` recusam, cada um com sua mensagem |
-| 2 | Intermediária sem pathLen e keyUsage | Criar outra intermediária sem restrições | `openssl verify` aceita e `-x509_strict` recusa; navegadores divergem |
+| 2 | Intermediária sem pathLen e keyUsage | Criar outra intermediária sem restrições | `openssl verify`, curl e navegador aceitam; `-x509_strict` recusa |
 | 3 | Certificado de cliente revogado | `./ca/revogar.sh clientes/admin.crt` | `/admin` recusado; medimos o tempo até a rejeição |
 | 4 | TLS antigo e suítes CBC | Liberar TLS 1.0 a 1.2 no `nginx.conf` | `testssl.sh` mostra os protocolos antigos; a correção volta ao 1.3 |
 | 5 | Senhas em MD5 e SHA-256 sem sal | `./scripts/falhas.sh 5` | Milhões de tentativas por segundo contra poucas no Argon2id |
@@ -52,8 +52,7 @@ dois critérios da validação: a restrição (`pathlen`) e a finalidade (`keyUs
 - **Injeção:** criar uma intermediária só com `CA:TRUE`, emitir por ela o certificado do servidor
   e colocar essa cadeia no nginx.
 - **O que observar:** clientes diferentes validam de formas diferentes. O `openssl verify` comum
-  aceita a cadeia, o `-x509_strict` recusa por falta de keyUsage, e os navegadores podem divergir
-  entre si.
+  aceita a cadeia, e o curl e o navegador também; o `-x509_strict` recusa por falta de keyUsage.
 - **Correção:** voltar o `cadeia.pem` para o certificado da etapa 3 e a intermediária correta, e
   recarregar o nginx.
 - **Comandos:** [`caderno/falhas/02-intermediaria-sem-restricoes.md`](../caderno/falhas/02-intermediaria-sem-restricoes.md)
