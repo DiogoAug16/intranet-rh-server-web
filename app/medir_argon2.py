@@ -19,7 +19,7 @@ print("|---|---|---|---|---|---|")
 
 resultados = []
 for m in (256, 512, 1024):
-    for t in (1, 2, 3):
+    for t in (1, 2, 3, 4):
         for p in (1, 2):
             ph = PasswordHasher(time_cost=t, memory_cost=m * 1024, parallelism=p)
             tempos = []
@@ -33,7 +33,7 @@ for m in (256, 512, 1024):
 
 t, m, p, mediana = min(resultados, key=lambda r: abs(r[3] - META_MS))
 print(f"\nMais próxima de {META_MS} ms: t={t}, m={m} MiB, p={p} ({mediana:.0f} ms)")
-print(f"No app.py: PasswordHasher(time_cost={t}, memory_cost={m} * 1024, parallelism={p})")
+print(f"Em app/seguranca/senhas.py: PasswordHasher(time_cost={t}, memory_cost={m} * 1024, parallelism={p})")
 
 # Mesma senha, dois hashes diferentes, porque cada hash usa um salt aleatório
 ph = PasswordHasher(time_cost=t, memory_cost=m * 1024, parallelism=p)

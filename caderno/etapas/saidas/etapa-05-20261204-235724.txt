@@ -1,0 +1,253 @@
+# etapa-05
+# Data e hora: 04/12/2026 23:57:24
+# Usuário: diogoaugusto · Máquina: MacBook-Air · Darwin arm64
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ docker compose -f servidor/docker-compose.yml up -d --build
+ Image servidor-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 562B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 479B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 293B done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#6 DONE 0.0s
+
+#7 [3/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [5/6] COPY app/app.py app/medir_argon2.py ./
+#10 CACHED
+
+#11 [6/6] COPY app/templates templates/
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:c9e7ad42ce511301534f2509934ccf2f20ca9a3ebe8690cdd32e2d480aa0cb2f done
+#12 exporting config sha256:559047e3112017c0613c89053a7a17f0fafbbf8b5cc414b23ba40f3c947ee65d done
+#12 exporting attestation manifest sha256:db453c8674157640a7fbc7ebee16462ab18780429cd9efe213e1326ab46b8e7b done
+#12 exporting manifest list sha256:1ad82453466b13b447e84b914d3e66da42701f767b3122cffbe08161b476ef97 done
+#12 naming to docker.io/library/servidor-app:latest done
+#12 unpacking to docker.io/library/servidor-app:latest done
+#12 DONE 0.0s
+
+#13 resolving provenance for metadata file
+#13 DONE 0.0s
+ Image servidor-app Built 
+ Container servidor-app-1 Running 
+ Container servidor-nginx-1 Running 
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -brief </dev/null
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Peer Temp Key: X25519, 253 bits
+DONE
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+CONNECTED(00000005)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+---
+SSL handshake has read 7 bytes and written 225 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.2
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.2
+    Cipher    : 0000
+    Session-ID: 
+    Session-ID-ctx: 
+    Master-Key: 
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1796443045
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -groups secp384r1 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:ssl/record/rec_layer_s3.c:910:SSL alert number 40
+CONNECTED(00000005)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group NID: 0
+---
+SSL handshake has read 7 bytes and written 411 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:ssl/record/rec_layer_s3.c:910:SSL alert number 40
+CONNECTED(00000005)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group NID: 0
+---
+SSL handshake has read 7 bytes and written 1582 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ curl -sI --cacert ca/raiz/raiz.crt $URL/ | grep -i strict-transport
+Strict-Transport-Security: max-age=31536000
+
+$ curl -sI http://intranet.rh-vertice.lab/ | head -1
+HTTP/1.1 301 Moved Permanently
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt $URL/admin
+403
+
+$ curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/clientes/admin.key $URL/admin
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Admin · Intranet RH Vértice</title>
+</head>
+<body>
+  
+<h1>Área administrativa</h1>
+<p>Certificado do cliente: CN=admin,O=RH Vertice</p>
+
+<h2>Usuários cadastrados</h2>
+<ul>
+  
+</ul>
+
+</body>
+</html>
+$ docker compose -f servidor/docker-compose.yml exec -T nginx touch /etc/nginx/certs/teste
+touch: /etc/nginx/certs/teste: Read-only file system
+
+$ docker run --rm --add-host intranet.rh-vertice.lab:host-gateway drwetter/testssl.sh:3.2 --quiet --color 0 -p -s -f -E $URL
+WARNING: The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested
+
+ Start 2026-12-05 03:57:35        -->> 0.250.250.254:443 (intranet.rh-vertice.lab) <<--
+
+ A record via:           /etc/hosts 
+ rDNS (0.250.250.254):   host.orb.internal.
+
+ Service detected:       HTTP
+ intranet.rh-vertice.lab:443 appeared to support TLS 1.3 ONLY. Thus switched automagically from
+ "/home/testssl/bin/openssl.Linux.x86_64" to "/usr/bin/openssl".
+
+ Testing protocols via sockets except NPN+ALPN 
+
+ SSLv2      not offered (OK)
+ SSLv3      not offered (OK)
+ TLS 1      not offered
+ TLS 1.1    not offered
+ TLS 1.2    not offered
+ TLS 1.3    offered (OK): final
+ NPN/SPDY   There's no such thing as NPN on TLS 1.3-only hosts
+ ALPN/HTTP2 http/1.1 (offered)
+
+ Testing cipher categories 
+
+ NULL ciphers (no encryption)                      not offered (OK)
+ Anonymous NULL Ciphers (no authentication)        not offered (OK)
+ Export ciphers (w/o ADH+NULL)                     not offered (OK)
+ LOW: 64 Bit + DES, RC[2,4], MD5 (w/o export)      not offered (OK)
+ Triple DES Ciphers / IDEA                         not offered
+ Obsoleted CBC ciphers (AES, ARIA etc.)            not offered
+ Strong encryption (AEAD ciphers) with no FS       not offered
+ Forward Secrecy strong encryption (AEAD ciphers)  offered (OK)
+
+
+ Testing robust forward secrecy (FS) -- omitting Null Authentication/Encryption, 3DES, RC4 
+
+ FS is offered (OK)           TLS_AES_256_GCM_SHA384 TLS_AES_128_GCM_SHA256 
+ KEMs offered                 None
+ Elliptic curves offered:     prime256v1 X25519 
+ TLS 1.3 sig_algs offered:    ECDSA+SHA256 
+
+
+ Testing ciphers per protocol via OpenSSL plus sockets against the server, ordered by encryption strength 
+
+Hexcode  Cipher Suite Name (OpenSSL)       KeyExch.   Encryption  Bits     Cipher Suite Name (IANA/RFC)
+-----------------------------------------------------------------------------------------------------------------------------
+SSLv2
+ - 
+SSLv3
+ - 
+TLSv1
+ - 
+TLSv1.1
+ - 
+TLSv1.2
+ - 
+TLSv1.3
+ x1302   TLS_AES_256_GCM_SHA384            ECDH 253   AESGCM      256      TLS_AES_256_GCM_SHA384                             
+ x1301   TLS_AES_128_GCM_SHA256            ECDH 253   AESGCM      128      TLS_AES_128_GCM_SHA256                             
+
+ Done 2026-12-05 03:57:59 [  34s] -->> 0.250.250.254:443 (intranet.rh-vertice.lab) <<--
+
+

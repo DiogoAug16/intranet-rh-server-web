@@ -2,9 +2,26 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Intranet RH Vértice{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='estilo.css') }}">
 </head>
 <body>
-  {% block conteudo %}{% endblock %}
+  <header class="barra">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <span class="marca-icone" aria-hidden="true">RH</span>
+      <span>Vértice <small>Intranet</small></span>
+    </a>
+    <nav class="menu" aria-label="Menu principal">
+      {% block menu %}{% endblock %}
+    </nav>
+    {% block perfil %}{% endblock %}
+  </header>
+
+  <main class="conteudo">
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="rodape">RH Vértice · Ambiente de laboratório com dados sintéticos</footer>
 </body>
 </html>

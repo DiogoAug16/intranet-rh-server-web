@@ -10,8 +10,8 @@ import time
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-# Mesmos parâmetros do app/app.py
-ph = PasswordHasher(time_cost=4, memory_cost=512 * 1024, parallelism=2)
+# Mesmos parâmetros do app/seguranca/senhas.py
+ph = PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
 
 PALAVRAS = ["senha", "admin", "brasil", "vertice", "rh", "qwerty", "futebol", "amor", "flamengo", "palmeiras",
             "corinthians", "abc", "mudar", "bemvindo", "intranet", "teste", "login", "empresa", "familia", "jesus"]

@@ -1,0 +1,131 @@
+# etapa-02
+# Data e hora: 05/12/2026 00:14:36
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ ./ca/criar_ca.sh
+A CA já existe. Para recriar, apague ca/raiz e ca/intermediaria.
+
+$ head -1 ca/raiz/raiz.key ca/intermediaria/intermediaria.key
+==> ca/raiz/raiz.key <==
+-----BEGIN ENCRYPTED PRIVATE KEY-----
+
+==> ca/intermediaria/intermediaria.key <==
+-----BEGIN ENCRYPTED PRIVATE KEY-----
+
+$ openssl x509 -in ca/raiz/raiz.crt -noout -subject -dates -ext basicConstraints,keyUsage
+subject=O=RH Vertice, CN=RH Vertice Raiz
+notBefore=Dec  5 03:55:42 2026 GMT
+notAfter=Dec  5 03:55:42 2038 GMT
+X509v3 Basic Constraints: critical
+    CA:TRUE
+X509v3 Key Usage: critical
+    Certificate Sign, CRL Sign
+
+$ openssl x509 -in ca/intermediaria/intermediaria.crt -noout -text
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            20:eb:e8:d2:ea:0e:8d:41:5a:0c:6b:a3:66:19:eb:0a
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: O=RH Vertice, CN=RH Vertice Raiz
+        Validity
+            Not Before: Dec  5 03:55:42 2026 GMT
+            Not After : Dec  4 03:55:42 2032 GMT
+        Subject: O=RH Vertice, CN=RH Vertice Intermediaria
+        Subject Public Key Info:
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (4096 bit)
+                Modulus:
+                    c7:58:4f:59:ff:0b:a7:5b:e5:5a:47:b6:08:5a:93:43:
+                    eb:ae:7d:82:1d:d1:32:f2:4a:26:0a:9a:20:50:58:d5:
+                    d7:36:d2:0d:1f:b9:0d:60:f4:fd:f3:be:74:eb:63:2f:
+                    fa:fe:fe:4f:df:ec:99:03:92:8c:d5:32:e7:d1:2b:24:
+                    7f:96:5f:cd:5a:71:4b:03:07:87:5b:11:10:44:8f:cb:
+                    40:4c:2b:c6:f7:2b:e3:df:01:6a:59:b5:5e:59:a9:23:
+                    c2:93:72:61:36:68:24:62:ec:c6:1b:16:0a:c9:bc:3b:
+                    06:66:13:86:6e:df:27:0a:50:24:33:c9:4c:a1:a7:a2:
+                    4d:cf:a2:b2:32:f9:8f:c6:3b:1b:86:7e:99:af:cb:c9:
+                    cb:05:1c:71:38:d2:7d:88:6b:27:70:9b:f4:d2:26:9b:
+                    9f:32:9f:69:82:ff:86:84:29:fb:f5:48:4a:53:f3:51:
+                    8b:d2:50:45:77:f4:53:85:99:2b:d3:33:d4:d5:1d:aa:
+                    59:5e:5e:61:3c:15:01:cc:3c:57:89:1a:b2:d4:5a:50:
+                    b8:32:d6:bb:af:df:e2:55:c4:fc:ad:72:6b:26:ff:d3:
+                    9a:31:dc:09:90:64:03:4e:43:5a:00:86:32:00:69:28:
+                    7c:60:94:8d:fb:f8:04:4b:06:0a:2b:6c:5f:c2:e9:97:
+                    61:eb:83:2b:e6:82:04:5b:18:b0:c7:bb:bf:fc:8a:05:
+                    f0:be:7f:63:65:c2:ab:36:76:31:c7:37:7c:78:88:bc:
+                    df:35:fc:39:d7:fe:0d:48:1a:26:dc:22:e8:dd:a9:33:
+                    bb:6d:ef:02:f8:be:74:a4:5c:62:5b:c1:ee:0c:49:6e:
+                    4d:da:49:69:98:3b:b8:2e:64:a0:63:99:c3:2a:95:bc:
+                    5d:2d:43:fa:c0:a3:c7:ac:1d:37:1d:cb:ff:91:9a:08:
+                    32:dc:a2:81:a5:a0:82:fd:2e:6f:fe:40:f9:91:8e:ab:
+                    39:73:87:ff:55:11:7d:e3:4b:f8:f2:a5:b4:4b:f7:cd:
+                    73:30:ba:78:1d:44:93:29:60:ef:ae:a7:83:82:32:be:
+                    ea:2a:58:2e:df:d5:c6:ba:9b:57:8b:10:9d:fd:07:d7:
+                    27:d9:9a:49:83:21:48:c5:41:07:48:a3:8b:37:b7:48:
+                    99:1a:b5:1d:85:e8:39:3b:d6:99:ed:73:08:82:41:91:
+                    d8:42:5e:5e:41:1d:ce:36:c2:83:6c:b6:b7:d2:b3:b3:
+                    fd:26:53:6b:7d:58:0d:97:c6:04:86:16:c5:93:5e:87:
+                    ec:1c:43:69:4a:ed:12:a0:ee:e4:09:1f:fc:af:84:0c:
+                    3a:5a:2c:b5:f7:c6:13:55:7c:a2:b5:39:0a:c3:27:91
+                Exponent: 65537 (0x10001)
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:TRUE, pathlen:0
+            X509v3 Key Usage: critical
+                Certificate Sign, CRL Sign
+            X509v3 Subject Key Identifier: 
+                DC:3D:A0:01:8E:21:73:AD:D6:42:BC:BF:1D:65:8B:3D:96:28:56:5F
+            X509v3 Authority Key Identifier: 
+                18:8C:CA:78:29:C0:85:51:2B:3D:FA:38:85:14:36:8C:DF:41:F5:80
+            X509v3 CRL Distribution Points: 
+                Full Name:
+                  URI:http://intranet.rh-vertice.lab/crl/raiz.crl
+
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        cd:ab:9c:5d:7e:8b:1d:74:f8:2a:e3:2d:be:3d:e2:99:e0:ed:05:f0:2c:e5:14:72:
+        06:55:93:a7:7c:f4:4f:66:28:59:16:fc:42:1d:09:1f:f8:a5:10:37:0b:c6:17:dc:
+        ba:3a:7a:7a:e8:d3:68:55:86:b9:ae:3d:47:02:fc:a8:01:97:6f:26:7c:e4:9d:7a:
+        b2:0f:0b:84:17:c0:15:a8:f9:e4:cf:57:7a:00:e3:97:8f:c3:0c:b3:0f:f1:bf:0a:
+        a5:dd:71:da:e9:67:10:29:5b:79:dc:07:4b:13:b5:62:3c:33:44:be:4a:df:76:56:
+        65:f4:99:2f:cb:45:b2:c2:45:e7:a8:d1:f8:a1:0b:51:16:75:04:c4:80:c8:0d:0b:
+        e2:c5:ba:5f:2b:ba:cc:d0:86:53:9c:1b:fc:29:08:15:99:bc:15:e6:9a:7c:25:f6:
+        1c:d3:ae:ee:46:e9:d3:90:28:b8:c7:e3:5f:7f:95:7a:fa:d4:aa:db:a7:43:89:66:
+        27:fd:80:45:70:96:06:79:73:fb:ba:c5:2f:4f:d1:43:3b:86:71:0a:94:96:61:32:
+        16:ed:ab:e2:53:c7:d7:c7:28:b6:fd:19:e8:51:d5:a2:b5:52:8b:89:6d:37:8e:cf:
+        d3:9b:69:4d:fb:d2:4c:96:4e:cb:29:ea:4f:84:d5:02:d7:77:7f:88:f5:c6:34:52:
+        c0:4c:88:1f:cf:44:3f:ea:49:e9:4f:d7:64:b7:12:18:5a:12:4d:fc:c0:08:75:ee:
+        dd:22:93:09:48:90:92:12:6d:b1:87:d8:6f:03:8f:a2:3f:47:e1:35:99:3e:8b:c4:
+        6c:b4:cd:d7:92:c8:d5:1f:7c:e9:d3:cc:1d:b8:7f:f0:14:00:75:fb:5a:d5:68:ce:
+        ca:56:91:59:82:a1:04:97:e8:8c:ca:e4:29:ea:9c:5b:d9:52:89:dd:52:e2:cd:e3:
+        2a:32:c8:29:07:77:c2:f0:b8:ba:8f:8b:bd:e4:3d:d4:9a:af:f5:65:2e:e9:05:fc:
+        91:54:57:39:8c:98:23:93:b0:6c:fe:b3:49:8d:ef:19:c0:e6:9f:91:61:04:24:e0:
+        5c:2a:be:e1:0a:e6:c5:5b:6c:7c:2b:6c:00:c8:ba:9f:b2:86:b2:52:ae:21:0f:2d:
+        c7:88:05:79:4f:f1:55:c5:84:76:59:1e:0a:29:34:f2:0e:41:01:5f:3b:2f:d3:8d:
+        be:2a:c4:49:10:54:bc:ad:31:4a:8d:5e:ff:5d:0a:6e:a8:35:9b:b2:37:6e:27:48:
+        6f:65:c3:2a:57:7b:47:f0:17:e3:1c:af:cb:7b:43:a8:8b:da:13:d4:a2:e0:64:1b:
+        eb:51:75:90:74:69:cc:0b
+
+$ openssl verify -CAfile ca/raiz/raiz.crt ca/intermediaria/intermediaria.crt
+ca/intermediaria/intermediaria.crt: OK
+
+$ ls servidor/certs
+cadeia.pem
+cas.pem
+crl
+crl.pem
+servidor.key
+
+== Verificação da etapa 2 ==
+  [ok]     raiz com CA:TRUE, keyCertSign e cRLSign
+  [ok]     intermediária com CA:TRUE, pathlen:0, keyCertSign e cRLSign
+  [ok]     raiz e intermediária em RSA 4096
+  [ok]     raiz com 12 anos (4383 dias)
+  [ok]     intermediária com 6 anos (2191 dias)
+  [ok]     chaves das CAs cifradas com senha
+  [ok]     openssl verify valida a intermediária
+  [ok]     chave da raiz fora de servidor/
+
+Etapa 2 concluída: a verificação passou.

@@ -1,7 +1,21 @@
 # Parte 2: falhas controladas
 
-Provocamos cada falha numa branch (`git switch -c falha-N`), a partir da versão estável já commitada.
-Em cada uma: hipótese no caderno → execução → evidência → correção → reteste.
+Provocamos cada falha numa branch própria (`git switch -c falha-N`), a partir da versão estável
+já commitada, no ciclo hipótese → execução → evidência → correção → reteste. Cada falha também
+tem uma entrada em `caderno/falhas/`, com os mesmos comandos e espaço para a evidência.
+
+| # | Falha | Como injetar | Evidência esperada |
+|---|---|---|---|
+| 1 | Certificado vencido ou SAN errado | Emitir com datas passadas ou com outro domínio | curl, navegador e `s_client` recusam, cada um com sua mensagem |
+| 2 | Intermediária sem pathLen e keyUsage | Criar outra intermediária sem restrições | `openssl verify` aceita e `-x509_strict` recusa; navegadores divergem |
+| 3 | Certificado de cliente revogado | `./ca/revogar.sh clientes/admin.crt` | `/admin` recusado; medimos o tempo até a rejeição |
+| 4 | TLS antigo e suítes CBC | Liberar TLS 1.0 a 1.2 no `nginx.conf` | `testssl.sh` mostra os protocolos antigos; a correção volta ao 1.3 |
+| 5 | Senhas em MD5 e SHA-256 sem sal | `falhas/falha5_dicionario.py` | Milhões de tentativas por segundo contra poucas no Argon2id |
+| 6 | Nonce repetido no AES-GCM | `falhas/falha6_nonce.py` | XOR dos cifrados = XOR dos textos; a segunda mensagem sai sem a chave |
+| 7 | Cookie e token desprotegidos | Tirar `Secure`/`HttpOnly`, servir por HTTP, token sem HMAC | Cookie visível no Wireshark; token forjado aceito sem HMAC |
+
+## Roteiro
+
 Rode os comandos de dentro de `ca/`, a não ser quando o passo indicar outra pasta.
 
 Atalho usado nos testes:
@@ -10,7 +24,7 @@ Atalho usado nos testes:
 URL=https://intranet.rh-vertice.lab
 ```
 
-## 1. Certificado expirado ou SAN errado
+### 1. Certificado expirado ou SAN errado
 
 ```bash
 # Vencido: mesma chave do servidor, datas no passado
@@ -32,7 +46,7 @@ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -ver
 
 Correção: `./emitir_servidor.sh` e reload.
 
-## 2. Intermediária sem pathLen e sem keyUsage
+### 2. Intermediária sem pathLen e sem keyUsage
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out intermediaria/fraca.key
@@ -49,7 +63,7 @@ openssl verify -x509_strict -CAfile raiz/raiz.crt -untrusted intermediaria/fraca
 O primeiro `verify` aceita e o `-x509_strict` recusa. Monte a cadeia (`servidor_fraca.crt` + `fraca.crt`)
 em `../servidor/certs/cadeia.pem`, recarregue o nginx e anote o que curl, Firefox e Chrome fazem.
 
-## 3. Certificado de cliente revogado
+### 3. Certificado de cliente revogado
 
 Deixe este laço rodando num terminal:
 
@@ -66,7 +80,7 @@ Em outro: `./revogar.sh clientes/admin.crt`. O tempo entre "CRL publicada" e o p
 
 Correção: emitir um certificado novo (`./emitir_cliente.sh admin`) e importar o `.p12` novo no navegador.
 
-## 4. TLS antigo e suítes CBC
+### 4. TLS antigo e suítes CBC
 
 Em `servidor/nginx.conf`, na branch:
 
@@ -77,24 +91,24 @@ ssl_ciphers ECDHE-ECDSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA:@SECLEVEL=0;
 
 `testssl.sh https://intranet.rh-vertice.lab` antes e depois. A correção é voltar para `ssl_protocols TLSv1.3;`.
 
-## 5. MD5 e SHA-256 sem sal
+### 5. MD5 e SHA-256 sem sal
 
 ```bash
 python3 falhas/falha5_dicionario.py   # da raiz do repositório
 ```
 
-## 6. Nonce reutilizado
+### 6. Nonce reutilizado
 
 ```bash
 python3 falhas/falha6_nonce.py
 ```
 
-## 7. Cookie e token desprotegidos
+### 7. Cookie e token desprotegidos
 
-Na branch, em `app/app.py`:
+Na branch:
 
-1. Tire `secure=True, httponly=True` do `set_cookie`.
-2. Em `criar_token`, troque `return f"{corpo}.{assinar(corpo)}"` por `return f"{corpo}."` (token sem HMAC)
+1. Em `app/rotas/contas.py`, tire `secure=True, httponly=True` do `set_cookie`.
+2. Em `app/seguranca/sessao.py`, no `criar_token`, troque `return f"{corpo}.{assinar(corpo)}"` por `return f"{corpo}."` (token sem HMAC)
    e, em `ler_token`, comente as duas linhas do `if not hmac.compare_digest(...)`.
 3. Em `servidor/docker-compose.yml`, adicione `ports: ["8080:5000"]` no serviço `app` para servir por HTTP
    (a porta 5000 do Mac costuma estar ocupada pelo AirPlay).

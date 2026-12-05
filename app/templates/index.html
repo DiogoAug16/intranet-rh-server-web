@@ -1,38 +1,86 @@
 {% extends "base.html" %}
 
+{% block menu %}
+  <a href="{{ url_for('inicio') }}" class="ativo" aria-current="page">Início</a>
+  <a href="{{ url_for('admin') }}">Administração</a>
+{% endblock %}
+
+{% block perfil %}
+  {% if usuario %}
+    <div class="perfil">
+      <span class="avatar" aria-hidden="true">{{ usuario[:2] | upper }}</span>
+      <span class="perfil-nome">Logado como {{ usuario }}</span>
+      <a class="botao botao-secundario" href="{{ url_for('sair') }}">Sair</a>
+    </div>
+  {% endif %}
+{% endblock %}
+
 {% block conteudo %}
-<h1>Intranet RH Vértice</h1>
+  {% if msg %}
+    <p class="alerta {{ 'alerta-erro' if erro else 'alerta-ok' }}" role="status">{{ msg }}</p>
+  {% endif %}
 
-{% if msg %}
-  <p><strong>{{ msg }}</strong></p>
-{% endif %}
+  {% if usuario %}
+    <section class="cabecalho-pagina">
+      <p class="rotulo">Meus documentos</p>
+      <h1>Olá, {{ usuario }}</h1>
+      <p class="suave">Holerites e documentos ficam cifrados no servidor, cada um com uma chave própria.</p>
+    </section>
 
-{% if usuario %}
-  <p>Logado como {{ usuario }} · <a href="{{ url_for('sair') }}">sair</a></p>
+    <div class="grade">
+      <section class="cartao">
+        <h2>Enviar documento</h2>
+        <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="formulario">
+          <label>Arquivo (até 10 MiB)
+            <input type="file" name="arquivo" required>
+          </label>
+          <button>Enviar</button>
+        </form>
+      </section>
 
-  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
-    <label>Arquivo <input type="file" name="arquivo" required></label>
-    <button>Enviar</button>
-  </form>
+      <section class="cartao">
+        <h2>Arquivos enviados</h2>
+        {% if arquivos %}
+          <ul class="lista-arquivos">
+            {% for nome in arquivos %}
+              <li>
+                <span>{{ nome }}</span>
+                <a class="botao botao-secundario" href="{{ url_for('download', nome=nome) }}">Baixar</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="suave">Nenhum arquivo enviado ainda.</p>
+        {% endif %}
+      </section>
+    </div>
+  {% else %}
+    <section class="cabecalho-pagina">
+      <p class="rotulo">Portal do colaborador</p>
+      <h1>Intranet RH Vértice</h1>
+      <p class="suave">Entre com seu usuário para acessar holerites e documentos do RH.</p>
+    </section>
 
-  <ul>
-    {% for nome in arquivos %}
-      <li><a href="{{ url_for('download', nome=nome) }}">{{ nome }}</a></li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <h2>Cadastro</h2>
-  <form method="post" action="{{ url_for('cadastro') }}">
-    <label>Usuário <input name="usuario" required></label>
-    <label>Senha <input name="senha" type="password" required></label>
-    <button>Cadastrar</button>
-  </form>
+    <div class="grade">
+      <section class="cartao">
+        <h2>Entrar</h2>
+        <form method="post" action="{{ url_for('login') }}" class="formulario">
+          <label>Usuário <input name="usuario" autocomplete="username" required></label>
+          <label>Senha <input name="senha" type="password" autocomplete="current-password" required></label>
+          <button>Entrar</button>
+        </form>
+      </section>
 
-  <h2>Login</h2>
-  <form method="post" action="{{ url_for('login') }}">
-    <label>Usuário <input name="usuario" required></label>
-    <label>Senha <input name="senha" type="password" required></label>
-    <button>Entrar</button>
-  </form>
-{% endif %}
+      <section class="cartao">
+        <h2>Criar conta</h2>
+        <form method="post" action="{{ url_for('cadastro') }}" class="formulario">
+          <label>Usuário <input name="usuario" autocomplete="username" required></label>
+          <label>Senha (mínimo de 8 caracteres)
+            <input name="senha" type="password" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button class="botao-secundario">Cadastrar</button>
+        </form>
+      </section>
+    </div>
+  {% endif %}
 {% endblock %}

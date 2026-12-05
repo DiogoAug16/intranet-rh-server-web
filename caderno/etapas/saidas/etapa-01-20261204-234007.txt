@@ -1,0 +1,45 @@
+# etapa-01
+# Data e hora: 04/12/2026 23:40:07
+# Usuário: diogoaugusto · Máquina: MacBook-Air · Darwin arm64
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ cat .gitignore
+# Chaves, certificados gerados e segredos não vão para o Git
+*.key
+*.p12
+.env
+ca/raiz/
+ca/intermediaria/
+ca/clientes/
+servidor/certs/
+app/dados/
+__pycache__/
+.venv/
+
+$ git status --short
+ M README.md
+ D caderno/01-ambiente-e-ficha.md
+?? caderno/etapa-01-ambiente-e-ficha.md
+?? caderno/etapa-02-ca.md
+?? caderno/etapa-03-certificados.md
+?? caderno/etapa-04-crl.md
+?? caderno/etapa-05-servidor-web.md
+?? caderno/etapa-06-login-argon2id.md
+?? caderno/etapa-07-sessao.md
+?? caderno/etapa-08-dados-em-repouso.md
+?? caderno/falha-01-certificado-vencido-ou-san-errado.md
+?? caderno/falha-02-intermediaria-sem-restricoes.md
+?? caderno/falha-03-certificado-de-cliente-revogado.md
+?? caderno/falha-04-tls-antigo-e-suites-cbc.md
+?? caderno/falha-05-md5-e-sha256-sem-sal.md
+?? caderno/falha-06-nonce-reutilizado.md
+?? caderno/falha-07-cookie-e-token-desprotegidos.md
+?? caderno/saidas/
+?? scripts/
+
+$ git check-ignore -v ca/raiz/raiz.key ca/intermediaria/intermediaria.key servidor/certs/servidor.key ca/clientes/admin.p12 app/.env
+.gitignore:5:ca/raiz/	ca/raiz/raiz.key
+.gitignore:6:ca/intermediaria/	ca/intermediaria/intermediaria.key
+.gitignore:8:servidor/certs/	servidor/certs/servidor.key
+.gitignore:7:ca/clientes/	ca/clientes/admin.p12
+.gitignore:4:.env	app/.env

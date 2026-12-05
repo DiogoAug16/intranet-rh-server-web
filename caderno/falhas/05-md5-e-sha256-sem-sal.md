@@ -1,0 +1,84 @@
+# Falha 5: senhas em MD5 e SHA-256 sem sal
+
+- Data e hora: 05/12/2026, 00:42
+- Autor(es): Diogo Augusto e Lucas Ribeiro
+
+## Evidência esperada pelo enunciado
+
+Um script próprio de dicionário mostrando as tentativas por segundo em cada esquema.
+
+## Hipótese
+
+Esperamos que MD5 e SHA-256 sem sal passem de um milhão de tentativas por segundo e achem as
+10 senhas em frações de segundo, já que todas estão no dicionário e, sem sal, cada hash calculado
+é comparado com a base inteira de uma vez. O Argon2id deve ficar perto de 2 tentativas por
+segundo, porque cada tentativa custa os ~500 ms da meta da ficha.
+
+## Execução
+
+Para rodar a falha e gravar a saída em `caderno/falhas/saidas/`: `./scripts/falhas.sh 5`.
+
+Rode a partir da raiz do repositório, com o venv ativo.
+
+```bash
+source .venv/bin/activate
+python3 falhas/falha5_dicionario.py
+```
+
+## Evidência
+
+Saída de `./scripts/falhas.sh 5`. Os trechos abaixo vêm da saída sem edição; `[...]`
+marca linhas omitidas.
+
+```text
+$ .venv/bin/python falhas/falha5_dicionario.py
+MD5             3,708,683 tentativas/s · 10 senhas achadas em 0.005 s
+SHA-256         4,166,016 tentativas/s · 10 senhas achadas em 0.005 s
+Argon2id              2.0 tentativas/s · dicionário inteiro levaria 2.7 h por usuário
+
+$ grep -n "PasswordHasher(" app/seguranca/senhas.py
+8:ph = PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
+```
+
+| Esquema | Tentativas por segundo | Senhas achadas |
+|---|---|---|
+| MD5 | 3,708,683 | 10 de 10, em 0,005 s |
+| SHA-256 sem sal | 4,166,016 | 10 de 10, em 0,005 s |
+| Argon2id (`t=1`, `m=1 GiB`, `p=1`) | 2,0 | amostra de 10 tentativas contra um usuário |
+
+Observação: a saída completa traz um traceback de `blake2b` e `blake2s`, que vem do Python
+instalado pelo pyenv na máquina, compilado sem essas funções. O script não usa blake2, e os
+resultados não dependem dele.
+
+## Correção
+
+A app guarda as senhas com Argon2id, com salt aleatório por senha:
+
+```bash
+grep -n "PasswordHasher(" app/seguranca/senhas.py
+```
+
+## Reteste
+
+A linha do Argon2id na mesma saída é o reteste: com o esquema que a app usa, o ataque cai de
+3,7 milhões para 2,0 tentativas por segundo.
+
+## Experimento extra para a arguição
+
+<!-- Mude memory_cost do PasswordHasher em falhas/falha5_dicionario.py (por exemplo, de 512 para
+256 MiB), anote antes qual deve ser a nova taxa e só então rode o script. -->
+
+## Conclusão
+
+A hipótese se confirmou. MD5 e SHA-256 sem sal passaram de 3,7 milhões de tentativas por segundo
+e acharam as 10 senhas em 0,005 s. Sem sal, cada hash calculado foi comparado com os 10 usuários de
+uma vez, então percorrer o dicionário custou o mesmo para quebrar um usuário ou todos.
+
+O Argon2id fez 2,0 tentativas por segundo, cerca de 1,9 milhão de vezes menos que o MD5. Isso dá
+uns 500 ms por tentativa, a meta da ficha. O dicionário de 20 mil senhas levaria 2,7 h para um único
+usuário, e como cada usuário tem um salt próprio, o atacante paga esse tempo de novo para cada um.
+
+MD5 e SHA-256 ficaram com taxas parecidas, e o SHA-256 saiu até um pouco mais rápido. Nos dois
+casos, o tempo do laço em Python pesa mais que o cálculo do hash, então a comparação que importa
+nesta falha é a ordem de grandeza contra o Argon2id.
+

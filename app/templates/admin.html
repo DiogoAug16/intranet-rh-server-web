@@ -1,15 +1,29 @@
 {% extends "base.html" %}
 
-{% block titulo %}Admin · Intranet RH Vértice{% endblock %}
+{% block titulo %}Administração · Intranet RH Vértice{% endblock %}
+
+{% block menu %}
+  <a href="{{ url_for('inicio') }}">Início</a>
+  <a href="{{ url_for('admin') }}" class="ativo" aria-current="page">Administração</a>
+{% endblock %}
 
 {% block conteudo %}
-<h1>Área administrativa</h1>
-<p>Certificado do cliente: {{ dn }}</p>
+  <section class="cabecalho-pagina">
+    <p class="rotulo">Acesso com certificado digital</p>
+    <h1>Área administrativa</h1>
+    <p class="suave">Certificado do cliente: <span class="etiqueta">{{ dn }}</span></p>
+  </section>
 
-<h2>Usuários cadastrados</h2>
-<ul>
-  {% for nome in usuarios %}
-    <li>{{ nome }}</li>
-  {% endfor %}
-</ul>
+  <section class="cartao">
+    <h2>Usuários cadastrados</h2>
+    {% if usuarios %}
+      <ul class="lista-arquivos">
+        {% for nome in usuarios %}
+          <li><span>{{ nome }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="suave">Nenhum usuário cadastrado.</p>
+    {% endif %}
+  </section>
 {% endblock %}

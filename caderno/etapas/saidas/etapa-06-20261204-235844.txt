@@ -1,0 +1,125 @@
+# etapa-06
+# Data e hora: 04/12/2026 23:58:44
+# Usuário: diogoaugusto · Máquina: MacBook-Air · Darwin arm64
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ sysctl -n machdep.cpu.brand_string hw.memsize
+Apple M4
+17179869184
+
+$ docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'
+10 CPUs, 3124649984 bytes de RAM para o Docker
+
+$ docker compose -f servidor/docker-compose.yml run --rm -T app python medir_argon2.py
+ Container servidor-app-run-cd6ea8a8493c Creating 
+ Container servidor-app-run-cd6ea8a8493c Created 
+Hardware: Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.41 · 10 núcleos · 20 rodadas por combinação
+
+| t | m (MiB) | p | mediana (ms) | mín (ms) | máx (ms) |
+|---|---|---|---|---|---|
+| 1 | 256 | 1 | 112 | 111 | 167 |
+| 1 | 256 | 2 | 62 | 61 | 64 |
+| 2 | 256 | 1 | 220 | 219 | 232 |
+| 2 | 256 | 2 | 121 | 119 | 130 |
+| 3 | 256 | 1 | 330 | 327 | 357 |
+| 3 | 256 | 2 | 179 | 178 | 183 |
+| 1 | 512 | 1 | 237 | 236 | 257 |
+| 1 | 512 | 2 | 131 | 130 | 134 |
+| 2 | 512 | 1 | 466 | 462 | 479 |
+| 2 | 512 | 2 | 252 | 250 | 257 |
+| 3 | 512 | 1 | 691 | 687 | 711 |
+| 3 | 512 | 2 | 373 | 372 | 378 |
+| 1 | 1024 | 1 | 493 | 488 | 619 |
+| 1 | 1024 | 2 | 274 | 271 | 358 |
+| 2 | 1024 | 1 | 970 | 959 | 1166 |
+| 2 | 1024 | 2 | 527 | 522 | 604 |
+| 3 | 1024 | 1 | 1427 | 1413 | 1539 |
+| 3 | 1024 | 2 | 770 | 766 | 821 |
+
+Mais próxima de 500 ms: t=1, m=1024 MiB, p=1 (493 ms)
+No app.py: PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
+
+$argon2id$v=19$m=1048576,t=1,p=1$WBcumAewEMAhymcNE8XEEg$ILkfB7Nnt2JfJj/h2LG/yu+9JrzUPMydXHdMwuQt368
+$argon2id$v=19$m=1048576,t=1,p=1$zfgE88GhaVDZ7X1EMb2GEA$FG/VVl6dfT2t1+qMQpBlvz333psNg6aPZfw99oi9duY
+
+$ docker compose -f servidor/docker-compose.yml up -d --build
+ Image servidor-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 562B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 479B done
+#2 DONE 0.0s
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 1.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 10.98kB done
+#6 DONE 0.0s
+
+#7 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#7 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#7 DONE 0.0s
+
+#8 [2/6] WORKDIR /app
+#8 CACHED
+
+#9 [3/6] COPY requirements.txt .
+#9 CACHED
+
+#10 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [5/6] COPY app/app.py app/medir_argon2.py ./
+#11 DONE 0.0s
+
+#12 [6/6] COPY app/templates templates/
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:bc53094626e9ee936a25c221502639b2feaaf87320d77398b315d79cc7283ffb
+#13 exporting manifest sha256:bc53094626e9ee936a25c221502639b2feaaf87320d77398b315d79cc7283ffb done
+#13 exporting config sha256:2c9bcc5622bfb0e5ccca3afacf1e7c08424f253cce1a593c08ae8d1521d87ec1 done
+#13 exporting attestation manifest sha256:6de63d17b0621e7b10ec349d6a849dd822c5b7258bb1be2c87fb4a9aa31ea53f 0.0s done
+#13 exporting manifest list sha256:dfe5ef71d0ba86f6f9b594306ad3368be2d07ad8c22f44b712caca80ef3fdc3c done
+#13 naming to docker.io/library/servidor-app:latest done
+#13 unpacking to docker.io/library/servidor-app:latest 0.0s done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image servidor-app Built 
+ Container servidor-nginx-1 Running 
+ Container servidor-app-1 Recreate 
+ Container servidor-app-1 Recreated 
+ Container servidor-app-1 Starting 
+ Container servidor-app-1 Started 
+
+$ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/cadastro
+cadastro: 200
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+login: 0.498147s
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+login: 0.500044s
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+login: 0.493556s
+
+$ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste2&senha=senha12345" $URL/cadastro
+cadastro: 200
+
+$ docker compose -f servidor/docker-compose.yml exec -T app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
+teste1 $argon2id$v=19$m=1048576,t=1,p=1$+Xuaf1xFtH+wi/Kr0xaaWA$jztu2CYTi/wO9D7CWdJaOoaPgnbNUyfXN3vHoscYq0o
+teste2 $argon2id$v=19$m=1048576,t=1,p=1$7Bqbj7TvArawsYG76d/QsQ$txyBGUE6g2bUZPKBVh+ZmevN2DowFA7A0GGm7BIP+gc
