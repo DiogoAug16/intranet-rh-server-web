@@ -80,7 +80,8 @@ padding oracle, como o Lucky Thirteen. A ficha permite só TLS 1.3, que não tem
 - **Injeção:** liberar `TLSv1 TLSv1.1 TLSv1.2` no `nginx.conf` com suítes `ECDHE-ECDSA-AES*-SHA`
   e `@SECLEVEL=0`. Sem esse nível de segurança, o OpenSSL 3 recusa o TLS 1.0 mesmo liberado.
 - **O que observar:** o `testssl.sh` antes e depois da injeção, e o `s_client -tls1_2` conectando.
-- **Correção:** `git restore --source=main servidor/nginx.conf` e recarregar o nginx.
+- **Correção:** `git restore --source=main servidor/nginx.conf` e recriar o contêiner do nginx
+  (`docker compose up -d --force-recreate nginx`), que monta o arquivo antigo até ser recriado.
 - **Comandos:** [`caderno/falhas/04-tls-antigo-e-suites-cbc.md`](../caderno/falhas/04-tls-antigo-e-suites-cbc.md)
 
 ## 5. Senhas em MD5 e SHA-256 sem sal

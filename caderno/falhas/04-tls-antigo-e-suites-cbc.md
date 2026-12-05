@@ -1,6 +1,6 @@
 # Falha 4: versões antigas de TLS e suítes CBC
 
-- Data e hora:
+- Data e hora: 05/12/2026, 19:42
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -19,7 +19,7 @@ tudo abaixo do TLS 1.3 deve voltar a ser recusado.
 Rode a partir da raiz do repositório.
 
 ```bash
-testssl.sh -p -s https://intranet.rh-vertice.lab
+testssl.sh --quiet --color 0 -p -s https://intranet.rh-vertice.lab
 ```
 
 ## Injeção
@@ -37,30 +37,105 @@ ssl_ciphers ECDHE-ECDSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA:@SECLEVEL=0;
 
 ```bash
 docker compose exec nginx nginx -s reload
-testssl.sh -p -s https://intranet.rh-vertice.lab
-openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 -brief </dev/null
+testssl.sh --quiet --color 0 -p -s https://intranet.rh-vertice.lab
+openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -tls1_2 -brief </dev/null
 ```
+
+O `@SECLEVEL=0` é necessário porque o OpenSSL 3 recusa TLS 1.0 e 1.1 nos níveis de segurança
+padrão, mesmo com os protocolos liberados no `ssl_protocols`.
 
 ## Evidência
 
-<!-- Cole o resumo do testssl.sh antes e depois (protocolos e categorias de suítes) e a saída do s_client. -->
+Saída de `saidas/falha-04-20261205-194203.txt`. Os trechos abaixo vêm da saída sem edição; `[...]` marca
+linhas omitidas.
+
+Antes da injeção:
+
+```text
+ TLS 1      not offered
+ TLS 1.1    not offered
+ TLS 1.2    not offered
+ TLS 1.3    offered (OK): final
+[...]
+ Obsoleted CBC ciphers (AES, ARIA etc.)            not offered
+[...]
+ Forward Secrecy strong encryption (AEAD ciphers)  offered (OK)
+```
+
+Depois da injeção:
+
+```text
+ TLS 1      offered (deprecated)
+ TLS 1.1    offered (deprecated)
+ TLS 1.2    offered (OK)
+ TLS 1.3    offered (OK): final
+[...]
+ Obsoleted CBC ciphers (AES, ARIA etc.)            offered
+[...]
+ Forward Secrecy strong encryption (AEAD ciphers)  offered (OK)
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -tls1_2 -brief </dev/null
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.2
+Ciphersuite: ECDHE-ECDSA-AES256-SHA
+[...]
+Verification: OK
+```
+
+| | Antes | Depois da injeção |
+|---|---|---|
+| Protocolos oferecidos | TLS 1.3 | TLS 1.0, 1.1, 1.2 e 1.3 |
+| Suítes CBC obsoletas | Não | Sim |
+| `s_client -tls1_2` | Recusado | Conecta com `ECDHE-ECDSA-AES256-SHA` |
 
 ## Correção
 
 ```bash
 git restore --source=main servidor/nginx.conf
-docker compose exec nginx nginx -s reload
+docker compose up -d --force-recreate nginx
 ```
+
+O `git restore` grava um arquivo novo no lugar do `nginx.conf`, e o contêiner monta esse arquivo
+sozinho, preso ao arquivo antigo. Por isso a correção recria o contêiner do nginx em vez de só
+recarregá-lo.
 
 ## Reteste
 
 ```bash
-testssl.sh -p -s https://intranet.rh-vertice.lab
-openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 </dev/null   # tem que falhar
+testssl.sh --quiet --color 0 -p -s https://intranet.rh-vertice.lab
+openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -tls1_2 </dev/null   # tem que falhar
 ```
 
-<!-- Cole a saída do reteste. -->
+Saída do reteste, no mesmo arquivo; `[...]` marca linhas omitidas:
+
+```text
+ TLS 1      not offered
+ TLS 1.1    not offered
+ TLS 1.2    not offered
+ TLS 1.3    offered (OK): final
+[...]
+ Obsoleted CBC ciphers (AES, ARIA etc.)            not offered
+[...]
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -tls1_2 </dev/null
+[...]
+0063FD0A02000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+```
 
 ## Conclusão
 
-<!-- A hipótese se confirmou? Por quê? -->
+A hipótese se confirmou. Antes da injeção, o `testssl.sh` encontrou só o TLS 1.3 e nenhuma suíte
+CBC. Com duas linhas a mais no `nginx.conf`, o servidor passou a oferecer TLS 1.0 e 1.1, que o
+`testssl.sh` marca como `deprecated`, e suítes CBC obsoletas, e o `s_client -tls1_2` conectou com
+`ECDHE-ECDSA-AES256-SHA`. Com o `nginx.conf` restaurado, o servidor voltou a recusar tudo abaixo
+do TLS 1.3: o `s_client -tls1_2` recebeu o alerta 70 (`protocol version`).
+
+A suíte que o `s_client` negociou mostra o problema. `ECDHE-ECDSA-AES256-SHA` cifra com AES em
+modo CBC e autentica com HMAC-SHA1 separado da cifra; as suítes CBC já foram alvo de ataques de
+padding oracle, como o Lucky Thirteen. Nas suítes da ficha, o AES-GCM cifra e autentica junto
+(AEAD), e o TLS 1.3 nem tem suítes CBC. Oferecer versões antigas também abre espaço para um
+atacante forçar a negociação da versão mais fraca que os dois lados aceitam, por isso o servidor
+só deve oferecer o TLS 1.3.
+
+A configuração vale para todos os clientes de uma vez. Com as duas linhas da injeção, qualquer
+cliente antigo passa a conseguir conectar com cifras fracas, sem nenhum aviso no servidor; só uma
+varredura como a do `testssl.sh` mostra a diferença.
