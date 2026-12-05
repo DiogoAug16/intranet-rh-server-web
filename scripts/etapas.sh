@@ -1,20 +1,55 @@
 #!/usr/bin/env bash
 # Parte 1 do caderno: roda uma etapa, confere o resultado e grava tudo em caderno/etapas/saidas/.
 #
-# Uso: ./scripts/etapas.sh 1      (etapas 1 a 8, na ordem)
+# Uso: ./scripts/etapas.sh 1       (uma etapa, de 1 a 8)
+#      ./scripts/etapas.sh todas   (as que ainda não passaram, na ordem, até a primeira que falhar)
 #
-# O enunciado pede as etapas na ordem, e cada uma só termina quando a verificação passa.
-# Por isso a etapa N só roda depois que a N-1 passou, e a etapa só fica marcada como
-# concluída (caderno/etapas/saidas/.etapa-N.ok) quando todos os itens da verificação passam.
+# A etapa N só roda depois que a N-1 passou na verificação (marca caderno/etapas/saidas/.etapa-N.ok).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source scripts/comum.sh
+
+# pedir_senha VARIAVEL "descrição": lê sem mostrar na tela e exporta para os scripts de ca/
+pedir_senha() {
+  local s1 s2
+  while true; do
+    read -r -s -p "Senha $2: " s1 < /dev/tty; echo
+    read -r -s -p "Confirme a senha $2: " s2 < /dev/tty; echo
+    [ ${#s1} -ge 4 ] && [ "$s1" = "$s2" ] && break
+    echo "As senhas não conferem ou têm menos de 4 caracteres. Tente de novo."
+  done
+  export "$1=$s1"
+}
+
+if [ "${1:-}" = todas ]; then
+  # Pede só as senhas das etapas que ainda vão rodar: a 2 usa raiz e intermediária, a 3 e a 4 usam
+  # a intermediária e o .p12. A senha fica só no ambiente deste processo, nunca em arquivo.
+  PRIMEIRA=9
+  for i in 8 7 6 5 4 3 2 1; do
+    [ -e caderno/etapas/saidas/.etapa-$i.ok ] || PRIMEIRA=$i
+  done
+  [ "$PRIMEIRA" -le 2 ] && pedir_senha SENHA_RAIZ "da CA raiz"
+  if [ "$PRIMEIRA" -le 4 ]; then
+    pedir_senha SENHA_INTERMEDIARIA "da CA intermediária"
+    pedir_senha SENHA_P12 "dos arquivos .p12"
+  fi
+
+  for i in 1 2 3 4 5 6 7 8; do
+    if [ -e caderno/etapas/saidas/.etapa-$i.ok ]; then
+      echo "Etapa $i já concluída, pulando."
+      continue
+    fi
+    scripts/etapas.sh "$i" || exit 1
+  done
+  echo "As oito etapas passaram na verificação."
+  exit 0
+fi
 
 N=${1:?informe a etapa, ex.: ./scripts/etapas.sh 1}
 PASTA=caderno/etapas/saidas
 case "$N" in
   [1-8]) ;;
-  *) echo "Etapa desconhecida: $N (use 1 a 8)"; exit 1 ;;
+  *) echo "Etapa desconhecida: $N (use 1 a 8 ou todas)"; exit 1 ;;
 esac
 
 ANTERIOR=$((N - 1))
@@ -44,6 +79,11 @@ dias_entre() {
   python3 -c 'import ssl, sys; print(round((ssl.cert_time_to_seconds(sys.argv[2]) - ssl.cert_time_to_seconds(sys.argv[1])) / 86400))' "$1" "$2"
 }
 
+# Inverte um bit do último byte, que faz parte da tag do GCM, para simular um arquivo alterado no disco
+inverter_ultimo_bit() {
+  python3 -c "import sys; p = sys.argv[1]; b = bytearray(open(p, 'rb').read()); b[-1] ^= 1; open(p, 'wb').write(b)" "$1"
+}
+
 validade() {
   dias_entre "$(openssl x509 -in "$1" -noout -startdate | cut -d= -f2)" "$(openssl x509 -in "$1" -noout -enddate | cut -d= -f2)"
 }
@@ -65,7 +105,7 @@ verificar1() {
 etapa2() {
   rodar './ca/criar_ca.sh'
   rodar 'head -1 ca/raiz/raiz.key ca/intermediaria/intermediaria.key'
-  rodar 'openssl x509 -in ca/raiz/raiz.crt -noout -subject -dates -ext basicConstraints,keyUsage'
+  rodar 'openssl x509 -in ca/raiz/raiz.crt -noout -text'
   rodar 'openssl x509 -in ca/intermediaria/intermediaria.crt -noout -text'
   rodar 'openssl verify -CAfile ca/raiz/raiz.crt ca/intermediaria/intermediaria.crt'
   rodar 'ls servidor/certs'
@@ -88,7 +128,7 @@ etapa3() {
   rodar 'openssl x509 -in ca/intermediaria/servidor.crt -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage,crlDistributionPoints'
   rodar 'openssl x509 -in ca/intermediaria/servidor.crt -noout -text | grep -E "Public-Key|ASN1 OID|Signature Algorithm"'
   rodar 'openssl x509 -in ca/clientes/admin.crt -noout -subject -dates -ext extendedKeyUsage'
-  rodar 'openssl pkcs12 -in ca/clientes/admin.p12 -noout -info'
+  rodar "openssl pkcs12 -in ca/clientes/admin.p12 -noout -info ${SENHA_P12:+-passin env:SENHA_P12}"
   rodar 'openssl verify -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt ca/intermediaria/servidor.crt ca/clientes/admin.crt'
   rodar 'openssl crl2pkcs7 -nocrl -certfile servidor/certs/cadeia.pem | openssl pkcs7 -print_certs -noout'
 }
@@ -130,6 +170,8 @@ etapa5() {
     echo
     echo "(app/.env criado com chaves novas; os valores não entram na saída)"
   fi
+  # Criada aqui, com o dono do usuário; se faltar, o Docker cria como root e a app não escreve nela
+  mkdir -p app/dados
   rodar "$COMPOSE up -d --build"
   esperar_app
   rodar 'openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -brief </dev/null'
@@ -141,6 +183,7 @@ etapa5() {
   rodar 'curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -inform DER -noout -issuer -lastupdate -nextupdate'
   rodar 'curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt $URL/admin'
   rodar 'curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/clientes/admin.key $URL/admin'
+  rodar 'curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt --cert ca/clientes/descartavel.crt --key ca/clientes/descartavel.key $URL/admin'
   rodar "$COMPOSE exec -T nginx touch /etc/nginx/certs/teste"
   # Protocolos, suítes, curvas e forward secrecy: o que a ficha define.
   # Sem o testssl.sh instalado, usa a imagem Docker oficial dele.
@@ -164,6 +207,7 @@ verificar5() {
   conferir "CRL publicada por HTTP" 'curl -sf http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -inform DER -noout'
   conferir "/admin recusa quem não tem certificado (403)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --cacert ca/raiz/raiz.crt $URL/admin)" = 403 ]'
   conferir "/admin aceita o certificado do admin" 'curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/clientes/admin.key $URL/admin | grep -q "Área administrativa"'
+  conferir "nginx consulta a CRL: o descartável revogado na etapa 4 é recusado (400)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --cacert ca/raiz/raiz.crt --cert ca/clientes/descartavel.crt --key ca/clientes/descartavel.key $URL/admin)" = 400 ]'
   conferir "chaves em volume somente leitura" '! $COMPOSE exec -T nginx touch /etc/nginx/certs/teste'
   rm -f "$RELATORIO"
 }
@@ -176,8 +220,6 @@ etapa6() {
     rodar 'free -h'
   fi
   rodar "docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'"
-  rodar "$COMPOSE run --rm -T app python medir_argon2.py"
-  pausa "Coloque os valores escolhidos em PasswordHasher(...), no app/seguranca/senhas.py."
   rodar "$COMPOSE up -d --build"
   esperar_app
   rodar 'curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/cadastro'
@@ -189,7 +231,7 @@ etapa6() {
 }
 
 verificar6() {
-  # Dois usuários novos com a mesma senha, para medir com os parâmetros atuais do app.py
+  # Usuários novos, para o hash usar os parâmetros atuais do Argon2id
   local SUFIXO A B T
   SUFIXO=$(date +%H%M%S)
   A="verifica_a_$SUFIXO"
@@ -217,8 +259,8 @@ etapa7() {
   rodar 'curl -s -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login'
   rodar 'grep sessao $SESSAO'
   rodar 'curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/ | grep Logado'
-  rodar 'python3 falhas/falha7_token.py "$(grep sessao $SESSAO | awk "{print \$NF}")" teste2'
-  FORJADO=$(python3 falhas/falha7_token.py "$(grep sessao "$SESSAO" | awk '{print $NF}')" teste2 | tail -1 | awk '{print $NF}')
+  rodar 'python3 falhas/falha7_token.py "$(grep sessao $SESSAO | awk "{print \$NF}")" teste2 | tee $SESSAO.token'
+  FORJADO=$(awk 'END { print $NF }' "$SESSAO.token")
   rodar 'curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado'
   rodar 'git check-ignore -v app/.env'
 }
@@ -233,20 +275,20 @@ verificar7() {
 }
 
 etapa8() {
-  BIN=app/dados/arquivos/teste1/holerite.txt.bin
+  BIN=app/dados/arquivos/teste1/contracheque.txt.bin
   echo
   echo "# BIN=$BIN"
   rodar 'curl -s -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login'
-  rodar 'printf "Holerite sintetico de teste1: 5000 reais" > /tmp/holerite.txt'
-  rodar 'curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload'
+  rodar 'printf "Contracheque sintetico de teste1: 5000 reais" > /tmp/contracheque.txt'
+  rodar 'curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/contracheque.txt" $URL/upload'
   rodar 'xxd $BIN | head -5'
-  rodar 'grep -c "Holerite" $BIN'
+  rodar 'grep -c "Contracheque" $BIN'
   rodar 'cp $BIN /tmp/primeiro.bin'
-  rodar 'curl -s -o /dev/null -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload'
+  rodar 'curl -s -o /dev/null -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/contracheque.txt" $URL/upload'
   rodar 'cmp /tmp/primeiro.bin $BIN'
-  rodar 'curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt; echo'
-  rodar "python3 -c \"p='$BIN'; b=bytearray(open(p,'rb').read()); b[-1]^=1; open(p,'wb').write(b)\""
-  rodar 'curl -s -w "\nstatus: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt'
+  rodar 'curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt; echo'
+  rodar 'inverter_ultimo_bit $BIN'
+  rodar 'curl -s -w "\nstatus: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt | grep -oE "Arquivo alterado[^<]*|status: [0-9]+"'
   rodar 'git check-ignore -v app/.env'
 }
 
@@ -257,7 +299,7 @@ verificar8() {
   curl -s -o /dev/null -b "$SESSAO" --cacert ca/raiz/raiz.crt -F "arquivo=@$ARQ" "$URL/upload"
   conferir "conteúdo em disco ilegível" '[ -s $V ] && ! grep -q "verificacao" $V'
   conferir "download do arquivo íntegro devolve o original" 'curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/verifica.txt | cmp -s - $ARQ'
-  python3 -c "p='$V'; b=bytearray(open(p,'rb').read()); b[-1]^=1; open(p,'wb').write(b)"
+  inverter_ultimo_bit "$V"
   conferir "um byte alterado faz o download falhar" '[ "$(curl -s -o /dev/null -w "%{http_code}" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/verifica.txt)" = 500 ]'
   conferir "chave mestra fora do Git" 'git check-ignore -q app/.env'
 }

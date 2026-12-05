@@ -1,6 +1,6 @@
 # Etapa 3: certificados do servidor e do cliente
 
-- Data e hora: 05/12/2026, 00:14
+- Data e hora: 05/12/2026, 05:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -61,18 +61,18 @@ marca linhas omitidas.
 
 ```text
 $ ./ca/emitir_servidor.sh
-Certificate is to be certified until Jun  3 04:14:37 2027 GMT (180 days)
+Certificate is to be certified until Jun  3 09:51:48 2027 GMT (180 days)
 [...]
 
 $ ./ca/emitir_cliente.sh admin
-Certificate is to be certified until Feb  3 04:14:37 2027 GMT (60 days)
+Certificate is to be certified until Feb  3 09:51:48 2027 GMT (60 days)
 [...]
 
 $ openssl x509 -in ca/intermediaria/servidor.crt -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage,crlDistributionPoints
 subject=O=RH Vertice, CN=intranet.rh-vertice.lab
 issuer=O=RH Vertice, CN=RH Vertice Intermediaria
-notBefore=Dec  5 04:14:37 2026 GMT
-notAfter=Jun  3 04:14:37 2027 GMT
+notBefore=Dec  5 09:51:48 2026 GMT
+notAfter=Jun  3 09:51:48 2027 GMT
 X509v3 Key Usage: critical
     Digital Signature
 X509v3 Extended Key Usage: 
@@ -92,12 +92,12 @@ $ openssl x509 -in ca/intermediaria/servidor.crt -noout -text | grep -E "Public-
 
 $ openssl x509 -in ca/clientes/admin.crt -noout -subject -dates -ext extendedKeyUsage
 subject=O=RH Vertice, CN=admin
-notBefore=Dec  5 04:14:37 2026 GMT
-notAfter=Feb  3 04:14:37 2027 GMT
+notBefore=Dec  5 09:51:48 2026 GMT
+notAfter=Feb  3 09:51:48 2027 GMT
 X509v3 Extended Key Usage: 
     TLS Web Client Authentication
 
-$ openssl pkcs12 -in ca/clientes/admin.p12 -noout -info
+$ openssl pkcs12 -in ca/clientes/admin.p12 -noout -info -passin env:SENHA_P12
 MAC: sha256, Iteration 2048
 MAC length: 32, salt length: 16
 PKCS7 Encrypted data: PBES2, PBKDF2, AES-256-CBC, Iteration 2048, PRF hmacWithSHA256
@@ -140,6 +140,13 @@ A hipótese se confirmou. O certificado do servidor tem exatamente os três SANs
 chave EC na curva prime256v1 (P-256) e assinatura `sha256WithRSAEncryption`, feita pela
 intermediária RSA. Ele vale 180 dias, até 03/06/2027, e traz a URL da CRL. O certificado do admin
 tem `TLS Web Client Authentication` e vale 60 dias, até 03/02/2027.
+
+As validades caem da raiz para a folha (12 anos, 6 anos, 180 dias, 60 dias). Um certificado de
+cliente vazado vale por pouco tempo, mesmo que ninguém o revogue.
+
+O certificado é ECDSA P-256 e a assinatura é RSA porque cada campo fala de uma chave diferente: o
+campo da chave pública traz a chave do titular, e o algoritmo de assinatura diz qual chave assinou,
+a da intermediária.
 
 O `admin.p12` protege a chave com PBES2, PBKDF2 e AES-256-CBC, e a integridade com MAC SHA-256; a
 verificação conferiu que ele não abre sem senha. O `openssl verify` aceitou os dois certificados, e

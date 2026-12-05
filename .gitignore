@@ -10,3 +10,5 @@ app/dados/
 __pycache__/
 .venv/
 caderno/etapas/saidas/.etapa-*.ok
+.pytest_cache/
+.DS_Store

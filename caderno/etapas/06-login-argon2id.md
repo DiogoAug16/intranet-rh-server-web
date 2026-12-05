@@ -1,6 +1,6 @@
 # Etapa 6: login com Argon2id
 
-- Data e hora: 05/12/2026, 00:38
+- Data e hora: 05/12/2026, 05:52 (medição) e 18:39 (login)
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -44,15 +44,19 @@ Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapa
 Rode a partir da raiz do repositório.
 
 ```bash
-# Hardware (macOS). No Linux: lscpu | head -15 e free -h
+# Hardware no Linux ou no WSL
+lscpu | head -15
+free -h
+# Hardware no macOS
 sysctl -n machdep.cpu.brand_string hw.memsize
 docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'
 
-# Medição: 20 rodadas de cada combinação, dentro do contêiner onde o login roda (leva alguns minutos)
-docker compose -f servidor/docker-compose.yml run --rm app python medir_argon2.py
+# Medição, à parte do etapas.sh: 20 rodadas de cada combinação, dentro do contêiner onde o
+# login roda (leva alguns minutos)
+docker compose run --rm app python medir_argon2.py
 
 # Depois de colocar os valores escolhidos em PasswordHasher(...), no app/seguranca/senhas.py
-docker compose -f servidor/docker-compose.yml up -d --build
+docker compose up -d --build
 
 # Tempo do login com um usuário novo (cadastrado depois da troca dos parâmetros)
 URL=https://intranet.rh-vertice.lab
@@ -64,51 +68,67 @@ done
 
 # Mesma senha em outro usuário: o salt muda e o hash também
 curl -s -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste2&senha=senha12345" $URL/cadastro
-docker compose -f servidor/docker-compose.yml exec app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
+docker compose exec app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
 ```
 
 ## Tabela de medições
 
-Mediana de 20 rodadas de cada combinação, medida dentro do contêiner:
+Mediana de 20 rodadas de cada combinação, medida dentro do contêiner na execução das 05:52
+(`saidas/etapa-06-20261205-055219.txt`):
 
 | t | m (MiB) | p | mediana (ms) | mín (ms) | máx (ms) |
 |---|---|---|---|---|---|
-| 1 | 256 | 1 | 115 | 114 | 135 |
-| 1 | 256 | 2 | 63 | 62 | 64 |
-| 2 | 256 | 1 | 222 | 220 | 251 |
-| 2 | 256 | 2 | 120 | 119 | 122 |
-| 3 | 256 | 1 | 332 | 329 | 340 |
-| 3 | 256 | 2 | 179 | 177 | 192 |
-| 4 | 256 | 1 | 442 | 436 | 462 |
-| 4 | 256 | 2 | 236 | 235 | 240 |
-| 1 | 512 | 1 | 238 | 235 | 284 |
-| 1 | 512 | 2 | 130 | 130 | 133 |
-| 2 | 512 | 1 | 464 | 462 | 470 |
-| 2 | 512 | 2 | 251 | 249 | 261 |
-| 3 | 512 | 1 | 687 | 678 | 703 |
-| 3 | 512 | 2 | 370 | 368 | 373 |
-| 4 | 512 | 1 | 909 | 903 | 916 |
-| 4 | 512 | 2 | 492 | 489 | 539 |
-| 1 | 1024 | 1 | 497 | 489 | 618 |
-| 1 | 1024 | 2 | 270 | 269 | 275 |
-| 2 | 1024 | 1 | 963 | 951 | 1001 |
-| 2 | 1024 | 2 | 520 | 517 | 526 |
-| 3 | 1024 | 1 | 1432 | 1418 | 1441 |
-| 3 | 1024 | 2 | 771 | 766 | 776 |
-| 4 | 1024 | 1 | 1893 | 1870 | 2147 |
-| 4 | 1024 | 2 | 1029 | 1015 | 1070 |
+| 1 | 256 | 1 | 109 | 105 | 122 |
+| 1 | 256 | 2 | 61 | 59 | 64 |
+| 2 | 256 | 1 | 214 | 211 | 239 |
+| 2 | 256 | 2 | 117 | 116 | 120 |
+| 3 | 256 | 1 | 321 | 317 | 330 |
+| 3 | 256 | 2 | 177 | 173 | 184 |
+| 4 | 256 | 1 | 435 | 426 | 468 |
+| 4 | 256 | 2 | 234 | 229 | 262 |
+| 1 | 512 | 1 | 234 | 228 | 255 |
+| 1 | 512 | 2 | 130 | 127 | 151 |
+| 2 | 512 | 1 | 451 | 446 | 484 |
+| 2 | 512 | 2 | 249 | 243 | 259 |
+| 3 | 512 | 1 | 675 | 664 | 701 |
+| 3 | 512 | 2 | 365 | 361 | 376 |
+| 4 | 512 | 1 | 893 | 880 | 932 |
+| 4 | 512 | 2 | 492 | 480 | 553 |
+| 1 | 1024 | 1 | 476 | 473 | 549 |
+| 1 | 1024 | 2 | 265 | 263 | 305 |
+| 2 | 1024 | 1 | 947 | 937 | 974 |
+| 2 | 1024 | 2 | 513 | 509 | 581 |
+| 3 | 1024 | 1 | 1423 | 1405 | 1545 |
+| 3 | 1024 | 2 | 780 | 763 | 889 |
+| 4 | 1024 | 1 | 1867 | 1851 | 2418 |
+| 4 | 1024 | 2 | 1016 | 1006 | 1078 |
 
 ## Parâmetros escolhidos
 
-`t=1`, `m=1 GiB` e `p=1`, com mediana de 497 ms, a 3 ms da meta de 500 ms. A segunda mais
-próxima foi `t=4`, `m=512 MiB` e `p=2`, com 492 ms, a 8 ms. As duas ficam a poucos milissegundos
-uma da outra e trocaram de posição entre medições; ficamos com a que esta medição apontou. As duas
-respeitam os limites da ficha (memória até 1 GiB e no máximo 2 threads).
+`t=4`, `m=512 MiB` e `p=2`, com mediana de 492 ms, a 8 ms da meta de 500 ms. As seguintes foram
+`t=2`, `m=1 GiB` e `p=2` (513 ms, a 13 ms) e `t=1`, `m=1 GiB` e `p=1` (476 ms, a 24 ms). Numa medição
+anterior, às 05:15, a primeira colocada tinha sido `t=2`, `m=1 GiB` e `p=2`, com 511 ms; a conclusão
+explica por que essas três trocam de posição. Todas respeitam os limites da ficha (memória até
+1 GiB e no máximo 2 threads), e a escolhida usa metade da memória das outras duas.
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 6`. Os trechos abaixo vêm da saída sem edição; `[...]`
-marca linhas omitidas.
+A medição saiu da execução das 05:52, quando o `etapas.sh` ainda rodava o `medir_argon2.py`. O
+login saiu da execução das 18:39, com a app reconstruída e os parâmetros escolhidos no
+`senhas.py`. Os trechos abaixo vêm das saídas sem edição; `[...]` marca linhas omitidas.
+
+```text
+$ docker compose run --rm -T app python medir_argon2.py
+Hardware: Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.41 · 10 núcleos · 20 rodadas por combinação
+[... tabela acima ...]
+Mais próxima de 500 ms: t=4, m=512 MiB, p=2 (492 ms)
+Em app/seguranca/senhas.py: PasswordHasher(time_cost=4, memory_cost=512 * 1024, parallelism=2)
+
+$argon2id$v=19$m=524288,t=4,p=2$RU25dJgEHeZR3mUDS4ZfYw$a3+nG4Jll/e3MX7DQ4TC3dvk3lKi2xFKOrJ6G314zsM
+$argon2id$v=19$m=524288,t=4,p=2$mew8SJA8S4hc382apeR+TQ$/2dmddJW/QsB/FsXNympTxhAKCmj1xvSPedFlOkrx7c
+```
+
+Saída de `./scripts/etapas.sh 6` às 18:39:
 
 ```text
 $ sysctl -n machdep.cpu.brand_string hw.memsize
@@ -118,59 +138,77 @@ Apple M4
 $ docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'
 10 CPUs, 3124649984 bytes de RAM para o Docker
 
-$ docker compose -f servidor/docker-compose.yml run --rm -T app python medir_argon2.py
-Mais próxima de 500 ms: t=1, m=1024 MiB, p=1 (497 ms)
-Em app/seguranca/senhas.py: PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
-$argon2id$v=19$m=1048576,t=1,p=1$MVj/GQ2mff3nwPvp1fg7Vw$qHtNbRTKomRVWkKLpiMtv3t8dS3OZ+IyEIBuIZAYnoU
-$argon2id$v=19$m=1048576,t=1,p=1$De1Ij72PJBy93th23dGz4w$/HxALNqArgEHaPuufPkia9dUQ5ir5+V+EQCZn+LCUl4
+$ docker compose up -d --build
+[...]
+ Container rh-vertice-app-1 Recreated 
 [...]
 
 $ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/cadastro
 cadastro: 400
 
 $ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
-login: 0.509699s
+login: 1.081619s
 
 $ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
-login: 0.505653s
+login: 0.480955s
 
 $ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
-login: 0.501042s
+login: 0.477939s
 
-$ docker compose -f servidor/docker-compose.yml exec -T app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
-teste1 $argon2id$v=19$m=1048576,t=1,p=1$+Xuaf1xFtH+wi/Kr0xaaWA$jztu2CYTi/wO9D7CWdJaOoaPgnbNUyfXN3vHoscYq0o
-teste2 $argon2id$v=19$m=1048576,t=1,p=1$7Bqbj7TvArawsYG76d/QsQ$txyBGUE6g2bUZPKBVh+ZmevN2DowFA7A0GGm7BIP+gc
-verifica_a_001957 $argon2id$v=19$m=524288,t=4,p=2$RamaNPS7wjmPW2IKBM0ZCw$pg0/MaaCl5YOjekI612OsSads8cAtfwC/WXJmgAAs+E
-verifica_b_001957 $argon2id$v=19$m=524288,t=4,p=2$JrIiVnDJ8bgiSMBOm54pDw$BEgKXDF9nZPrBET87i2pLlgKCS4Tm8gAiuLZng/D6dc
-verifica_a_002517 $argon2id$v=19$m=524288,t=4,p=2$5j8CStLVNaahSInxak2big$uS96V4iEoI0tEaNV1LosSuI6telfC+DO9Tqx5AtQF5o
-verifica_b_002517 $argon2id$v=19$m=524288,t=4,p=2$AQR8c7mwK0bCdQHxSA00bA$AWbHnU7jiFWFePC4cVXVKTu8LOZLQTvPjBYlRSKZB4Q
+$ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste2&senha=senha12345" $URL/cadastro
+cadastro: 400
+
+$ docker compose exec -T app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
+teste1 $argon2id$v=19$m=524288,t=4,p=2$LTbv2ekLDBO+N9iwhlq3xg$q8+scIP/OZOX57gsvgQS2OIgoFNEJfBCVhd9LGHQiKY
+teste2 $argon2id$v=19$m=1048576,t=2,p=2$BGk/NIb9lguIacNe0jFhcg$czwn76N+l+nf8xnrtedsYaWr83ZWImljb0KvF8d/lzc
+[...]
 ```
 
 Verificação automática do `etapas.sh`:
 
 ```text
 == Verificação da etapa 6 ==
-  [ok]     login leva o tempo-alvo (mediana de 0.493848s, entre 0,35 e 0,65 s)
+  [ok]     login leva o tempo-alvo (mediana de 0.481189s, entre 0,35 e 0,65 s)
   [ok]     a mesma senha gera hashes diferentes
   [ok]     hash guarda o salt e os parâmetros
 
 Etapa 6 concluída: a verificação passou.
 ```
 
+A verificação cadastrou `verifica_a_183924` e `verifica_b_183924` com a mesma senha. Consultamos os
+dois hashes no banco depois da execução:
+
+```text
+$ docker compose exec -T app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute(\"SELECT nome, hash FROM usuarios WHERE nome LIKE 'verifica_%_1839%'\")]"
+verifica_a_183924 $argon2id$v=19$m=524288,t=4,p=2$vNXG2Xvgysf5IMIVaM943A$gOsm/BQXG0QuoywB6E+yUuJaP6AF+t8lXSE9Cbtp9k8
+verifica_b_183924 $argon2id$v=19$m=524288,t=4,p=2$nzGINISFH85giXe5mNnlmA$NFSQH0aDb0chhhaftztcqyjNCfis7njiiCsVymxV9to
+```
+
 ## Conclusão
 
 A hipótese se confirmou. O tempo cresceu quase em proporção a `t` e a `m`: com `m=512 MiB` e
-`p=1`, foi de 238 ms (`t=1`) para 464, 687 e 909 ms (`t=4`); com `t=1` e `p=1`, dobrar a memória
-levou de 115 para 238 e 497 ms. Com `p=2`, o tempo ficou entre 53% e 55% do tempo com `p=1`, perto
-da metade prevista.
+`p=1`, foi de 234 ms (`t=1`) para 451, 675 e 893 ms (`t=4`); com `t=1` e `p=1`, dobrar a memória
+levou de 109 para 234 e 476 ms. Com `p=2`, o tempo ficou entre 54% e 56% do tempo com `p=1`, perto
+da metade prevista; por exemplo, com `t=4` e `m=512 MiB`, 492 ms contra 893 ms.
 
-Com `t=1`, `m=1 GiB` e `p=1`, o login de `teste1` levou entre 0,50 e 0,51 s, e a verificação, com
-dois usuários novos, mediu 0,494 s, dentro da meta de ~500 ms. Os hashes de `teste1` e `teste2`
-usam a mesma senha, mas têm salts e resultados diferentes. A listagem do banco também mostra
-usuários de medições anteriores com `m=524288,t=4,p=2`: cada hash carrega os próprios parâmetros,
-então mudar o `senhas.py` só afeta senhas cadastradas depois da mudança.
+As três combinações mais próximas da meta fazem o mesmo trabalho: em todas, `t × m ÷ p`, a memória
+que cada thread percorre, dá 1024 MiB. Por isso ficaram a no máximo 37 ms uma da outra e trocam de
+posição entre medições: às 05:15, `t=2`, `m=1 GiB` e `p=2` tinha ficado em primeiro, com 511 ms, e
+às 05:52 ficou em segundo, com 513 ms. A diferença entre elas é do tamanho do ruído da medição.
 
-Uma observação sobre a escolha: cada login com esses parâmetros aloca 1 GiB, e o Docker desta
-máquina tem cerca de 2,9 GiB. Dois logins ao mesmo tempo já ocupam 2 GiB. Para uma intranet com
-mais acessos simultâneos, `t=4`, `m=512 MiB` e `p=2` (492 ms) usaria metade da memória por login.
+Com os parâmetros escolhidos, o login de `teste1` levou 0,481 e 0,478 s, e a verificação, com dois
+usuários novos, mediu 0,481 s, dentro da meta de ~500 ms. O primeiro login levou 1,08 s porque
+`teste1` tinha sido cadastrado numa execução anterior, com `t=2` e `m=1 GiB`. A app conferiu a senha
+com os parâmetros antigos (cerca de 0,5 s), viu pelo `check_needs_rehash` que eles eram diferentes
+dos atuais e refez o hash com os novos (mais 0,5 s). A listagem confirma: depois do login, o hash
+de `teste1` passou a `m=524288,t=4,p=2`. O de `teste2`, que não fez login nesta execução, continua
+com `m=1048576,t=2,p=2`. Como os dois já existiam, os cadastros responderam 400 (usuário já existe).
 
+A comparação de hashes da hipótese ficou com os usuários da verificação, que nasceram com os
+parâmetros atuais: `verifica_a_183924` e `verifica_b_183924` usam a mesma senha e os mesmos
+parâmetros, mas têm salts e resultados diferentes. Cada hash carrega o salt e os parâmetros no
+próprio texto.
+
+Cada login aloca 512 MiB, e o Docker desta máquina tem cerca de 2,9 GiB. A app calcula um hash por
+vez, então logins simultâneos esperam na fila em vez de esgotar a memória. Com a combinação
+anterior, de 1 GiB, quatro logins ao mesmo tempo já derrubavam a app antes da fila existir.

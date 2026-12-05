@@ -1,0 +1,101 @@
+# Scripts
+
+Os scripts de `scripts/` rodam os comandos do laboratório, conferem os resultados e gravam a
+saída no caderno. Rode todos a partir da raiz do repositório.
+
+| Script | Para que serve |
+|---|---|
+| `scripts/etapas.sh N` ou `todas` | Roda a etapa N da Parte 1, ou as oito em sequência, confere a verificação e grava a saída |
+| `scripts/falhas.sh N` | Roda as falhas 5 e 6 da Parte 2 e grava a saída |
+| `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
+| `scripts/comum.sh` | Funções usadas pelos outros scripts; não roda sozinho |
+
+## etapas.sh
+
+```bash
+./scripts/etapas.sh 1       # uma etapa, de 1 a 8
+./scripts/etapas.sh todas   # as que ainda não passaram, na ordem
+```
+
+Com `todas`, o script pula as etapas já concluídas, roda as outras na ordem e para na primeira
+que falhar. Cada etapa grava a própria saída, como se fosse rodada sozinha.
+
+O script segue a regra do enunciado: as etapas rodam na ordem, e cada uma só termina quando a
+verificação passa. Ele faz três coisas em cada execução:
+
+1. Confere se a etapa anterior já passou. Se não passou, ele para e diz qual etapa rodar antes.
+2. Roda os comandos da etapa e mostra cada um com `$` na frente, seguido da saída.
+3. Confere a verificação item a item e mostra `[ok]` ou `[falhou]`. Se todos passarem, marca a
+   etapa como concluída em `caderno/etapas/saidas/.etapa-N.ok`; se algum falhar, apaga essa
+   marcação e termina com erro.
+
+A saída completa vai para `caderno/etapas/saidas/etapa-0N-AAAAMMDD-HHMMSS.txt`. As marcações
+ficam fora do Git, porque cada integrante precisa rodar as etapas na própria máquina.
+
+### O que a verificação de cada etapa confere
+
+| Etapa | Itens conferidos |
+|---|---|
+| 1 | README com a tabela da Ficha 05 · nenhuma chave, `.p12` ou `.env` versionado · nenhum deles pendente no `git status` |
+| 2 | Raiz com `CA:TRUE`, `keyCertSign` e `cRLSign` · intermediária com os mesmos e `pathlen:0` · as duas em RSA 4096 · raiz com 4383 dias e intermediária com 2191 · chaves cifradas com senha · `openssl verify` valida a intermediária · chave da raiz fora de `servidor/` |
+| 3 | SANs do servidor iguais aos da ficha · servidor e admin em ECDSA P-256 · servidor com `serverAuth` e admin com `clientAuth` · servidor com 180 dias e admin com 60 · `openssl verify` aceita os dois · `cadeia.pem` com servidor e intermediária · `admin.p12` não abre sem senha |
+| 4 | A CRL lista o certificado descartável · `openssl verify -crl_check` recusa o descartável · a CRL vale 7 dias · os certificados apontam a CRL no CRL Distribution Points |
+| 5 | `s_client` negocia TLS 1.3 · TLS 1.2 recusado · curva secp384r1 e suíte ChaCha20 recusadas · `testssl.sh` mostra só TLS 1.3, só as duas suítes AES-GCM e só as curvas X25519 e P-256 · HSTS ativo · CRL publicada por HTTP · `/admin` com 403 sem certificado, aberto com o do admin e 400 com o descartável revogado (o nginx consulta a CRL) · chaves em volume somente leitura |
+| 6 | Login entre 0,35 e 0,65 s (mediana de 3 logins) · a mesma senha gera hashes diferentes · o hash guarda o salt e os parâmetros |
+| 7 | Cookie com `Secure`, `HttpOnly`, `SameSite` e expiração · token válido aceito · token alterado rejeitado · chave do HMAC fora do Git |
+| 8 | Conteúdo em disco ilegível · download do arquivo íntegro devolve o original · um byte alterado faz o download falhar · chave mestra fora do Git |
+
+Na etapa 6, a verificação cadastra dois usuários novos com a mesma senha, `verifica_a_HHMMSS` e
+`verifica_b_HHMMSS`, para medir o login com os parâmetros atuais do `senhas.py`. A etapa não roda
+o `app/medir_argon2.py`, que leva alguns minutos; ele fica à parte, para quando for preciso escolher
+os parâmetros (veja [`instalacao.md`](instalacao.md#2-parte-1-rode-as-oito-etapas-na-ordem)). Eles aparecem
+depois na lista do `/admin`. Na etapa 8, ela envia um arquivo `verifica.txt` próprio, para não
+depender do contracheque que os comandos da etapa já alteraram.
+
+### O que cada etapa pede
+
+Rodando uma etapa por vez, o OpenSSL pede as senhas a cada comando que usa uma chave de CA. Com
+`todas`, o script pede no começo, uma vez e com confirmação, as senhas que as etapas pendentes
+usam, e passa cada uma ao OpenSSL pelas variáveis `SENHA_RAIZ`, `SENHA_INTERMEDIARIA` e
+`SENHA_P12` (opções `-passin env:` e `-passout env:`).
+
+| Etapa | Pedido |
+|---|---|
+| 2 | Senha nova da raiz e da intermediária, e as mesmas senhas de novo para assinar |
+| 3 | Senha da intermediária e uma senha nova para o `admin.p12` |
+| 4 | Senha da intermediária e uma senha para o `.p12` do descartável |
+| 5 | Senha do `sudo`, só se o `/etc/hosts` ainda não tiver os nomes da ficha |
+
+A etapa 5 também cria o `app/.env` com chaves novas, se ele não existir ou estiver com chaves
+vazias, e usa a imagem Docker do `testssl.sh` quando ele não está instalado.
+
+## falhas.sh
+
+```bash
+./scripts/falhas.sh 5   # ataque de dicionário: MD5 x SHA-256 x Argon2id
+./scripts/falhas.sh 6   # nonce repetido no AES-GCM
+```
+
+O script roda o ataque com o Python do `.venv` e depois mostra, com `grep`, a linha do código da
+app que corrige a falha. A saída vai para `caderno/falhas/saidas/falha-0N-AAAAMMDD-HHMMSS.txt`. As
+falhas 1, 2, 3, 4 e 7 não têm script, porque pedem uma branch própria, edição de arquivos,
+navegador ou Wireshark; os comandos estão em [`caderno/falhas/`](../caderno/falhas/).
+
+## limpar.sh
+
+```bash
+./scripts/limpar.sh            # mantém as saídas já gravadas
+./scripts/limpar.sh --saidas   # apaga também as saídas
+```
+
+Derruba os contêineres e apaga a CA, os certificados, os dados da app, o `app/.env` e as
+marcações das etapas. Antes de apagar, lista tudo e só continua se você digitar `limpar`. Código,
+caderno, documentação e os scripts de `ca/` ficam como estão.
+
+## O que os scripts gravam e o que deixam de fora
+
+Cada saída começa com o nome da entrada, a data e a hora. Os scripts não gravam senhas: o OpenSSL
+pede as senhas direto no terminal, fora da saída, e o `todas` lê as dele sem mostrar na tela e
+passa ao OpenSSL só o nome da variável. As chaves do `app/.env` também não aparecem,
+nem quando a etapa 5 cria o arquivo. O token de sessão da etapa 7 aparece na saída; ele expira
+em 30 minutos e vale só para o laboratório.

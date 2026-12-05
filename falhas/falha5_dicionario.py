@@ -1,21 +1,19 @@
-"""Falha 5: ataque de dicionário contra MD5, SHA-256 sem sal e Argon2id.
-
-A base de usuários é 100% sintética. O script mede quantas tentativas por segundo
-o atacante consegue em cada esquema.
-"""
+"""Falha 5: mede um ataque de dicionário contra MD5, SHA-256 sem sal e Argon2id, numa base sintética."""
 import hashlib
 import random
+import sys
 import time
+from pathlib import Path
 
-from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-# Mesmos parâmetros do app/seguranca/senhas.py
-ph = PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
+# O mesmo PasswordHasher da app, para o ataque medir os parâmetros que a app usa
+sys.path.insert(0, str(Path(__file__).parent.parent / "app"))
+from seguranca.senhas import ph  # noqa: E402
 
 PALAVRAS = ["senha", "admin", "brasil", "vertice", "rh", "qwerty", "futebol", "amor", "flamengo", "palmeiras",
             "corinthians", "abc", "mudar", "bemvindo", "intranet", "teste", "login", "empresa", "familia", "jesus"]
-# Dicionário: cada palavra seguida de 0 a 999, ex.: brasil123 (20 mil candidatos)
+# 20 mil candidatos: cada palavra seguida de 0 a 999, ex.: brasil123
 DICIONARIO = [p + str(n) for p in PALAVRAS for n in range(1000)]
 
 random.seed(5)

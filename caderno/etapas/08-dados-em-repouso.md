@@ -1,6 +1,6 @@
 # Etapa 8: dados em repouso
 
-- Data e hora: 05/12/2026, 00:42
+- Data e hora: 05/12/2026, 18:39
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -15,11 +15,11 @@ detectado.
 
 ## Hipótese
 
-Esperamos que o `.bin` não contenha o texto do holerite (`grep -c` igual a 0), porque a app
+Esperamos que o `.bin` não contenha o texto do contracheque (`grep -c` igual a 0), porque a app
 grava só o conteúdo cifrado. Dois envios do mesmo arquivo devem gerar bytes diferentes no disco,
 já que cada upload usa uma DEK e um nonce novos. O download do arquivo íntegro deve devolver o
 texto original. Depois de inverter um bit do último byte, a tag do GCM não deve conferir e a app
-deve recusar o download com status 500.
+deve recusar o download com status 500, mostrando a página de erro no lugar do conteúdo.
 
 ## Comandos
 
@@ -30,28 +30,30 @@ Rode a partir da raiz do repositório, com o usuário `teste1` da etapa 6 já ca
 
 ```bash
 URL=https://intranet.rh-vertice.lab
+BIN=app/dados/arquivos/teste1/contracheque.txt.bin
 curl -s -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
-printf "Holerite sintetico de teste1: 5000 reais" > /tmp/holerite.txt
+printf "Contracheque sintetico de teste1: 5000 reais" > /tmp/contracheque.txt
 
 # Upload
 curl -s -o /dev/null -w "upload: %{http_code}\n" -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt \
-  -F "arquivo=@/tmp/holerite.txt" $URL/upload
+  -F "arquivo=@/tmp/contracheque.txt" $URL/upload
 
 # Conteúdo em disco ilegível
-xxd app/dados/arquivos/teste1/holerite.txt.bin | head -5
-grep -c "Holerite" app/dados/arquivos/teste1/holerite.txt.bin   # 0 = o texto não aparece
+xxd $BIN | head -5
+grep -c "Contracheque" $BIN   # 0 = o texto não aparece
 
 # Mesmo arquivo enviado de novo: DEK e nonce novos, bytes diferentes no disco
-cp app/dados/arquivos/teste1/holerite.txt.bin /tmp/primeiro.bin
-curl -s -o /dev/null -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload
-cmp /tmp/primeiro.bin app/dados/arquivos/teste1/holerite.txt.bin
+cp $BIN /tmp/primeiro.bin
+curl -s -o /dev/null -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/contracheque.txt" $URL/upload
+cmp /tmp/primeiro.bin $BIN
 
 # Download íntegro
-curl -s -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt $URL/download/holerite.txt
+curl -s -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt
 
-# Altera o último byte e tenta baixar de novo
-python3 -c "p='app/dados/arquivos/teste1/holerite.txt.bin'; b=bytearray(open(p,'rb').read()); b[-1]^=1; open(p,'wb').write(b)"
-curl -s -w "\nstatus: %{http_code}\n" -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt $URL/download/holerite.txt
+# Inverte um bit do último byte (parte da tag do GCM) e tenta baixar de novo
+python3 -c "import sys; p = sys.argv[1]; b = bytearray(open(p, 'rb').read()); b[-1] ^= 1; open(p, 'wb').write(b)" $BIN
+curl -s -w "\nstatus: %{http_code}\n" -b /tmp/sessao.txt --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt \
+  | grep -oE "Arquivo alterado[^<]*|status: [0-9]+"
 
 # A chave mestra fica no app/.env, fora do Git
 git check-ignore -v app/.env
@@ -63,30 +65,35 @@ Saída de `./scripts/etapas.sh 8`. Os trechos abaixo vêm da saída sem edição
 marca linhas omitidas.
 
 ```text
-$ curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload
+# BIN=app/dados/arquivos/teste1/contracheque.txt.bin
+
+$ curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/contracheque.txt" $URL/upload
 upload: 303
 
 $ xxd $BIN | head -5
-00000000: ff6d 23f9 f65f 51fa a5dd e877 cc51 727f  .m#.._Q....w.Qr.
-00000010: 53e1 8abd c3cb 9598 5337 26cd 6c5e 80a0  S.......S7&.l^..
-00000020: a4e2 5b82 ee3b 9fcd 600c ebe5 bb64 a504  ..[..;..`....d..
-00000030: fd6a b573 a78d 2e82 880c 0042 a1bd e93d  .j.s.......B...=
-00000040: 398a 21a3 2e0c c073 17f3 941c b892 1226  9.!....s.......&
+00000000: 6be8 e6f5 a764 fe92 4c92 73f4 3005 d34a  k....d..L.s.0..J
+00000010: 7a71 885c b155 d6ca 8711 2532 2a9a 1c3c  zq.\.U....%2*..<
+00000020: b426 6c3f ef5e f7a9 5522 68dd c87a 5172  .&l?.^..U"h..zQr
+00000030: 3380 eb16 8c9c 4f41 e3a6 c5cc 8d27 d6e7  3.....OA.....'..
+00000040: 546b 3c1c 82bd d0c3 3008 423e c753 ce8b  Tk<.....0.B>.S..
 
-$ grep -c "Holerite" $BIN
+$ grep -c "Contracheque" $BIN
 0
 
 $ cmp /tmp/primeiro.bin $BIN
-/tmp/primeiro.bin app/dados/arquivos/teste1/holerite.txt.bin differ: char 1, line 1
+/tmp/primeiro.bin app/dados/arquivos/teste1/contracheque.txt.bin differ: char 1, line 1
 
-$ curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt; echo
-Holerite sintetico de teste1: 5000 reais
+$ curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt; echo
+Contracheque sintetico de teste1: 5000 reais
 
-$ python3 -c "p='app/dados/arquivos/teste1/holerite.txt.bin'; b=bytearray(open(p,'rb').read()); b[-1]^=1; open(p,'wb').write(b)"
+$ inverter_ultimo_bit $BIN
 
-$ curl -s -w "\nstatus: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt
+$ curl -s -w "\nstatus: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/contracheque.txt | grep -oE "Arquivo alterado[^<]*|status: [0-9]+"
 Arquivo alterado ou corrompido, download bloqueado
 status: 500
+
+$ git check-ignore -v app/.env
+.gitignore:4:.env	app/.env
 ```
 
 Verificação automática do `etapas.sh`:
@@ -104,10 +111,19 @@ Etapa 8 concluída: a verificação passou.
 ## Conclusão
 
 A hipótese se confirmou. O upload respondeu 303, e o `.bin` gravado no disco só tem bytes sem
-sentido: o `grep` não achou a palavra "Holerite" (0 ocorrências). Dois envios do mesmo arquivo
+sentido: o `grep` não achou a palavra "Contracheque" (0 ocorrências). Dois envios do mesmo arquivo
 geraram arquivos diferentes já no primeiro byte, porque cada upload sorteia uma DEK e nonces novos.
 
-O download do arquivo íntegro devolveu o texto original. Depois de inverter um bit do último byte,
-que faz parte da tag do GCM, a app recusou o download com status 500 e não entregou nenhum byte do
-conteúdo. A verificação repetiu o teste com outro arquivo e chegou ao mesmo resultado.
+O tamanho do `.bin` bate com o formato da app
+([`funcionamento.md`](../../docs/funcionamento.md#etapa-8-dados-em-repouso)), que acrescenta 88
+bytes ao arquivo: o contracheque tem 44 bytes e virou um `.bin` de 132, e o arquivo da verificação
+tem 34 e virou 122. O `ls -l app/dados/arquivos/teste1/` mostra esses tamanhos.
 
+O download do arquivo íntegro devolveu o texto original. Depois de inverter um bit do último byte,
+que faz parte da tag do GCM, a app recusou o download com status 500 e mostrou a página de erro
+com "Arquivo alterado ou corrompido, download bloqueado", sem entregar nenhum byte do conteúdo. A
+verificação repetiu o teste com outro arquivo e chegou ao mesmo resultado.
+
+O GCM calcula a tag sobre o texto cifrado e, ao decifrar, recalcula e compara com a tag gravada.
+O bit invertido mudou a tag gravada, e as duas deixaram de bater. Se o bit invertido estivesse no
+texto cifrado, a tag recalculada mudaria e a comparação falharia do mesmo jeito.

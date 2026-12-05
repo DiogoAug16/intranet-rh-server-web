@@ -1,6 +1,5 @@
-/* Tema "Fluent design" do catálogo de temas de UI (item 20):
-   barra acrílica com desfoque, destaque suave no hover e traço curto no item ativo.
-   A paleta verde-oliva do catálogo foi trocada por um azul institucional. */
+/* Tema Fluent com paleta azul: barra acrílica com desfoque, destaque no hover e traço curto
+   no item ativo. */
 
 :root {
   --marca: #1d4ed8;

@@ -1,0 +1,361 @@
+# etapa-05
+# Data e hora: 05/12/2026 05:14:45
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+(app/.env criado com chaves novas; os valores não entram na saída)
+
+$ docker compose up -d --build
+ Image nginx:stable-alpine Pulling 
+ 93643a29ec78 Pulling fs layer 0B
+ 80be1286becf Pulling fs layer 0B
+ b90627b8f429 Pulling fs layer 0B
+ b7b7681a13d1 Pulling fs layer 0B
+ 035563a816bc Pulling fs layer 0B
+ 1fe4c01dbbfe Pulling fs layer 0B
+ 8b7018871fc0 Pulling fs layer 0B
+ fb5b8b427747 Pulling fs layer 0B
+ e66caaf92e65 Download complete 0B
+ 2a5de7a8582c Download complete 0B
+ b7b7681a13d1 Download complete 0B
+ 8b7018871fc0 Download complete 0B
+ fb5b8b427747 Download complete 0B
+ b90627b8f429 Downloading 1.049MB
+ 1fe4c01dbbfe Download complete 0B
+ 80be1286becf Downloading 964B
+ b90627b8f429 Download complete 0B
+ b90627b8f429 Extracting 1B
+ 80be1286becf Download complete 0B
+ b90627b8f429 Pull complete 0B
+ 035563a816bc Downloading 1.049MB
+ 035563a816bc Downloading 4.194MB
+ 035563a816bc Download complete 0B
+ 8b7018871fc0 Pull complete 0B
+ fb5b8b427747 Extracting 1B
+ 80be1286becf Pull complete 0B
+ 035563a816bc Pull complete 0B
+ b7b7681a13d1 Pull complete 0B
+ fb5b8b427747 Pull complete 0B
+ 1fe4c01dbbfe Pull complete 0B
+ 93643a29ec78 Downloading 2.097MB
+ 93643a29ec78 Downloading 5.243MB
+ 93643a29ec78 Downloading 9.437MB
+ 93643a29ec78 Downloading 12.58MB
+ 93643a29ec78 Downloading 15.73MB
+ 93643a29ec78 Downloading 18.87MB
+ 93643a29ec78 Download complete 0B
+ 93643a29ec78 Extracting 1B
+ 93643a29ec78 Extracting 1B
+ 93643a29ec78 Pull complete 0B
+ Image nginx:stable-alpine Pulled 
+ Image rh-vertice-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 566B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 554B done
+#2 DONE 0.0s
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.9s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [1/9] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 31.28kB 0.1s done
+#7 DONE 0.1s
+
+#8 [2/9] WORKDIR /app
+#8 CACHED
+
+#9 [3/9] COPY requirements.txt .
+#9 CACHED
+
+#10 [4/9] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [5/9] COPY app/*.py ./
+#11 DONE 0.2s
+
+#12 [6/9] COPY app/seguranca seguranca/
+#12 DONE 0.0s
+
+#13 [7/9] COPY app/rotas rotas/
+#13 DONE 0.0s
+
+#14 [8/9] COPY app/templates templates/
+#14 DONE 0.0s
+
+#15 [9/9] COPY app/static static/
+#15 DONE 0.0s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 0.2s done
+#16 exporting manifest sha256:0745dd2b12df0865828e8ca51d399a982db6aef36711b3be1d16c92c66ae276c done
+#16 exporting config sha256:be7784ec4980975959bb6d1241481c1b9362fadf7816ec7e610d272916c4d0ce done
+#16 exporting attestation manifest sha256:bff2ddfdb47c1b0b8f419747a6c6e98aae151f4ba017c6f6fcd4caf4f7e4143e done
+#16 exporting manifest list sha256:3f54341e16b22c10912cdaeb4dad8927d092cd900b216a8145752d625e602e11 done
+#16 naming to docker.io/library/rh-vertice-app:latest done
+#16 unpacking to docker.io/library/rh-vertice-app:latest 0.0s done
+#16 DONE 0.2s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image rh-vertice-app Built 
+ Network rh-vertice_default Creating 
+ Network rh-vertice_default Creating 
+ Network rh-vertice_default Created 
+ Network rh-vertice_default Created 
+ Container rh-vertice-app-1 Creating 
+ Container rh-vertice-app-1 Created 
+ Container rh-vertice-nginx-1 Creating 
+ Container rh-vertice-nginx-1 Created 
+ Container rh-vertice-app-1 Starting 
+ Container rh-vertice-app-1 Started 
+ Container rh-vertice-nginx-1 Starting 
+ Container rh-vertice-nginx-1 Started 
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -brief </dev/null
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Peer Temp Key: X25519, 253 bits
+DONE
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:910:SSL alert number 70
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+---
+SSL handshake has read 7 bytes and written 225 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.2
+Secure Renegotiation IS NOT supported
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+SSL-Session:
+    Protocol  : TLSv1.2
+    Cipher    : 0000
+    Session-ID: 
+    Session-ID-ctx: 
+    Master-Key: 
+    PSK identity: None
+    PSK identity hint: None
+    SRP username: None
+    Start Time: 1796462094
+    Timeout   : 7200 (sec)
+    Verify return code: 0 (ok)
+    Extended master secret: no
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -groups secp384r1 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:ssl/record/rec_layer_s3.c:910:SSL alert number 40
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group NID: 0
+---
+SSL handshake has read 7 bytes and written 411 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -ciphersuites TLS_CHACHA20_POLY1305_SHA256 </dev/null
+Connecting to 127.0.0.1
+0063FD0A02000000:error:0A000410:SSL routines:ssl3_read_bytes:tls alert handshake failure:ssl/record/rec_layer_s3.c:910:SSL alert number 40
+CONNECTED(00000003)
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group NID: 0
+---
+SSL handshake has read 7 bytes and written 1582 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+$ curl -sI --cacert ca/raiz/raiz.crt $URL/ | grep -i strict-transport
+Strict-Transport-Security: max-age=31536000
+
+$ curl -sI http://intranet.rh-vertice.lab/ | head -1
+HTTP/1.1 301 Moved Permanently
+
+$ curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -inform DER -noout -issuer -lastupdate -nextupdate
+issuer=O=RH Vertice, CN=RH Vertice Intermediaria
+lastUpdate=Dec  5 09:14:44 2026 GMT
+nextUpdate=Dec 12 09:14:44 2026 GMT
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt $URL/admin
+403
+
+$ curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/clientes/admin.key $URL/admin
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração · Intranet RH Vértice</title>
+  <link rel="stylesheet" href="https://intranet.rh-vertice.lab/static/estilo.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="https://intranet.rh-vertice.lab/">
+      <span class="marca-icone" aria-hidden="true">RH</span>
+      <span>Vértice <small>Intranet</small></span>
+    </a>
+    <nav class="menu" aria-label="Menu principal">
+      
+  <a href="https://intranet.rh-vertice.lab/">Início</a>
+  <a href="https://intranet.rh-vertice.lab/admin" class="ativo" aria-current="page">Administração</a>
+
+    </nav>
+    
+  </header>
+
+  <main class="conteudo">
+    
+  <section class="cabecalho-pagina">
+    <p class="rotulo">Acesso com certificado digital</p>
+    <h1>Área administrativa</h1>
+    <p class="suave">Certificado do cliente: <span class="etiqueta">CN=admin,O=RH Vertice</span></p>
+  </section>
+
+  <section class="cartao">
+    <h2>Usuários cadastrados</h2>
+    
+      <p class="suave">Nenhum usuário cadastrado.</p>
+    
+  </section>
+
+  </main>
+
+  <footer class="rodape">RH Vértice · Ambiente de laboratório com dados sintéticos</footer>
+</body>
+</html>
+$ docker compose exec -T nginx touch /etc/nginx/certs/teste
+touch: /etc/nginx/certs/teste: Read-only file system
+
+$ testssl.sh --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g99ylq0jcf2rjtm0000gn/T/tmp.IbxHNWX7Ju
+
+
+ Start 2026-12-05 05:14:57        -->> 127.0.0.1:443 (intranet.rh-vertice.lab) <<--
+
+ A record via:           /etc/hosts 
+ rDNS (127.0.0.1):       localhost.
+ Service detected:       HTTP
+
+ Testing protocols via sockets except NPN+ALPN 
+
+ SSLv2      not offered (OK)
+ SSLv3      not offered (OK)
+ TLS 1      not offered
+ TLS 1.1    not offered
+ TLS 1.2    not offered
+ TLS 1.3    offered (OK): final
+ NPN/SPDY   There's no such thing as NPN on TLS 1.3-only hosts
+ ALPN/HTTP2 http/1.1 (offered)
+
+ Testing cipher categories 
+
+ NULL ciphers (no encryption)                      not offered (OK)
+ Anonymous NULL Ciphers (no authentication)        not offered (OK)
+ Export ciphers (w/o ADH+NULL)                     not offered (OK)
+ LOW: 64 Bit + DES, RC[2,4], MD5 (w/o export)      not offered (OK)
+ Triple DES Ciphers / IDEA                         not offered
+ Obsoleted CBC ciphers (AES, ARIA etc.)            not offered
+ Strong encryption (AEAD ciphers) with no FS       not offered
+ Forward Secrecy strong encryption (AEAD ciphers)  offered (OK)
+
+
+ Testing robust forward secrecy (FS) -- omitting Null Authentication/Encryption, 3DES, RC4 
+
+ FS is offered (OK)           TLS_AES_256_GCM_SHA384 TLS_AES_128_GCM_SHA256 
+ KEMs offered                 None
+ Elliptic curves offered:     prime256v1 X25519 
+ TLS 1.3 sig_algs offered:    ECDSA+SHA256 
+
+
+ Testing ciphers per protocol via OpenSSL plus sockets against the server, ordered by encryption strength 
+
+Hexcode  Cipher Suite Name (OpenSSL)       KeyExch.   Encryption  Bits     Cipher Suite Name (IANA/RFC)
+-----------------------------------------------------------------------------------------------------------------------------
+SSLv2
+ - 
+SSLv3
+ - 
+TLSv1
+ - 
+TLSv1.1
+ - 
+TLSv1.2
+ - 
+TLSv1.3
+ x1302   TLS_AES_256_GCM_SHA384            ECDH 253   AESGCM      256      TLS_AES_256_GCM_SHA384                             
+ x1301   TLS_AES_128_GCM_SHA256            ECDH 253   AESGCM      128      TLS_AES_128_GCM_SHA256                             
+
+ Done 2026-12-05 05:15:20 [0024s] -->> 127.0.0.1:443 (intranet.rh-vertice.lab) <<--
+
+
+
+== Verificação da etapa 5 ==
+  [ok]     s_client mostra TLS 1.3
+  [ok]     -tls1_2 é recusado
+  [ok]     curva secp384r1 e suíte ChaCha20, fora da ficha, recusadas
+  [ok]     testssl.sh: só TLS 1.3 oferecido
+  [ok]     testssl.sh: só as suítes da ficha (AES-128-GCM e AES-256-GCM)
+  [ok]     testssl.sh: só as curvas da ficha (X25519 e P-256)
+  [ok]     HSTS ativo
+  [ok]     CRL publicada por HTTP
+  [ok]     /admin recusa quem não tem certificado (403)
+  [ok]     /admin aceita o certificado do admin
+  [ok]     chaves em volume somente leitura
+
+Etapa 5 concluída: a verificação passou.

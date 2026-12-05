@@ -10,7 +10,7 @@ import banco
 from config import VALIDADE_SESSAO
 from paginas import pagina_inicial
 from rotas.dependencias import usuario_atual
-from seguranca.senhas import conferir_senha, gerar_hash
+from seguranca.senhas import conferir_senha, gerar_hash, precisa_rehash
 from seguranca.sessao import criar_token
 
 router = APIRouter()
@@ -37,10 +37,12 @@ def cadastro(request: Request, usuario: Annotated[str, Form()], senha: Annotated
 
 @router.post("/login")
 def login(request: Request, usuario: Annotated[str, Form()], senha: Annotated[str, Form()]):
-    if not conferir_senha(banco.buscar_hash(usuario), senha):
+    hash_salvo = banco.buscar_hash(usuario)
+    if not conferir_senha(hash_salvo, senha):
         return pagina_inicial(request, None, "Usuário ou senha inválidos", 401)
+    if precisa_rehash(hash_salvo):
+        banco.atualizar_hash(usuario, gerar_hash(senha))
 
-    # 303 faz o navegador seguir o redirecionamento com GET
     resposta = RedirectResponse(request.url_for("inicio"), status_code=303)
     resposta.set_cookie("sessao", criar_token(usuario), max_age=VALIDADE_SESSAO,
                         secure=True, httponly=True, samesite="strict")

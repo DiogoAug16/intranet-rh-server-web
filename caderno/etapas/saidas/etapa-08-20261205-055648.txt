@@ -1,0 +1,49 @@
+# etapa-08
+# Data e hora: 05/12/2026 05:56:48
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+# BIN=app/dados/arquivos/teste1/holerite.txt.bin
+
+$ curl -s -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+
+$ printf "Holerite sintetico de teste1: 5000 reais" > /tmp/holerite.txt
+
+$ curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload
+upload: 303
+
+$ xxd $BIN | head -5
+00000000: 30bd c150 d7ed fd1b fc50 47aa 1cb5 0bc8  0..P.....PG.....
+00000010: 2e02 123a 97f7 e6d5 1fb3 fbe8 ab0b 141e  ...:............
+00000020: 6750 35a9 8db5 05d7 e899 e131 102a fe0a  gP5........1.*..
+00000030: cc03 c8ec 6ebc 56be 053a 3c96 ee97 ba73  ....n.V..:<....s
+00000040: d7dc 0841 875d 2284 f369 c229 c44e f684  ...A.]"..i.).N..
+
+$ grep -c "Holerite" $BIN
+0
+
+$ cp $BIN /tmp/primeiro.bin
+
+$ curl -s -o /dev/null -b $SESSAO --cacert ca/raiz/raiz.crt -F "arquivo=@/tmp/holerite.txt" $URL/upload
+
+$ cmp /tmp/primeiro.bin $BIN
+/tmp/primeiro.bin app/dados/arquivos/teste1/holerite.txt.bin differ: char 1, line 1
+
+$ curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt; echo
+Holerite sintetico de teste1: 5000 reais
+
+$ python3 -c "p='app/dados/arquivos/teste1/holerite.txt.bin'; b=bytearray(open(p,'rb').read()); b[-1]^=1; open(p,'wb').write(b)"
+
+$ curl -s -w "\nstatus: %{http_code}\n" -b $SESSAO --cacert ca/raiz/raiz.crt $URL/download/holerite.txt
+Arquivo alterado ou corrompido, download bloqueado
+status: 500
+
+$ git check-ignore -v app/.env
+.gitignore:4:.env	app/.env
+
+== Verificação da etapa 8 ==
+  [ok]     conteúdo em disco ilegível
+  [ok]     download do arquivo íntegro devolve o original
+  [ok]     um byte alterado faz o download falhar
+  [ok]     chave mestra fora do Git
+
+Etapa 8 concluída: a verificação passou.

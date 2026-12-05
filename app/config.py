@@ -4,7 +4,6 @@ from pathlib import Path
 
 
 def carregar_chave(nome):
-    """Lê uma chave de 32 bytes em hexadecimal do ambiente (app/.env, fora do Git)."""
     try:
         chave = bytes.fromhex(os.environ.get(nome, ""))
     except ValueError:
@@ -19,7 +18,7 @@ CHAVE_SESSAO = carregar_chave("CHAVE_SESSAO")
 CHAVE_MESTRA = carregar_chave("CHAVE_MESTRA")
 
 VALIDADE_SESSAO = 30 * 60  # segundos
-TAMANHO_MAXIMO = 10 * 1024 * 1024  # 10 MiB por upload
+TAMANHO_MAXIMO = 10 * 1024 * 1024
 
 DADOS = Path("dados")
 ARQUIVOS = DADOS / "arquivos"

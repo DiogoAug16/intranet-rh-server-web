@@ -24,8 +24,9 @@ def ler_token(token):
         corpo, assinatura = token.split(".")
     except ValueError:
         return None
-    # compare_digest leva o mesmo tempo com acerto ou erro, então o tempo de resposta não revela a assinatura
-    if not hmac.compare_digest(assinar(corpo), assinatura):
+    # compare_digest não revela pelo tempo de resposta onde a assinatura difere
+    # Em bytes: com str, um caractere não ASCII no cookie faria o compare_digest lançar TypeError
+    if not hmac.compare_digest(assinar(corpo).encode(), assinatura.encode()):
         return None
     dados = json.loads(base64.urlsafe_b64decode(corpo))
     if dados["exp"] < time.time():

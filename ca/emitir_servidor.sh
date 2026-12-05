@@ -12,7 +12,7 @@ openssl req -config openssl.cnf -new -key $DESTINO/servidor.key -subj "/O=RH Ver
   -addext "subjectAltName=DNS:intranet.rh-vertice.lab,DNS:rh.vertice.lab,DNS:localhost" \
   -out intermediaria/servidor.csr
 
-openssl ca -config openssl.cnf -name ca_intermediaria -batch -notext -days 180 -extensions ext_servidor \
+openssl ca -config openssl.cnf -name ca_intermediaria ${SENHA_INTERMEDIARIA:+-passin env:SENHA_INTERMEDIARIA} -batch -notext -days 180 -extensions ext_servidor \
   -in intermediaria/servidor.csr -out intermediaria/servidor.crt
 
 # Cadeia enviada pelo nginx: servidor + intermediária (a raiz já está instalada no cliente)

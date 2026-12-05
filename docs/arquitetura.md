@@ -27,6 +27,20 @@ flowchart LR
     env -.-> app
 ```
 
+## Componentes
+
+| Parte | Tecnologia | Onde fica |
+|---|---|---|
+| Proxy e TLS | nginx (imagem `nginx:stable-alpine`) | `servidor/nginx.conf` |
+| App web | FastAPI com uvicorn, em Python 3.12 (imagem `python:3.12-slim`) | `app/` |
+| Páginas | Templates Jinja2 com o tema Fluent | `app/templates/` e `app/static/` |
+| Banco | SQLite, da biblioteca padrão do Python | `app/dados/usuarios.db` |
+| Senhas | `argon2-cffi` | `app/seguranca/senhas.py` |
+| Sessão | `hmac` e `hashlib`, da biblioteca padrão | `app/seguranca/sessao.py` |
+| Arquivos cifrados | `cryptography` (AES-GCM) | `app/seguranca/cifragem.py` |
+| CA | OpenSSL 3 ou mais novo, na máquina local | `ca/` |
+| Contêineres | Docker Compose | `compose.yaml` |
+
 ## Caminho de uma requisição no nginx
 
 ```mermaid
@@ -46,6 +60,11 @@ flowchart TD
     valido -- sim --> appadm["App FastAPI /admin<br/>com o DN do certificado"]
     valido -- não --> e403["403"]
 ```
+
+Com `ssl_verify_client optional`, o nginx aceita uma conexão sem certificado de cliente, mas
+recusa um certificado inválido ou revogado. Esse caso termina em 400 já no nginx, em qualquer
+página, antes de a requisição chegar ao bloco do `/admin`. Sem certificado, a conexão segue, e o
+bloco do `/admin` devolve 403.
 
 ## Cadeia de certificados
 
@@ -69,23 +88,45 @@ flowchart TD
     inter -. publica .-> crli
 ```
 
+## Rotas da app
+
+| Rota | Método | Módulo | O que faz |
+|---|---|---|---|
+| `/` | GET | `rotas/contas.py` | Página inicial: cadastro e login, ou os arquivos de quem está logado |
+| `/cadastro` | POST | `rotas/contas.py` | Cria usuário (3 a 32 caracteres `a-z`, `0-9`, `_`; senha com 8 ou mais) |
+| `/login` | POST | `rotas/contas.py` | Confere a senha e cria o cookie de sessão |
+| `/sair` | GET | `rotas/contas.py` | Apaga o cookie |
+| `/upload` | POST | `rotas/arquivos.py` | Cifra e guarda o arquivo (até 10 MiB); exige login |
+| `/download/<nome>` | GET | `rotas/arquivos.py` | Confere a integridade, decifra e entrega o arquivo; exige login |
+| `/admin` | GET | `rotas/admin.py` | Lista os usuários; exige certificado de cliente válido |
+| `/static/estilo.css` | GET | `main.py` | Folha de estilo das páginas |
+| `http://.../crl/*.crl` | GET | `nginx.conf` | CRLs publicadas por HTTP, na porta 80 |
+
+As rotas que exigem login usam a dependência `exigir_login`, de `rotas/dependencias.py`, que lê o
+cookie de sessão e devolve 401 quando o token não confere ou expirou.
+
 ## Estrutura de pastas
 
 ```
 .
 ├── README.md                 contexto, objetivo e visão geral
-├── requirements.txt          dependências Python (app e scripts)
+├── compose.yaml              contêineres: nginx + app
+├── requirements.txt          dependências Python com versões fixas (app, scripts e testes)
+├── .gitattributes            scripts .sh sempre com quebra de linha LF
+├── .dockerignore             deixa chaves, .env e dados fora do build da app
 ├── ca/
+│   ├── README.md             índice da CA
 │   ├── openssl.cnf           configuração das duas CAs e das extensões
 │   ├── criar_ca.sh           etapa 2: raiz, intermediária e CRL da raiz
 │   ├── emitir_servidor.sh    etapa 3: certificado do servidor e cadeia
-│   ├── emitir_cliente.sh     etapa 3: certificado de cliente e .p12
+│   ├── emitir_cliente.sh     etapas 3 e 4: certificado de cliente e .p12
 │   ├── gerar_crl.sh          etapa 4: CRL da intermediária
 │   └── revogar.sh            revoga um certificado e recarrega o nginx
 ├── servidor/
-│   ├── nginx.conf            TLS 1.3, HSTS, mTLS e publicação da CRL
-│   └── docker-compose.yml    nginx + app
+│   ├── README.md             índice do servidor
+│   └── nginx.conf            TLS 1.3, HSTS, mTLS e publicação da CRL
 ├── app/
+│   ├── README.md             índice da app
 │   ├── main.py               cria a app FastAPI e registra as rotas
 │   ├── config.py             chaves do .env, caminhos e limites
 │   ├── banco.py              SQLite com os usuários e os hashes
@@ -104,20 +145,36 @@ flowchart TD
 │   ├── medir_argon2.py       etapa 6: medição dos parâmetros do Argon2id
 │   ├── Dockerfile
 │   └── .env.example          variáveis que a app precisa, sem valores
+├── tests/
+│   ├── README.md             índice dos testes
+│   ├── conftest.py           chaves de teste e caminho de import
+│   ├── test_sessao.py        etapa 7: token de sessão
+│   └── test_cifragem.py      etapa 8: arquivos cifrados
 ├── falhas/
+│   ├── README.md             índice dos scripts das falhas
 │   ├── falha5_dicionario.py  ataque de dicionário: MD5 x SHA-256 x Argon2id
 │   ├── falha6_nonce.py       nonce repetido no AES-GCM
 │   └── falha7_token.py       forja de token de sessão
 ├── caderno/
+│   ├── README.md             índice das entradas
 │   ├── modelo.md             modelo de entrada
 │   ├── etapas/               entradas 01 a 08 e saidas/ do etapas.sh
 │   └── falhas/               entradas 01 a 07 e saidas/ do falhas.sh
 ├── scripts/
+│   ├── README.md             índice dos scripts
 │   ├── etapas.sh             roda uma etapa, confere a verificação e grava a saída
 │   ├── falhas.sh             roda as falhas 5 e 6 e grava a saída
 │   ├── limpar.sh             volta o laboratório ao estado inicial
-│   └── comum.sh              funções usadas pelos dois scripts
-└── docs/                     esta documentação e o enunciado do trabalho
+│   └── comum.sh              funções usadas por etapas.sh e falhas.sh
+└── docs/
+    ├── README.md             índice e ordem de leitura
+    ├── instalacao.md         instalação, passo a passo e problemas comuns
+    ├── arquitetura.md        este documento
+    ├── funcionamento.md      como cada etapa funciona
+    ├── scripts.md            scripts e itens de verificação
+    ├── falhas.md             as sete falhas controladas
+    ├── glossario.md          termos e siglas
+    └── referencias/          enunciado do trabalho e slides das aulas
 ```
 
 A app segue a organização de "aplicações maiores" do FastAPI: o `main.py` só monta a app, cada

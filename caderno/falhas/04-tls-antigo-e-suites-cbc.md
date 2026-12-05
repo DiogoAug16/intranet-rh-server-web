@@ -36,7 +36,7 @@ ssl_ciphers ECDHE-ECDSA-AES128-SHA:ECDHE-ECDSA-AES256-SHA:@SECLEVEL=0;
 ```
 
 ```bash
-docker compose -f servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 testssl.sh -p -s https://intranet.rh-vertice.lab
 openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 -brief </dev/null
 ```
@@ -49,7 +49,7 @@ openssl s_client -connect intranet.rh-vertice.lab:443 -tls1_2 -brief </dev/null
 
 ```bash
 git restore --source=main servidor/nginx.conf
-docker compose -f servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 ```
 
 ## Reteste

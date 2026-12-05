@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Volta o laboratório ao estado inicial, para rodar as etapas do zero.
-# Derruba os contêineres e apaga a CA, os certificados, os dados da app, o app/.env e as
-# marcações das etapas concluídas. Não mexe no código, no caderno nem na documentação.
+# Volta o laboratório ao estado inicial: derruba os contêineres e apaga a CA, os certificados,
+# os dados da app, o app/.env e as marcações das etapas.
 #
 # Uso: ./scripts/limpar.sh            pede confirmação antes de apagar
 #      ./scripts/limpar.sh --saidas   também apaga as saídas gravadas em caderno/*/saidas/
@@ -28,7 +27,7 @@ if [ "$RESPOSTA" != "limpar" ]; then
   exit 1
 fi
 
-docker compose -f servidor/docker-compose.yml down --rmi local
+docker compose down --rmi local
 rm -rf "${APAGAR[@]}"
 rm -f caderno/etapas/saidas/.etapa-*.ok
 if [ "$SAIDAS" -eq 1 ]; then

@@ -17,9 +17,10 @@ usam a CRL anterior até terminar.
 
 ## Injeção
 
-Rode de dentro de `ca/`. Deixe o laço rodando num terminal:
+Rode de dentro de `ca/`, numa branch da falha. Deixe o laço rodando num terminal:
 
 ```bash
+git switch -c falha-3
 cd ca
 URL=https://intranet.rh-vertice.lab
 while true; do

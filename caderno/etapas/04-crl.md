@@ -1,6 +1,6 @@
 # Etapa 4: CRL
 
-- Data e hora: 05/12/2026, 00:14
+- Data e hora: 05/12/2026, 05:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -52,30 +52,24 @@ marca linhas omitidas.
 
 ```text
 $ openssl x509 -in ca/clientes/descartavel.crt -noout -serial
-serial=ED03EA18475628D9BA9A6C8AE1322442
+serial=C112FA10AC62FFFBFC77BCFE3912E9CD
 
 $ ./ca/revogar.sh clientes/descartavel.crt
 Using configuration from openssl.cnf
-Revoking Certificate ED03EA18475628D9BA9A6C8AE1322442.
+Revoking Certificate C112FA10AC62FFFBFC77BCFE3912E9CD.
 Database updated
 Using configuration from openssl.cnf
-CRL publicada às 00:14:49
-2026/12/05 04:14:49 [notice] 70#70: signal process started
-nginx recarregado às 00:14:49
+CRL publicada às 05:51:48
+service "nginx" is not running
+nginx não está rodando; a CRL nova vale na próxima subida
 
 $ openssl crl -in ca/intermediaria/crl.pem -noout -text
     Issuer: O=RH Vertice, CN=RH Vertice Intermediaria
-    Last Update: Dec  5 04:14:49 2026 GMT
-    Next Update: Dec 12 04:14:49 2026 GMT
+    Last Update: Dec  5 09:51:48 2026 GMT
+    Next Update: Dec 12 09:51:48 2026 GMT
 Revoked Certificates:
-    Serial Number: ED03EA18475628D9BA9A6C8AE132243D
-        Revocation Date: Dec  5 03:55:50 2026 GMT
-    Serial Number: ED03EA18475628D9BA9A6C8AE132243E
-        Revocation Date: Dec  5 03:58:38 2026 GMT
-    Serial Number: ED03EA18475628D9BA9A6C8AE1322441
-        Revocation Date: Dec  5 04:14:37 2026 GMT
-    Serial Number: ED03EA18475628D9BA9A6C8AE1322442
-        Revocation Date: Dec  5 04:14:49 2026 GMT
+    Serial Number: C112FA10AC62FFFBFC77BCFE3912E9CD
+        Revocation Date: Dec  5 09:51:48 2026 GMT
 [...]
 
 $ openssl verify -crl_check -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt -CRLfile ca/intermediaria/crl.pem ca/clientes/descartavel.crt
@@ -88,7 +82,7 @@ Verificação automática do `etapas.sh`:
 
 ```text
 == Verificação da etapa 4 ==
-  [ok]     openssl crl -text lista o descartável revogado (ED03EA18475628D9BA9A6C8AE1322442)
+  [ok]     openssl crl -text lista o descartável revogado (C112FA10AC62FFFBFC77BCFE3912E9CD)
   [ok]     openssl verify recusa o descartável
   [ok]     CRL da intermediária vale 7 dias
   [ok]     certificados apontam a CRL no CRL Distribution Points
@@ -96,27 +90,13 @@ Verificação automática do `etapas.sh`:
 Etapa 4 concluída: a verificação passou.
 ```
 
-## Justificativa do intervalo de atualização
-
-A CRL da intermediária vale 7 dias (`default_crl_days = 7` em `ca/openssl.cnf`). Quem baixa a
-CRL publicada pode continuar aceitando um certificado revogado até a próxima atualização, então um
-intervalo menor encurta essa janela. Em troca, a CA precisa assinar e publicar uma lista nova com
-mais frequência, e cada assinatura pede a senha da intermediária. Com um intervalo de meses, um
-certificado vazado continuaria aceito por tempo demais.
-
-No nosso servidor, o nginx consulta o arquivo local e aplica a revogação assim que recarrega. Por
-outro lado, quando a CRL vence, o nginx recusa todos os certificados de cliente, então rodar o
-`./ca/gerar_crl.sh` toda semana precisa fazer parte da rotina.
-
 ## Conclusão
 
-A hipótese se confirmou. O número de série do descartável (`...2442`) aparece na CRL com a data
-da revogação, e o `openssl verify -crl_check` recusou o certificado com `certificate revoked`. O
-`revogar.sh` publicou a CRL e recarregou o nginx no mesmo segundo. A CRL vale 7 dias
-(`nextUpdate` uma semana depois do `lastUpdate`), como definimos no `openssl.cnf`, e o servidor e
-os clientes apontam para ela na extensão CRL Distribution Points.
+A hipótese se confirmou. O número de série do descartável (`...E9CD`) aparece na CRL com a data
+da revogação, e o `openssl verify -crl_check` recusou o certificado com `certificate revoked`. A CRL
+vale 7 dias (`Next Update` uma semana depois do `Last Update`), como definimos no `openssl.cnf`, e o
+servidor e os clientes apontam para ela na extensão CRL Distribution Points.
 
-A CRL lista quatro números de série porque cada execução desta etapa emite e revoga um descartável
-novo, e os de execuções anteriores continuam revogados. A publicação por HTTP aparece na etapa 5,
-quando o nginx já está no ar.
-
+O `revogar.sh` publicou a CRL, mas não recarregou o nginx, que só sobe na etapa 5; o nginx lê a CRL
+nova quando subir. Como a CA foi criada do zero nesta execução, a CRL lista só esse descartável. A
+publicação por HTTP aparece na etapa 5, quando o nginx já está no ar.

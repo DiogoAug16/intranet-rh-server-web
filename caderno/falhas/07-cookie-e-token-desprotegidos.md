@@ -28,15 +28,24 @@ Edite três pontos:
 1. Em `app/rotas/contas.py`, tire `secure=True, httponly=True` do `set_cookie`.
 2. Em `app/seguranca/sessao.py`, troque `return f"{corpo}.{assinar(corpo)}"` por `return f"{corpo}."` (token
    sem HMAC) e, em `ler_token`, comente as duas linhas do `if not hmac.compare_digest(...)`.
-3. Em `servidor/docker-compose.yml`, adicione `ports: ["8080:5000"]` no serviço `app`, para
-   servir a app por HTTP.
+3. Em `compose.yaml`, adicione `ports: ["127.0.0.1:8080:5000"]` no serviço `app`, para
+   servir a app por HTTP só na própria máquina. Com essa porta aberta, a app também aceita o
+   cabeçalho `X-Cliente-DN` de qualquer um e libera o `/admin` sem certificado: feche-a na
+   correção.
 
 ```bash
-docker compose -f servidor/docker-compose.yml up -d --build
+docker compose up -d --build
 ```
 
-Abra o Wireshark na interface loopback (`lo0` no macOS) com o filtro `tcp.port == 8080`, faça
-login em `http://127.0.0.1:8080` e capture a tela com a senha e o cookie em texto claro.
+Num terminal, deixe o `tshark` (o Wireshark de linha de comando) gravando a porta 8080 na
+interface loopback: `lo` no Linux, `lo0` no macOS, "Adapter for loopback traffic capture" no
+Windows. No macOS, o `tshark` fica em `/Applications/Wireshark.app/Contents/MacOS/`.
+
+```bash
+tshark -i lo0 -f "tcp port 8080" -w caderno/falhas/saidas/falha-07.pcap
+```
+
+Em outro terminal, faça o login por HTTP e forje o token:
 
 ```bash
 URL=http://127.0.0.1:8080
@@ -45,9 +54,19 @@ URL=http://127.0.0.1:8080
 curl -s -D - -o /dev/null -c /tmp/sessao.txt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
 
 # Token forjado aceito
-python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2
-curl -s -b "sessao=<token forjado>" $URL/ | grep Logado
+FORJADO=$(python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2 | tail -1 | awk '{print $NF}')
+curl -s -b "sessao=$FORJADO" $URL/ | grep Logado
 ```
+
+Pare o `tshark` com Ctrl+C e mostre a senha e o cookie em texto claro:
+
+```bash
+tshark -r caderno/falhas/saidas/falha-07.pcap -Y 'http.request.method == "POST" || http.set_cookie' \
+  -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
+```
+
+No Wireshark, abrimos o `falha-07.pcap`, filtramos por `http` e selecionamos o `POST /login`, com
+o formulário e o `Set-Cookie` à vista.
 
 ## Evidência
 
@@ -61,8 +80,8 @@ comentário pelas linhas de imagem:
 ## Correção
 
 ```bash
-git restore --source=main app/rotas/contas.py app/seguranca/sessao.py servidor/docker-compose.yml
-docker compose -f servidor/docker-compose.yml up -d --build
+git restore --source=main app/rotas/contas.py app/seguranca/sessao.py compose.yaml
+docker compose up -d --build
 ```
 
 ## Reteste
@@ -75,8 +94,8 @@ curl -s -D - -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt \
   -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
 
 # Token forjado rejeitado (0 = não está logado)
-python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2
-curl -s -b "sessao=<token forjado>" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
+FORJADO=$(python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2 | tail -1 | awk '{print $NF}')
+curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
 
 # A porta HTTP da app fechou de novo (tem que falhar)
 curl -s http://127.0.0.1:8080/

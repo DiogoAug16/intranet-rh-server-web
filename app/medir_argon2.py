@@ -1,7 +1,6 @@
-"""Etapa 6.2: mede o Argon2id com várias combinações de t, m e p e indica a mais próxima da meta.
+"""Etapa 6: mede o Argon2id com cada combinação de t, m e p e aponta a mais próxima de 500 ms.
 
-Ficha 05: meta ~500 ms, memória até 1 GiB, até 2 threads.
-A saída já sai em tabela Markdown para colar no caderno.
+Limites da Ficha 05: memória até 1 GiB e até 2 threads.
 """
 import os
 import platform
@@ -35,6 +34,6 @@ t, m, p, mediana = min(resultados, key=lambda r: abs(r[3] - META_MS))
 print(f"\nMais próxima de {META_MS} ms: t={t}, m={m} MiB, p={p} ({mediana:.0f} ms)")
 print(f"Em app/seguranca/senhas.py: PasswordHasher(time_cost={t}, memory_cost={m} * 1024, parallelism={p})")
 
-# Mesma senha, dois hashes diferentes, porque cada hash usa um salt aleatório
+# Mesma senha, hashes diferentes: cada hash tem um salt aleatório
 ph = PasswordHasher(time_cost=t, memory_cost=m * 1024, parallelism=p)
 print("\n" + ph.hash("mesma senha") + "\n" + ph.hash("mesma senha"))

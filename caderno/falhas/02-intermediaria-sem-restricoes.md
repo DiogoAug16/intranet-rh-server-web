@@ -40,18 +40,18 @@ openssl verify -x509_strict -CAfile raiz/raiz.crt -untrusted intermediaria/fraca
 
 # Coloca a cadeia fraca no servidor
 cat intermediaria/servidor_fraca.crt intermediaria/fraca.crt > ../servidor/certs/cadeia.pem
-docker compose -f ../servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
 ```
 
-No Firefox e no Chrome, abra `https://intranet.rh-vertice.lab` e capture a tela de cada um.
+No Edge e no Safari, abrimos `https://intranet.rh-vertice.lab` numa janela anônima.
 
 ## Evidência
 
 <!-- Capturas: salve cada imagem em caderno/falhas/img/ com o nome abaixo e troque este
 comentário pelas linhas de imagem:
-![descrição da captura](img/falha-02-firefox.png)
-![descrição da captura](img/falha-02-chrome.png)
+![descrição da captura](img/falha-02-edge.png)
+![descrição da captura](img/falha-02-safari.png)
 -->
 
 <!-- Cole a saída dos comandos e as capturas dos navegadores. -->
@@ -61,15 +61,15 @@ comentário pelas linhas de imagem:
 | `openssl verify` | | |
 | `openssl verify -x509_strict` | | |
 | curl | | |
-| Firefox | | |
-| Chrome | | |
+| Edge | | |
+| Safari | | |
 
 ## Correção
 
 ```bash
 cd ..
 ./ca/emitir_servidor.sh
-docker compose -f servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 ```
 
 ## Reteste

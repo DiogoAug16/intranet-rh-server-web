@@ -1,6 +1,6 @@
 # Etapa 5: servidor web
 
-- Data e hora: 05/12/2026, 00:37
+- Data e hora: 05/12/2026, 05:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -41,7 +41,7 @@ Rode a partir da raiz do repositório.
 echo "127.0.0.1 intranet.rh-vertice.lab rh.vertice.lab" | sudo tee -a /etc/hosts
 printf "CHAVE_SESSAO=%s\nCHAVE_MESTRA=%s\n" $(openssl rand -hex 32) $(openssl rand -hex 32) > app/.env
 
-docker compose -f servidor/docker-compose.yml up -d --build
+docker compose up -d --build
 
 # TLS 1.3 com curva e suíte da ficha
 openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -brief </dev/null
@@ -63,19 +63,23 @@ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intra
 curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/clientes/admin.key \
   https://intranet.rh-vertice.lab/admin
 
+# O nginx consulta a CRL: o descartável revogado na etapa 4 recebe 400
+curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt --cert ca/clientes/descartavel.crt \
+  --key ca/clientes/descartavel.key https://intranet.rh-vertice.lab/admin
+
 # As chaves entram no contêiner só para leitura (o comando tem que falhar)
-docker compose -f servidor/docker-compose.yml exec nginx touch /etc/nginx/certs/teste
+docker compose exec nginx touch /etc/nginx/certs/teste
 
 testssl.sh https://intranet.rh-vertice.lab
 ```
 
-No navegador:
-
-1. Instale `ca/raiz/raiz.crt` como autoridade confiável, sem desativar nenhuma verificação.
-2. Abra `https://intranet.rh-vertice.lab` e capture a tela do cadeado e dos detalhes do certificado.
-3. Importe `ca/clientes/admin.p12` e capture a tela do `/admin`.
+No navegador, instalamos `ca/raiz/raiz.crt` como autoridade confiável, sem desativar nenhuma
+verificação, abrimos `https://intranet.rh-vertice.lab` e conferimos o cadeado e os detalhes do
+certificado. Depois importamos `ca/clientes/admin.p12` e abrimos o `/admin`.
 
 ## Evidência
+
+### No terminal
 
 Saída de `./scripts/etapas.sh 5`. Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
@@ -109,8 +113,8 @@ HTTP/1.1 301 Moved Permanently
 
 $ curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -inform DER -noout -issuer -lastupdate -nextupdate
 issuer=O=RH Vertice, CN=RH Vertice Intermediaria
-lastUpdate=Dec  5 04:14:49 2026 GMT
-nextUpdate=Dec 12 04:14:49 2026 GMT
+lastUpdate=Dec  5 09:51:48 2026 GMT
+nextUpdate=Dec 12 09:51:48 2026 GMT
 
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt $URL/admin
 403
@@ -121,10 +125,13 @@ $ curl -s --cacert ca/raiz/raiz.crt --cert ca/clientes/admin.crt --key ca/client
     <p class="suave">Certificado do cliente: <span class="etiqueta">CN=admin,O=RH Vertice</span></p>
 [...]
 
-$ docker compose -f servidor/docker-compose.yml exec -T nginx touch /etc/nginx/certs/teste
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt --cert ca/clientes/descartavel.crt --key ca/clientes/descartavel.key $URL/admin
+400
+
+$ docker compose exec -T nginx touch /etc/nginx/certs/teste
 touch: /etc/nginx/certs/teste: Read-only file system
 
-$ docker run --rm --add-host intranet.rh-vertice.lab:host-gateway drwetter/testssl.sh:3.2 --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g99ylq0jcf2rjtm0000gn/T/tmp.WQNwDAMTAc
+$ testssl.sh --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g99ylq0jcf2rjtm0000gn/T/tmp.iaKmAxFFMS
  SSLv2      not offered (OK)
  SSLv3      not offered (OK)
  TLS 1      not offered
@@ -140,8 +147,6 @@ $ docker run --rm --add-host intranet.rh-vertice.lab:host-gateway drwetter/tests
 [...]
 ```
 
-As capturas do navegador (cadeado e `/admin`) ainda precisam ser feitas.
-
 Verificação automática do `etapas.sh`:
 
 ```text
@@ -156,10 +161,95 @@ Verificação automática do `etapas.sh`:
   [ok]     CRL publicada por HTTP
   [ok]     /admin recusa quem não tem certificado (403)
   [ok]     /admin aceita o certificado do admin
+  [ok]     nginx consulta a CRL: o descartável revogado na etapa 4 é recusado (400)
   [ok]     chaves em volume somente leitura
 
 Etapa 5 concluída: a verificação passou.
 ```
+
+### No navegador
+
+Com a raiz instalada no repositório de confiança do sistema, o Edge abriu
+`https://intranet.rh-vertice.lab` sem aviso. Pelo cadeado da barra de endereços, abrimos o
+visualizador de certificados.
+
+![Visualizador de certificados do Edge para intranet.rh-vertice.lab: emitido pela RH Vertice Intermediaria, válido de 05/12/2026 a 03/06/2027](img/etapa-05-cadeado.png)
+
+*Figura 1: aba Geral do visualizador de certificados do Edge, com o certificado que o nginx
+apresentou no handshake.*
+
+A aba Geral mostra os campos do bloco TBS (*to be signed*) que identificam o certificado, mais
+duas impressões digitais que o próprio navegador calcula:
+
+| Campo no Edge | Valor na captura | Campo do X.509 |
+|---|---|---|
+| Emitido para | CN `intranet.rh-vertice.lab`, O `RH Vertice` | Subject (titular) |
+| Emitido por | CN `RH Vertice Intermediaria`, O `RH Vertice` | Issuer (emissor) |
+| Período de validade | 05/12/2026 05:51:48 a 03/06/2027 05:51:48 | `notBefore` e `notAfter` |
+| Impressões digitais SHA-256 | `9d619dd9...41f7` (certificado) e `cdbed172...2b05` (chave pública) | Não fazem parte do certificado |
+
+O emissor é a intermediária, que assinou o certificado na etapa 3. O nginx envia o servidor e a
+intermediária no `cadeia.pem`, e o Edge completou o caminho com a raiz que instalamos. Antes de
+mostrar a conexão como segura, o navegador fez as verificações descritas em
+[O que o cliente confere](../../docs/funcionamento.md#o-que-o-cliente-confere):
+
+- Assinatura: o Edge recalculou o hash do TBS e conferiu a assinatura com a chave pública da
+  intermediária; depois fez o mesmo com a intermediária e a raiz. Se alguém trocasse a chave
+  pública do servidor, o hash do TBS mudaria e a assinatura da intermediária deixaria de conferir.
+- Validade: a data da conexão está entre `notBefore` e `notAfter`.
+- Nome: `intranet.rh-vertice.lab` aparece no Subject Alternative Name, junto com `rh.vertice.lab`
+  e `localhost`.
+- Uso: o Extended Key Usage traz `TLS Web Server Authentication` (`serverAuth`).
+
+O Edge mostra as datas no fuso da máquina (UTC−4), e o OpenSSL mostra em GMT: 05:51:48 na captura
+é o mesmo instante que 09:51:48 GMT no certificado. De 05/12/2026 a 03/06/2027 são os 180 dias que a
+ficha define para o servidor.
+
+As impressões digitais são o SHA-256 do certificado inteiro (em DER) e o SHA-256 da chave pública.
+Basta mudar um bit da entrada para o hash dar outro resultado, então duas impressões iguais indicam
+o mesmo certificado. Recalculamos as duas no terminal a partir do `cadeia.pem`, cujo
+primeiro certificado é o do servidor, e elas batem com a Figura 1. Ou seja, o Edge recebeu o
+certificado que a etapa 3 emitiu:
+
+```text
+$ openssl x509 -in servidor/certs/cadeia.pem -noout -fingerprint -sha256
+sha256 Fingerprint=9D:61:9D:D9:78:F6:B3:68:ED:3F:F6:43:B7:3C:61:E8:4B:3F:A0:F6:44:DB:B9:2C:E5:B7:E8:80:C4:57:41:F7
+
+$ openssl x509 -in servidor/certs/cadeia.pem -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256
+SHA2-256(stdin)= cdbed17217c1d4ae19eb07858a2464ef49b5eb9cb759f5cd760ddb4ee7a72b05
+```
+
+Depois importamos o `admin.p12` e abrimos `/admin`. O nginx pede certificado de cliente em todo
+handshake (`ssl_verify_client optional`), então o Edge mostrou a janela de escolha do certificado.
+
+![Área administrativa aberta no Edge com o certificado do admin, mostrando CN=admin,O=RH Vertice e os usuários cadastrados](img/etapa-05-admin.png)
+
+*Figura 2: área administrativa aberta no Edge com o certificado do admin.*
+
+No TLS 1.3, o cliente responde ao pedido do servidor com duas mensagens. A *Certificate* leva o
+certificado do admin. A *CertificateVerify* leva uma assinatura ECDSA P-256, feita com a chave
+privada do admin, sobre o histórico do handshake. Só quem tem a chave privada consegue produzir
+essa assinatura, por isso o `.p12` guarda a chave junto com o certificado e pede senha para abrir.
+O nginx validou a cadeia com o `cas.pem`, procurou o número de série na CRL e, com tudo certo,
+passou o DN do titular para a app no cabeçalho `X-Cliente-DN`.
+
+A página mostra esse DN como `CN=admin,O=RH Vertice`, o mesmo do `curl` com o certificado do admin.
+A ordem é a inversa da que o `openssl x509` mostra (`O=RH Vertice, CN=admin`) porque o nginx
+escreve o DN começando pelo CN. A lista mostra só os nomes de usuário,
+sem os hashes das senhas:
+
+- `teste`: criamos no navegador.
+- `teste1` e `teste2`: os comandos da etapa 6 cadastram.
+- `verifica_a_055643` e `verifica_b_055643`: a verificação da etapa 6 cadastra, com a hora da
+  execução (05:56:43) no nome.
+
+O `/admin` respondeu de três formas, conforme o certificado:
+
+| Certificado de cliente | Quem decide | Resposta |
+|---|---|---|
+| Nenhum | nginx (`$ssl_client_verify` diferente de `SUCCESS`) | 403 |
+| `admin`, válido | nginx valida e a app mostra a página | 200, Figura 2 |
+| `descartavel`, revogado na etapa 4 | nginx encontra o número de série na CRL | 400 |
 
 ## Conclusão
 
@@ -172,6 +262,12 @@ O `testssl.sh` não encontrou desvios da ficha: só TLS 1.3 oferecido, nenhuma s
 suítes AES-GCM, as curvas prime256v1 e X25519 e assinatura ECDSA com SHA-256. O HTTP redireciona
 com 301 e publica a CRL, e a resposta HTTPS traz `Strict-Transport-Security: max-age=31536000`.
 Sem certificado de cliente, o `/admin` respondeu 403; com o certificado do admin, abriu a página e
-mostrou o DN `CN=admin,O=RH Vertice`. O `touch` falhou com `Read-only file system`, então o
-contêiner não consegue alterar as chaves.
+mostrou o DN `CN=admin,O=RH Vertice`. Com o descartável revogado na etapa 4, respondeu 400: o nginx
+consultou a CRL e recusou o certificado antes de a requisição chegar à app. O `touch` falhou com
+`Read-only file system`, então o contêiner não consegue alterar as chaves.
 
+No Edge, com a raiz instalada no sistema e sem nenhuma verificação desativada, o site abriu com a
+conexão segura (Figura 1). O certificado foi emitido pela intermediária e vale 180 dias, como pede
+a ficha, e as impressões digitais da captura batem com as do `cadeia.pem`. Com o `admin.p12`
+importado, o Edge apresentou o certificado do admin, e a área administrativa abriu com o DN dele
+(Figura 2).

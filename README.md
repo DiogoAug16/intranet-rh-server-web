@@ -1,19 +1,19 @@
 # Servidor Web Seguro e Laboratório de Falhas Controladas: Ficha 05
 
-Trabalho da disciplina de Segurança de Dados, do curso de Engenharia da Computação. Montamos
+Trabalho da disciplina de Segurança de Sistemas, do curso de Engenharia da Computação. Montamos
 um servidor web com HTTPS e uma autoridade certificadora (CA) própria. Depois provocamos sete
 falhas de propósito, para ver como cada uma aparece, como a detectamos e como a corrigimos.
 
 O cenário é a intranet de RH da RH Vértice, uma empresa fictícia. Os funcionários entram com
-usuário e senha e guardam documentos, como holerites. Só o administrador abre a área `/admin`,
+usuário e senha e guardam documentos, como contracheques. Só o administrador abre a área `/admin`,
 e para isso precisa de um certificado digital instalado no navegador. Rodamos tudo num
 laboratório isolado, com dados 100% sintéticos.
 
 ## Objetivo
 
-O enunciado pede que a equipe entenda por que cada proteção existe, além de colocá-la para
-funcionar. Por isso cada proteção do projeto responde a um ataque específico, e a Parte 2 desliga
-algumas delas de propósito para mostrar o ataque acontecendo:
+Além de colocar cada proteção para funcionar, precisamos entender por que ela existe. Por isso
+cada proteção do projeto responde a um ataque específico, e na Parte 2 desligamos algumas delas de
+propósito para mostrar o ataque acontecendo:
 
 | Proteção | Ataque que ela impede |
 |---|---|
@@ -94,15 +94,17 @@ Os detalhes, com o caminho de uma requisição e a cadeia de certificados, estã
 
 ## Início rápido
 
-Precisa de OpenSSL 3, Docker e Python 3. Os comandos partem da raiz do repositório, e o
-passo a passo completo está em [`docs/instalacao.md`](docs/instalacao.md).
+Roda em Linux, macOS e Windows (pelo WSL 2) e precisa de OpenSSL 3, Docker e Python 3.11 ou mais
+novo. Os comandos partem da raiz do repositório, e o passo a passo completo, com as diferenças de
+cada sistema, está em [`docs/instalacao.md`](docs/instalacao.md).
 
 ```bash
 echo "127.0.0.1 intranet.rh-vertice.lab rh.vertice.lab" | sudo tee -a /etc/hosts
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+pytest                  # testes da sessão e da cifragem
 
 # Parte 1: cada etapa roda na ordem e só termina quando a verificação passa
-./scripts/etapas.sh 1   # ... até ./scripts/etapas.sh 8
+./scripts/etapas.sh todas   # ou uma de cada vez: ./scripts/etapas.sh 1 ... 8
 
 # Parte 2: falhas 5 e 6 por script; as outras seguem docs/falhas.md
 ./scripts/falhas.sh 5
@@ -115,25 +117,53 @@ Depois da etapa 5, a intranet responde em `https://intranet.rh-vertice.lab`.
 
 ## Documentação
 
+O índice completo, com a ordem de leitura, está em [`docs/README.md`](docs/README.md).
+
 | Documento | Conteúdo |
 |---|---|
-| [`docs/instalacao.md`](docs/instalacao.md) | Pré-requisitos, como rodar, como usar e problemas comuns |
-| [`docs/arquitetura.md`](docs/arquitetura.md) | Arquitetura, cadeia de certificados e estrutura de pastas |
+| [`docs/instalacao.md`](docs/instalacao.md) | Pré-requisitos, passo a passo completo, como recomeçar e problemas comuns |
+| [`docs/arquitetura.md`](docs/arquitetura.md) | Componentes, cadeia de certificados, rotas e estrutura de pastas |
 | [`docs/funcionamento.md`](docs/funcionamento.md) | Como cada etapa funciona e como verificar à mão |
-| [`docs/falhas.md`](docs/falhas.md) | Parte 2: as sete falhas controladas, com o roteiro de cada uma |
-| [`docs/caderno.md`](docs/caderno.md) | Caderno de laboratório e scripts de coleta |
-| [`caderno/`](caderno/) | Registros do laboratório: `etapas/` e `falhas/` |
+| [`docs/scripts.md`](docs/scripts.md) | O que cada script faz e o que a verificação de cada etapa confere |
+| [`docs/falhas.md`](docs/falhas.md) | Parte 2: o que é cada falha, o risco e a correção |
+| [`docs/glossario.md`](docs/glossario.md) | Termos e siglas |
 
-## Regras do trabalho
+## Estrutura do repositório
 
-- Não criamos algoritmo criptográfico próprio. Usamos OpenSSL, `cryptography`, `argon2-cffi` e
-  `hmac`/`hashlib` da biblioteca padrão.
-- O servidor aceita só TLS 1.3, exceto durante a falha 4.
-- Provocamos as falhas apenas no ambiente da equipe.
-- Nenhum segredo vai para o repositório e nenhum dado é real. As chaves do projeto não saem do
-  laboratório.
-- Declaramos no relatório o uso de IA, com os principais prompts e uma análise crítica de onde
-  ela errou. As evidências vêm de comandos que rodamos nas nossas máquinas.
+Cada pasta tem um `README.md` com o índice dos próprios arquivos. Na raiz ficam o `compose.yaml`
+(nginx e app), o `requirements.txt` (dependências com versões fixas) e o `.gitattributes`.
 
-Referências: Ristić, *Bulletproof TLS and PKI* · Aumasson, *Serious Cryptography* ·
-RFC 5280, 8446 e 9106 · Mozilla Server Side TLS · NIST SP 800-52 Rev. 2.
+| Pasta | Conteúdo |
+|---|---|
+| [`ca/`](ca/) | Scripts e configuração da CA raiz e intermediária |
+| [`servidor/`](servidor/) | Configuração do nginx |
+| [`app/`](app/) | Intranet em FastAPI: rotas, segurança, templates e estilo |
+| [`tests/`](tests/) | Testes pytest da sessão e da cifragem |
+| [`scripts/`](scripts/) | Scripts que rodam as etapas e as falhas e limpam o laboratório |
+| [`falhas/`](falhas/) | Scripts Python das falhas 5, 6 e 7 |
+| [`caderno/`](caderno/) | Caderno de laboratório: entradas das etapas e das falhas |
+| [`docs/`](docs/) | Esta documentação, o enunciado e os slides das aulas |
+
+## Autores
+
+| Nome | Curso |
+|---|---|
+| Diogo Augusto | Engenharia da Computação, IFMT |
+| Lucas Ribeiro | Engenharia da Computação, IFMT |
+
+Trabalho da disciplina de Segurança de Sistemas, ministrada pelo Prof. Dr. Ruy de Oliveira.
+
+## Referências
+
+O enunciado e os slides das aulas que a documentação usa estão em
+[`docs/referencias/`](docs/referencias/).
+
+### Sites e tutoriais
+
+- [Cloudflare: Como funciona o SSL?](https://www.cloudflare.com/pt-br/learning/ssl/how-does-ssl-work/). Handshake do TLS e papel do certificado (etapas 3 e 5).
+- [Cloudflare: Erros de certificado SSL e como corrigi-los](https://www.cloudflare.com/pt-br/learning/ssl/common-errors/). Certificado vencido e nome que não confere (falha 1).
+- [MongoDB Docs: Certificado OpenSSL CA para teste](https://www.mongodb.com/pt-br/docs/manual/appendix/security/appendixA-openssl-ca/). Raiz e intermediária a partir de um arquivo de configuração do OpenSSL (etapa 2).
+- [Jamie Nguyen: OpenSSL Certificate Authority](https://jamielinux.com/docs/openssl-certificate-authority/). CA com raiz, intermediária, certificados de servidor e de cliente e CRL com `openssl ca` (etapas 2 a 4).
+- [SSD Nodes: mTLS no nginx, certificados de cliente com CA privada](https://www.ssdnodes.com/learn/lang/pt/mtls-client-certificates-nginx). Certificado de cliente com `clientAuth` e nginx pedindo o certificado (etapas 3 e 5).
+- [MDN: Cookies HTTP](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/Cookies). Atributos `Secure`, `HttpOnly` e `SameSite` (etapa 7, falha 7).
+- [OWASP: Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Argon2id com sal no lugar de MD5 e SHA-256 (etapa 6, falha 5).

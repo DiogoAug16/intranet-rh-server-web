@@ -7,7 +7,6 @@ from seguranca.sessao import ler_token
 
 
 def usuario_atual(sessao: Annotated[str, Cookie()] = ""):
-    """Usuário do cookie de sessão, ou None se não há sessão válida."""
     return ler_token(sessao)
 
 

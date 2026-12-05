@@ -1,0 +1,14 @@
+# Falhas
+
+Scripts Python das falhas controladas da Parte 2. O que é cada falha e como corrigi-la está em
+[`docs/falhas.md`](../docs/falhas.md); os comandos completos ficam em
+[`caderno/falhas/`](../caderno/falhas/). Os scripts usam o `.venv` do projeto.
+
+| Script | Falha | O que faz | Como rodar |
+|---|---|---|---|
+| `falha5_dicionario.py` | 5 | Monta uma base sintética de 10 usuários e mede o ataque de dicionário contra MD5, SHA-256 sem sal e Argon2id | `./scripts/falhas.sh 5` |
+| `falha6_nonce.py` | 6 | Cifra duas mensagens com o mesmo nonce e recupera a segunda pelo XOR, sem a chave | `./scripts/falhas.sh 6` |
+| `falha7_token.py` | 7 e etapa 7 | Troca o usuário dentro de um token de sessão e mantém a assinatura antiga | `python3 falhas/falha7_token.py "<cookie sessao>" outro_usuario` |
+
+O `falha5_dicionario.py` importa o `PasswordHasher` de `app/seguranca/senhas.py`, então mede
+sempre os parâmetros que a app usa.

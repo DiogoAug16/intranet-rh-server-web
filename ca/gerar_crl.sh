@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 DESTINO=../servidor/certs
 mkdir -p $DESTINO/crl
 
-openssl ca -config openssl.cnf -name ca_intermediaria -gencrl -out intermediaria/crl.pem
+openssl ca -config openssl.cnf -name ca_intermediaria ${SENHA_INTERMEDIARIA:+-passin env:SENHA_INTERMEDIARIA} -gencrl -out intermediaria/crl.pem
 
 # O nginx precisa das duas CRLs para validar a cadeia inteira do cliente
 cat intermediaria/crl.pem raiz/crl.pem > $DESTINO/crl.pem

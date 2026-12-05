@@ -1,9 +1,9 @@
 # Funções usadas por etapas.sh e falhas.sh. Não rode este arquivo direto.
 
 URL=https://intranet.rh-vertice.lab
-COMPOSE="docker compose -f servidor/docker-compose.yml"
+COMPOSE="docker compose"
 SESSAO=$(mktemp)
-trap 'rm -f "$SESSAO"' EXIT
+trap 'rm -f "$SESSAO" "$SESSAO.token"' EXIT
 
 # Python do venv, que tem argon2-cffi e cryptography
 PY=python3
@@ -23,10 +23,6 @@ esperar_app() {
     sleep 1
   done
   echo "(a app não respondeu em 30 s)"
-}
-
-pausa() {
-  read -r -p "$1 Aperte Enter para continuar. " < /dev/tty 2> /dev/tty
 }
 
 # Arquivo novo a cada execução, para o histórico ficar cronológico.

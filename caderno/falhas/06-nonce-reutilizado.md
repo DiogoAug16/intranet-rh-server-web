@@ -1,6 +1,6 @@
 # Falha 6: nonce reutilizado no AEAD
 
-- Data e hora: 05/12/2026, 00:43
+- Data e hora: 05/12/2026, 05:58
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -61,7 +61,9 @@ A última linha da saída cifra `m2` com um nonce novo: `c1 XOR c2_novo` já nã
 
 A hipótese se confirmou. Com o nonce fixo em zeros, `c1 XOR c2` saiu idêntico a `m1 XOR m2`
 (`000000000000000000000003070000000000000e00070000000000`): o fluxo de chave se repetiu e se cancelou.
-Os bytes diferentes de zero marcam onde as mensagens diferem (o nome e os dígitos do valor).
+Os bytes diferentes de zero marcam onde as mensagens diferem, o nome e os dígitos do valor. Nas
+posições iguais, o XOR de um caractere com ele mesmo dá zero; nas outras, sobra a diferença entre os
+códigos ASCII, como `A` (`0x41`) XOR `B` (`0x42`) = `0x03`.
 
 Como conhecíamos `m1`, recuperamos `m2` inteira sem a chave: `Salario de Bia: R$ 9.200,00`. Com um
 nonce novo, a igualdade sumiu. No GCM, repetir o nonce também expõe a chave de autenticação, o que

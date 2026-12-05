@@ -29,7 +29,7 @@ openssl req -config openssl.cnf -new -key ../servidor/certs/servidor.key -subj "
 openssl ca -config openssl.cnf -name ca_intermediaria -batch -notext -extensions ext_servidor \
   -startdate 20250101000000Z -enddate 20250201000000Z -in intermediaria/vencido.csr -out intermediaria/vencido.crt
 cat intermediaria/vencido.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
-docker compose -f ../servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 
 # Testes do certificado vencido
 curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
@@ -42,7 +42,7 @@ openssl req -config openssl.cnf -new -key ../servidor/certs/servidor.key -subj "
 openssl ca -config openssl.cnf -name ca_intermediaria -batch -notext -days 180 -extensions ext_servidor \
   -in intermediaria/san_errado.csr -out intermediaria/san_errado.crt
 cat intermediaria/san_errado.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
-docker compose -f ../servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 
 # Testes do SAN errado
 curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
@@ -50,7 +50,7 @@ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt \
   -verify_hostname intranet.rh-vertice.lab -verify_return_error </dev/null
 ```
 
-No navegador, abra `https://intranet.rh-vertice.lab` depois de cada injeção e capture a tela do erro.
+No navegador, abrimos `https://intranet.rh-vertice.lab` depois de cada injeção.
 
 ## Evidência
 
@@ -74,7 +74,7 @@ de cada cliente. -->
 ```bash
 cd ..
 ./ca/emitir_servidor.sh
-docker compose -f servidor/docker-compose.yml exec nginx nginx -s reload
+docker compose exec nginx nginx -s reload
 ```
 
 ## Reteste

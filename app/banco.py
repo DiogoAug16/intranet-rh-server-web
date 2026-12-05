@@ -7,7 +7,7 @@ from config import DADOS
 
 @contextmanager
 def banco():
-    """Abre o SQLite, faz commit no fim do bloco (ou rollback se der erro) e fecha a conexão."""
+    """Commit (ou rollback) no fim do bloco; o "with con" do sqlite3 não fecha a conexão sozinho."""
     con = sqlite3.connect(DADOS / "usuarios.db")
     try:
         with con:
@@ -22,16 +22,19 @@ def criar_tabela():
 
 
 def buscar_hash(usuario):
-    """Hash salvo do usuário, ou None se ele não existe."""
     with banco() as con:
         linha = con.execute("SELECT hash FROM usuarios WHERE nome = ?", (usuario,)).fetchone()
     return linha[0] if linha else None
 
 
 def inserir_usuario(usuario, hash_senha):
-    """Grava o usuário; levanta sqlite3.IntegrityError se o nome já existe."""
     with banco() as con:
         con.execute("INSERT INTO usuarios VALUES (?, ?)", (usuario, hash_senha))
+
+
+def atualizar_hash(usuario, hash_senha):
+    with banco() as con:
+        con.execute("UPDATE usuarios SET hash = ? WHERE nome = ?", (hash_senha, usuario))
 
 
 def listar_usuarios():

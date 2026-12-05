@@ -1,0 +1,7 @@
+# A imagem só precisa do requirements.txt e do código da app
+*
+!requirements.txt
+!app/
+app/.env
+app/dados/
+**/__pycache__/

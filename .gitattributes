@@ -1,0 +1,2 @@
+# Scripts com quebra de linha LF em qualquer sistema; com CRLF, o Bash do WSL não roda
+*.sh text eol=lf

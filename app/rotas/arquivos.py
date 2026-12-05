@@ -4,7 +4,7 @@ from typing import Annotated
 
 from cryptography.exceptions import InvalidTag
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
-from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import RedirectResponse, Response
 
 from config import ARQUIVOS, TAMANHO_MAXIMO
 from rotas.dependencias import exigir_login
@@ -15,7 +15,7 @@ UsuarioLogado = Annotated[str, Depends(exigir_login)]
 
 
 def nome_seguro(nome):
-    """Troca tudo que não for letra, número, ponto, _ ou - por _, para o nome não sair da pasta."""
+    """Deixa só letras, números, ponto, _ e -, para o nome não sair da pasta do usuário."""
     return re.sub(r"[^A-Za-z0-9_.-]", "_", nome).lstrip(".")
 
 
@@ -42,6 +42,6 @@ def download(nome: str, usuario: UsuarioLogado):
     try:
         conteudo = decifrar(caminho.read_bytes())
     except InvalidTag:
-        return PlainTextResponse("Arquivo alterado ou corrompido, download bloqueado", status_code=500)
+        raise HTTPException(status_code=500)
     return Response(conteudo, media_type="application/octet-stream",
                     headers={"Content-Disposition": f'attachment; filename="{nome}"'})

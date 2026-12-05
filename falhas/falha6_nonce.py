@@ -10,7 +10,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 chave = AESGCM.generate_key(bit_length=256)
 NONCE_FIXO = bytes(12)  # a falha: nonce fixo no código
 
-# Dois textos conhecidos e sintéticos, do mesmo tamanho
+# Do mesmo tamanho, para o XOR cobrir as duas
 m1 = b"Salario de Ana: R$ 7.500,00"
 m2 = b"Salario de Bia: R$ 9.200,00"
 

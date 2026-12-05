@@ -1,6 +1,6 @@
 # Etapa 1: ambiente e ficha
 
-- Data e hora: 05/12/2026, 00:37
+- Data e hora: 05/12/2026, 05:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -58,29 +58,72 @@ $ git status --short
  M .gitignore
  M README.md
  M app/Dockerfile
- D app/app.py
+ M app/banco.py
+ M app/config.py
+ M app/main.py
  M app/medir_argon2.py
- M app/templates/admin.html
- M app/templates/base.html
+ M app/rotas/__init__.py
+ M app/rotas/arquivos.py
+ M app/rotas/contas.py
+ M app/rotas/dependencias.py
+ M app/seguranca/__init__.py
+ M app/seguranca/cifragem.py
+ M app/seguranca/senhas.py
+ M app/seguranca/sessao.py
+ M app/static/estilo.css
  M app/templates/index.html
- D caderno/01-ambiente-e-ficha.md
- D falhas/README.md
+ M ca/criar_ca.sh
+ M ca/emitir_cliente.sh
+ M ca/emitir_servidor.sh
+ M ca/gerar_crl.sh
+ M ca/revogar.sh
+ M caderno/etapas/01-ambiente-e-ficha.md
+ M caderno/etapas/02-ca.md
+ M caderno/etapas/03-certificados.md
+ M caderno/etapas/04-crl.md
+ M caderno/etapas/05-servidor-web.md
+ M caderno/etapas/06-login-argon2id.md
+ M caderno/etapas/07-sessao.md
+ M caderno/falhas/01-certificado-vencido-ou-san-errado.md
+ M caderno/falhas/02-intermediaria-sem-restricoes.md
+ M caderno/falhas/03-certificado-de-cliente-revogado.md
+ M caderno/falhas/04-tls-antigo-e-suites-cbc.md
+ M caderno/falhas/07-cookie-e-token-desprotegidos.md
+ D "docs/Projeto_Servidor_Web_Seguro-af68f169d1ae48888d223849584c6c31 (1).pdf"
+ M docs/arquitetura.md
+ M docs/caderno.md
+ M docs/falhas.md
+ M docs/funcionamento.md
+ M docs/instalacao.md
  M falhas/falha5_dicionario.py
-?? app/banco.py
-?? app/config.py
-?? app/main.py
-?? app/paginas.py
-?? app/rotas/
-?? app/seguranca/
-?? app/static/
-?? caderno/etapas/
-?? caderno/falhas/
-?? docs/arquitetura.md
-?? docs/caderno.md
-?? docs/falhas.md
-?? docs/funcionamento.md
-?? docs/instalacao.md
-?? scripts/
+ M falhas/falha6_nonce.py
+ M requirements.txt
+ M scripts/comum.sh
+ M scripts/etapas.sh
+ M scripts/limpar.sh
+ D servidor/docker-compose.yml
+ M servidor/nginx.conf
+?? .dockerignore
+?? .gitattributes
+?? app/README.md
+?? ca/README.md
+?? caderno/README.md
+?? caderno/etapas/saidas/etapa-01-20261205-051351.txt
+?? caderno/etapas/saidas/etapa-01-20261205-055147.txt
+?? caderno/etapas/saidas/etapa-02-20261205-051351.txt
+?? caderno/etapas/saidas/etapa-03-20261205-051426.txt
+?? caderno/etapas/saidas/etapa-04-20261205-051437.txt
+?? caderno/etapas/saidas/etapa-05-20261205-051445.txt
+?? caderno/etapas/saidas/etapa-06-20261205-051520.txt
+?? compose.yaml
+?? docs/README.md
+?? docs/glossario.md
+?? docs/referencias/
+?? docs/scripts.md
+?? falhas/README.md
+?? scripts/README.md
+?? servidor/README.md
+?? tests/
 
 $ git check-ignore -v ca/raiz/raiz.key ca/intermediaria/intermediaria.key servidor/certs/servidor.key ca/clientes/admin.p12 app/.env
 .gitignore:5:ca/raiz/	ca/raiz/raiz.key
@@ -103,10 +146,9 @@ Etapa 1 concluída: a verificação passou.
 
 ## Conclusão
 
-A hipótese se confirmou. As chaves das CAs, do servidor e do admin já existiam, e o
-`git status` não listou nenhuma delas: aparecem só o README, o código, a documentação, o caderno e
-os scripts. O `git check-ignore` apontou a regra do `.gitignore` que bloqueia cada um dos cinco
-caminhos testados, incluindo o `app/.env`, que guarda as chaves da app. A verificação conferiu
-também que o README traz a tabela da Ficha 05 e que nenhuma chave, `.p12` ou `.env` está
-versionado.
-
+A hipótese se confirmou. O `git status` lista só código, configuração, documentação, caderno e
+scripts, sem nenhum arquivo de chave. Nesta execução, a CA e as chaves ainda não existiam, porque a
+etapa 1 roda antes de qualquer chave ser gerada. Mesmo assim, o `git check-ignore` apontou a regra do
+`.gitignore` para cada um dos cinco caminhos testados, incluindo o `app/.env`: as chaves das etapas
+seguintes já nascem ignoradas. A verificação conferiu também que o README traz a tabela da Ficha 05
+e que nenhuma chave, `.p12` ou `.env` está versionado.
