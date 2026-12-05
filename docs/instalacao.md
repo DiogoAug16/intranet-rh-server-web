@@ -115,7 +115,8 @@ numa branch própria. Para cada uma:
 
 Termine cada falha com a correção e o reteste antes de começar a próxima. Os certificados ficam
 fora do Git, então nas falhas 1, 2 e 3 quem desfaz a injeção é o passo de correção da entrada
-(emitir o certificado de novo), e não a troca de branch.
+(voltar ao certificado da etapa 3 nas falhas 1 e 2, emitir um novo na falha 3), e não a troca de
+branch.
 
 ### 5. Pare o laboratório
 
@@ -165,6 +166,7 @@ As rotas da app estão em [`arquitetura.md`](arquitetura.md#rotas-da-app).
 | A etapa 2 diz que a CA já existe | O `criar_ca.sh` não sobrescreve uma CA | Para recriar do zero, rode `./scripts/limpar.sh` |
 | Todo certificado de cliente recebe 400, até o válido | A CRL venceu (7 dias) | Rode `./ca/gerar_crl.sh` e recarregue o nginx (comando abaixo) |
 | Certificado novo do servidor não aparece | O nginx ainda usa o anterior | Recarregue o nginx |
+| Reload logo depois de trocar o `cadeia.pem` falha com `PEM routines::bad end line` | No macOS e no Windows, o volume do Docker leva um instante para mostrar o arquivo novo ao contêiner, que lê o certificado cortado | Espere alguns segundos e recarregue de novo; até lá, o nginx continua com a configuração anterior |
 | App não sobe: `CHAVE_SESSAO precisa ter 32 bytes` | Falta o `app/.env` ou a chave está vazia | Rode `./scripts/etapas.sh 5`, que cria o arquivo com chaves novas |
 | `docker compose up` falha na porta 80 ou 443 | Outro serviço usa a porta | Pare o outro serviço |
 | Login rápido demais depois de mudar o Argon2id | O usuário foi cadastrado com os parâmetros antigos | Faça login de novo: o primeiro login refaz o hash com os parâmetros novos |

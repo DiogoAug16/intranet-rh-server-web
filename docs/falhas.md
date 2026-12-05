@@ -38,7 +38,8 @@ assinatura da intermediária continua válida nos dois, então a cadeia sozinha 
 - **O que observar:** a mensagem de curl, `s_client` e navegador em cada caso. O curl e o
   `s_client` dizem `certificate has expired` ou acusam o nome que não confere; o navegador mostra
   uma página de erro diferente para cada caso.
-- **Correção:** `./ca/emitir_servidor.sh` e recarregar o nginx.
+- **Correção:** voltar o `cadeia.pem` para o certificado da etapa 3 (`ca/intermediaria/servidor.crt`)
+  e recarregar o nginx.
 - **Comandos:** [`caderno/falhas/01-certificado-vencido-ou-san-errado.md`](../caderno/falhas/01-certificado-vencido-ou-san-errado.md)
 
 ## 2. Intermediária sem pathLen e sem keyUsage
@@ -53,7 +54,7 @@ dois critérios da validação: a restrição (`pathlen`) e a finalidade (`keyUs
 - **O que observar:** clientes diferentes validam de formas diferentes. O `openssl verify` comum
   aceita a cadeia, o `-x509_strict` recusa por falta de keyUsage, e os navegadores podem divergir
   entre si.
-- **Correção:** `./ca/emitir_servidor.sh`, que volta à cadeia com a intermediária correta, e
+- **Correção:** voltar o `cadeia.pem` para o certificado da etapa 3 e a intermediária correta, e
   recarregar o nginx.
 - **Comandos:** [`caderno/falhas/02-intermediaria-sem-restricoes.md`](../caderno/falhas/02-intermediaria-sem-restricoes.md)
 

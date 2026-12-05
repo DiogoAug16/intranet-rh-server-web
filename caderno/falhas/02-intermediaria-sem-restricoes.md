@@ -66,10 +66,13 @@ comentário pelas linhas de imagem:
 
 ## Correção
 
+O certificado correto da etapa 3 continua em `ca/intermediaria/servidor.crt`. A correção volta a
+cadeia para ele e para a intermediária com restrições, ainda de dentro de `ca/`:
+
 ```bash
-cd ..
-./ca/emitir_servidor.sh
+cat intermediaria/servidor.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
 docker compose exec nginx nginx -s reload
+cd ..
 ```
 
 ## Reteste
