@@ -1,0 +1,73 @@
+# Configuração do OpenSSL para as duas CAs da Ficha 05.
+# Os scripts escolhem a CA com "-name ca_raiz" ou "-name ca_intermediaria".
+
+[ req ]
+distinguished_name = dn
+
+[ dn ]
+
+[ ca ]
+default_ca = ca_intermediaria
+
+[ ca_raiz ]
+dir              = raiz
+certificate      = $dir/raiz.crt
+private_key      = $dir/raiz.key
+database         = $dir/index.txt
+serial           = $dir/serial
+crlnumber        = $dir/crlnumber
+new_certs_dir    = $dir/emitidos
+default_md       = sha256
+policy           = politica
+unique_subject   = no
+# A raiz fica "offline" e só revogaria a intermediária, então a CRL dela dura 180 dias
+default_crl_days = 180
+
+[ ca_intermediaria ]
+dir              = intermediaria
+certificate      = $dir/intermediaria.crt
+private_key      = $dir/intermediaria.key
+database         = $dir/index.txt
+serial           = $dir/serial
+crlnumber        = $dir/crlnumber
+new_certs_dir    = $dir/emitidos
+default_md       = sha256
+policy           = politica
+unique_subject   = no
+# Copia os SANs da CSR. Extensões definidas nas seções abaixo não são sobrescritas.
+copy_extensions  = copy
+# CRL nova a cada 7 dias (rodar gerar_crl.sh antes de vencer, senão o nginx recusa todos os clientes)
+default_crl_days = 7
+
+[ politica ]
+organizationName = optional
+commonName       = supplied
+
+[ ext_raiz ]
+basicConstraints     = critical, CA:TRUE
+keyUsage             = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+
+# pathlen:0 impede que a intermediária crie outras CAs
+[ ext_intermediaria ]
+basicConstraints       = critical, CA:TRUE, pathlen:0
+keyUsage               = critical, keyCertSign, cRLSign
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid:always
+crlDistributionPoints  = URI:http://intranet.rh-vertice.lab/crl/raiz.crl
+
+[ ext_servidor ]
+basicConstraints       = critical, CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = serverAuth
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid
+crlDistributionPoints  = URI:http://intranet.rh-vertice.lab/crl/intermediaria.crl
+
+[ ext_cliente ]
+basicConstraints       = critical, CA:FALSE
+keyUsage               = critical, digitalSignature
+extendedKeyUsage       = clientAuth
+subjectKeyIdentifier   = hash
+authorityKeyIdentifier = keyid
+crlDistributionPoints  = URI:http://intranet.rh-vertice.lab/crl/intermediaria.crl

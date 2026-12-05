@@ -1,0 +1,11 @@
+# Chaves, certificados gerados e segredos não vão para o Git
+*.key
+*.p12
+.env
+ca/raiz/
+ca/intermediaria/
+ca/clientes/
+servidor/certs/
+app/dados/
+__pycache__/
+.venv/

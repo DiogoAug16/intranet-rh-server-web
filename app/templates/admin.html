@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block titulo %}Admin · Intranet RH Vértice{% endblock %}
+
+{% block conteudo %}
+<h1>Área administrativa</h1>
+<p>Certificado do cliente: {{ dn }}</p>
+
+<h2>Usuários cadastrados</h2>
+<ul>
+  {% for nome in usuarios %}
+    <li>{{ nome }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
