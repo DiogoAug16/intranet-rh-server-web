@@ -106,6 +106,9 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r requirement
 
 # Parte 2: falhas 5 e 6 por script; as outras seguem docs/falhas.md
 ./scripts/falhas.sh 5
+
+# Para recomeçar do zero (pede confirmação)
+./scripts/limpar.sh
 ```
 
 Depois da etapa 5, a intranet responde em `https://intranet.rh-vertice.lab`.

@@ -57,6 +57,20 @@ pip install -r requirements.txt
 
 Para parar tudo, rode `docker compose down` dentro de `servidor/`.
 
+## Recomeçar do zero
+
+O `scripts/limpar.sh` volta o laboratório ao estado inicial. Ele derruba os contêineres e apaga a
+CA, os certificados, os dados da app, o `app/.env` e as marcações das etapas concluídas. Código,
+caderno e documentação ficam como estão. Antes de apagar, o script pede que você digite `limpar`.
+
+```bash
+./scripts/limpar.sh            # mantém as saídas já gravadas em caderno/*/saidas/
+./scripts/limpar.sh --saidas   # apaga também essas saídas
+```
+
+Depois, comece de novo com `./scripts/etapas.sh 1`. A CA apagada não tem como ser recuperada, e
+qualquer certificado importado no navegador deixa de valer.
+
 ## Como usar
 
 1. Instale `ca/raiz/raiz.crt` como autoridade confiável no navegador do laboratório, sem

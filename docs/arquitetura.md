@@ -115,6 +115,7 @@ flowchart TD
 ├── scripts/
 │   ├── etapas.sh             roda uma etapa, confere a verificação e grava a saída
 │   ├── falhas.sh             roda as falhas 5 e 6 e grava a saída
+│   ├── limpar.sh             volta o laboratório ao estado inicial
 │   └── comum.sh              funções usadas pelos dois scripts
 └── docs/                     esta documentação e o enunciado do trabalho
 ```
