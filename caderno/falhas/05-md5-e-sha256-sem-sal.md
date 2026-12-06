@@ -68,10 +68,28 @@ A hipótese se confirmou. MD5 e SHA-256 sem sal passaram de 3,7 milhões de tent
 e acharam as 10 senhas em 0,005 s. Sem sal, cada hash calculado foi comparado com os 10 usuários de
 uma vez, então percorrer o dicionário custou o mesmo para quebrar um usuário ou todos.
 
-O Argon2id fez 2,1 tentativas por segundo, cerca de 1,8 milhão de vezes menos que o MD5. Isso dá
-uns 500 ms por tentativa, a meta da ficha. O dicionário de 20 mil senhas levaria 2,7 h para um único
-usuário, e como cada usuário tem um salt próprio, o atacante paga esse tempo de novo para cada um:
-27 h para os 10 usuários da base, contra 0,005 s com MD5.
+O Argon2id fez 2,1 tentativas por segundo, cerca de 1,8 milhão de vezes menos que o MD5, ou uns
+500 ms por tentativa, a meta da ficha:
+
+$$
+\frac{3\,724\,164}{2{,}1} \approx 1{,}8 \times 10^{6}
+\qquad
+\frac{1}{2{,}1 \text{ tentativas/s}} \approx 0{,}48 \text{ s}
+$$
+
+O salt muda a conta do atacante. Com um dicionário $D$ de 20 mil senhas, uma taxa de $v$ tentativas
+por segundo e $N$ usuários na base:
+
+$$
+T_{\text{sem salt}} = \frac{|D|}{v}
+\qquad
+T_{\text{com salt}} = N \cdot \frac{|D|}{v}
+$$
+
+Sem salt, cada hash calculado serve para comparar com todos os usuários. Com salt, o atacante
+precisa de uma passada pelo dicionário para cada usuário. No MD5, $|D|/v$ deu 0,005 s para a base
+inteira. No Argon2id, deu 2,7 h para um usuário (o script usa a taxa sem arredondar), e os
+10 usuários da base levariam 27 h.
 
 MD5 e SHA-256 ficaram com taxas parecidas, e o SHA-256 saiu até um pouco mais rápido. Nos dois
 casos, o tempo do laço em Python pesa mais que o cálculo do hash, então a comparação que importa

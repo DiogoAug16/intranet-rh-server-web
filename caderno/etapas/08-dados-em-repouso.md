@@ -115,9 +115,15 @@ sentido: o `grep` não achou a palavra "Contracheque" (0 ocorrências). Dois env
 geraram arquivos diferentes já no primeiro byte, porque cada upload sorteia uma DEK e nonces novos.
 
 O tamanho do `.bin` bate com o formato da app
-([`funcionamento.md`](../../docs/funcionamento.md#etapa-8-dados-em-repouso)), que acrescenta 88
-bytes ao arquivo: o contracheque tem 44 bytes e virou um `.bin` de 132, e o arquivo da verificação
-tem 34 e virou 122. O `ls -l app/dados/arquivos/teste1/` mostra esses tamanhos.
+([`funcionamento.md`](../../docs/funcionamento.md#etapa-8-dados-em-repouso)). O GCM cifra em modo
+contador, então o texto cifrado tem o mesmo tamanho do original, e a app acrescenta 88 bytes fixos:
+
+$$
+\underbrace{12}_{\text{nonce da DEK}} + \underbrace{48}_{\text{DEK cifrada + tag}} + \underbrace{12}_{\text{nonce do arquivo}} + \underbrace{16}_{\text{tag do arquivo}} = 88 \text{ bytes}
+$$
+
+O contracheque tem 44 bytes e virou um `.bin` de $44 + 88 = 132$; o arquivo da verificação tem 34 e
+virou $34 + 88 = 122$. O `ls -l app/dados/arquivos/teste1/` mostra esses tamanhos.
 
 O download do arquivo íntegro devolveu o texto original. Depois de inverter um bit do último byte,
 que faz parte da tag do GCM, a app recusou o download com status 500 e mostrou a página de erro

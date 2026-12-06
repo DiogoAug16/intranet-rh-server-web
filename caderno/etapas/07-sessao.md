@@ -122,7 +122,14 @@ eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY0NjY3ODF9  →  {"usuario": "teste", 
 
 O `exp` é o instante em que o token vence, em segundos desde 1970: 05/12/2026 às 06:33:01 no fuso
 da máquina (UTC−4), 30 minutos depois do login. A parte depois do ponto é a assinatura HMAC-SHA-256
-do corpo, feita com a `CHAVE_SESSAO`, que só o servidor conhece. O token não esconde o conteúdo; ele
+do corpo, feita com a chave $k$ (`CHAVE_SESSAO`), que só o servidor conhece:
+
+$$
+\text{token} = \underbrace{\mathrm{Base64}(\text{JSON})}_{\text{corpo}} \;\|\; \text{.} \;\|\; \mathrm{HMAC\text{-}SHA\text{-}256}_k(\text{corpo})
+\qquad
+\text{exp} = t_{\text{login}} + 1800 \text{ s}
+$$
+ O token não esconde o conteúdo; ele
 garante que o conteúdo não mudou. Quem altera o corpo sem a chave não consegue calcular a assinatura
 nova, e é isso que o token forjado do terminal mostra.
 
@@ -135,8 +142,12 @@ $ docker compose exec app python -c "import hmac, hashlib; from config import CH
 True
 ```
 
-O tamanho de 123 bytes é a soma do nome `sessao` (6) com o valor (117): o corpo em Base64, o ponto
-e os 64 dígitos hexadecimais da assinatura.
+O tamanho de 123 bytes é a soma do nome `sessao` com o valor: o corpo em Base64, o ponto e os 64
+dígitos hexadecimais da assinatura (256 bits).
+
+$$
+\underbrace{6}_{\text{sessao}} + \underbrace{52}_{\text{corpo}} + \underbrace{1}_{\text{ponto}} + \underbrace{64}_{\text{HMAC}} = 123 \text{ bytes}
+$$
 
 No terminal, o token de `teste1` aparece entre aspas e com `==` no fim do corpo. Com um caractere a
 mais no nome, o JSON tem 40 bytes, que não é múltiplo de 3, e o Base64 completa o último bloco com

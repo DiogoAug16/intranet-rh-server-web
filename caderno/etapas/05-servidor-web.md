@@ -261,6 +261,13 @@ suíte ChaCha20 com o alerta 40 (`handshake failure`).
 O `testssl.sh` não encontrou desvios da ficha: só TLS 1.3 oferecido, nenhuma suíte CBC, as duas
 suítes AES-GCM, as curvas prime256v1 e X25519 e assinatura ECDSA com SHA-256. O HTTP redireciona
 com 301 e publica a CRL, e a resposta HTTPS traz `Strict-Transport-Security: max-age=31536000`.
+O `max-age` está em segundos e equivale a um ano, o tempo em que o navegador vai usar só HTTPS
+para o site depois da primeira visita:
+
+$$
+31\,536\,000 \text{ s} = 365 \times 24 \times 3600 \text{ s} = 1 \text{ ano}
+$$
+
 Sem certificado de cliente, o `/admin` respondeu 403; com o certificado do admin, abriu a página e
 mostrou o DN `CN=admin,O=RH Vertice`. Com o descartável revogado na etapa 4, respondeu 400: o nginx
 consultou a CRL e recusou o certificado antes de a requisição chegar à app. O `touch` falhou com

@@ -97,6 +97,21 @@ da revogação, e o `openssl verify -crl_check` recusou o certificado com `certi
 vale 7 dias (`Next Update` uma semana depois do `Last Update`), como definimos no `openssl.cnf`, e o
 servidor e os clientes apontam para ela na extensão CRL Distribution Points.
 
+O intervalo de 7 dias define quanto tempo um certificado revogado ainda passa num cliente que usa
+a CRL publicada. Esse cliente guarda a lista até o `Next Update`. No pior caso, a revogação acontece
+logo depois de uma publicação, e ele só a vê na seguinte:
+
+$$
+\Delta t_{\max} = \text{Next Update} - \text{Last Update} = 7 \text{ dias}
+$$
+
+Um intervalo de 1 dia reduziria essa janela, mas obrigaria a CA a assinar uma lista nova todo dia,
+com a senha da intermediária. Se a CRL vence sem ser renovada, o nginx passa a recusar todos os
+certificados de cliente, até os válidos. Com 7 dias, a renovação é semanal e sobra folga para
+rodar o `gerar_crl.sh` antes do vencimento. No nosso servidor, a janela real é menor: o nginx lê a
+CRL do disco e aplica a revogação assim que recarrega, o que a falha 3 mediu. A CRL da raiz vale
+180 dias porque a raiz fica guardada e só revogaria a intermediária, um evento raro.
+
 O `revogar.sh` publicou a CRL, mas não recarregou o nginx, que só sobe na etapa 5; o nginx lê a CRL
 nova quando subir. Como a CA foi criada do zero nesta execução, a CRL lista só esse descartável. A
 publicação por HTTP aparece na etapa 5, quando o nginx já está no ar.

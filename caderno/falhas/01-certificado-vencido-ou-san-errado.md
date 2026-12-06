@@ -165,12 +165,20 @@ mensagem, e o navegador mostrou os códigos que previmos.
 Nos dois casos, a assinatura estava correta: os dois certificados foram emitidos pela nossa
 intermediária, e o `s_client` subiu a cadeia até a raiz sem erro (`depth=2` e `depth=1` com
 `verify return:1`). A recusa veio de outros dois critérios que o cliente confere em todo
-certificado ([`funcionamento.md`](../../docs/funcionamento.md#o-que-o-cliente-confere)):
+certificado ([`funcionamento.md`](../../docs/funcionamento.md#o-que-o-cliente-confere)). O cliente
+só aceita o certificado se as duas condições valem:
 
-- No vencido, o `notAfter` era 01/02/2025, antes da data da conexão. O `openssl ca` até avisou na
-  emissão: `(-672 days)`.
+$$
+\text{notBefore} \le t_{\text{conexão}} \le \text{notAfter}
+\qquad \text{e} \qquad
+\text{host} \in \text{SAN}
+$$
+
+- No vencido, o `notAfter` era 01/02/2025, antes da data da conexão, e a primeira condição falhou.
+  O `openssl ca` até avisou na emissão: `(-672 days)`, os $365 + 303 + 4 = 672$ dias completos de
+  01/02/2025 a 05/12/2026.
 - No SAN errado, a validade estava em dia (180 dias, até 03/06/2027), mas o único nome do
-  certificado era `outro.rh-vertice.lab`. Um certificado legítimo, emitido pela CA certa para outro
+  certificado era `outro.rh-vertice.lab`, e a segunda condição falhou. Um certificado legítimo, emitido pela CA certa para outro
   nome, não serve para se passar por `intranet.rh-vertice.lab`.
 
 O `CN=intranet.rh-vertice.lab` do certificado com SAN errado não salvou a conexão: quando o

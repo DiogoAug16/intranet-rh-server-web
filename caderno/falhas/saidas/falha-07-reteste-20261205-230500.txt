@@ -1,0 +1,22 @@
+# falha-07 (reteste)
+# Data e hora: 05/12/2026 23:05:00
+# Rodado da raiz do repositório na branch falha-7, depois do git restore e do docker compose up -d --build
+
+$ git status --short app compose.yaml
+
+$ curl -s -D - -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+
+$ python3 falhas/falha7_token.py "$TOKEN" teste2
+Token original: {'usuario': 'teste1', 'exp': 1796528101}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a
+
+$ curl -s -b "sessao=$TOKEN" --cacert ca/raiz/raiz.crt $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
+0
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/; echo "saída do curl: $?"
+000
+saída do curl: 7

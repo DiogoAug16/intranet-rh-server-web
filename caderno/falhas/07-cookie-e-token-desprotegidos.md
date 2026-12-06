@@ -1,6 +1,6 @@
 # Falha 7: cookie e token desprotegidos
 
-- Data e hora:
+- Data e hora: 05/12/2026, 23:01
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -65,17 +65,82 @@ tshark -r caderno/falhas/saidas/falha-07.pcap -Y 'http.request.method == "POST" 
   -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
 ```
 
-No Wireshark, abrimos o `falha-07.pcap`, filtramos por `http` e selecionamos o `POST /login`, com
-o formulário e o `Set-Cookie` à vista.
+No Wireshark, abrimos o `falha-07.pcap`, filtramos por `http` e selecionamos o `POST /login` e a
+resposta `303 See Other`, que traz o `Set-Cookie`.
 
 ## Evidência
 
-<!-- Capturas: salve cada imagem em caderno/falhas/img/ com o nome abaixo e troque este
-comentário pelas linhas de imagem:
-![descrição da captura](img/falha-07-wireshark.png)
--->
+Saída de `saidas/falha-07-20261205-230101.txt`, sem edição. O `tshark` capturou 36 pacotes na
+porta 8080.
 
-<!-- Cole a captura do Wireshark, o Set-Cookie e a página mostrando "Logado como teste2". -->
+Login por HTTP e token forjado:
+
+```text
+$ git diff --stat
+ app/rotas/contas.py     | 2 +-
+ app/seguranca/sessao.py | 6 +++---
+ compose.yaml            | 1 +
+ 3 files changed, 5 insertions(+), 4 deletions(-)
+
+$ curl -s -D - -o /dev/null -c /tmp/sessao.txt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."; Max-Age=1800; Path=/; SameSite=strict
+
+$ python3 falhas/falha7_token.py "$TOKEN" teste2
+Token original: {'usuario': 'teste1', 'exp': 1796527862}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI3ODYyfQ==.
+
+$ curl -s -b "sessao=$TOKEN" $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ curl -s -b "sessao=$FORJADO" $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste2</span>
+```
+
+O que o `tshark` leu da captura:
+
+```text
+$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y http
+    5   0.000120     127.0.0.1 → 127.0.0.1    HTTP 239 POST /login HTTP/1.1  (application/x-www-form-urlencoded)
+    7   0.531340 0.531220    127.0.0.1 → 127.0.0.1    HTTP 308 HTTP/1.1 303 See Other 
+   17   0.861821 0.330481    127.0.0.1 → 127.0.0.1    HTTP 209 GET / HTTP/1.1 
+   19   0.870285 0.008464    127.0.0.1 → 127.0.0.1    HTTP 2802 HTTP/1.1 200 OK  (text/html)
+   29   0.875620 0.005335    127.0.0.1 → 127.0.0.1    HTTP 207 GET / HTTP/1.1 
+   31   0.879137 0.003517    127.0.0.1 → 127.0.0.1    HTTP 2170 HTTP/1.1 200 OK  (text/html)
+
+$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y 'http.request.method == "POST" || http.set_cookie' -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
+/login	teste1,senha12345	
+/login		sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."; Max-Age=1800; Path=/; SameSite=strict
+
+$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y http.cookie -T fields -e http.request.uri -e http.cookie
+/	sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."
+/	sessao=eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI3ODYyfQ==.
+```
+
+No Wireshark, abrimos o mesmo `falha-07.pcap` com o filtro `http`, que deixa só os 6 pacotes HTTP
+dos 36 capturados.
+
+![Wireshark com o falha-07.pcap filtrado por http, o pacote 5 (POST /login) selecionado e, no painel de bytes, o texto usuario=teste1&senha=senha12345](img/falha-07-wireshark-login.png)
+
+*Figura 1: pacote 5, o `POST /login`, com o formulário em texto claro no painel de bytes.*
+
+![Wireshark com o pacote 7 (HTTP/1.1 303 See Other) selecionado e, no painel de bytes, a linha set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIs..."; Max-Age=1800; Path=/; SameSite=strict](img/falha-07-wireshark-cookie.png)
+
+*Figura 2: pacote 7, a resposta `303 See Other`, com o `Set-Cookie` da sessão no painel de bytes.*
+
+No painel de bytes da Figura 1, as duas últimas linhas trazem `usuario=teste1&senha=senha12345`,
+o mesmo valor que o `tshark` extraiu do campo `urlencoded-form.value`. Na Figura 2, o painel mostra
+`set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIs...` seguido de `Max-Age=1800; Path=/;
+SameSite=strict`, sem `Secure` e sem `HttpOnly`, como na saída do `curl`. A conexão vai da porta
+62106 do cliente para a 8080 da app, sem TLS, então o Wireshark mostra o HTTP direto, sem precisar
+de nenhuma chave.
+
+| | Com a falha (HTTP, sem HMAC) |
+|---|---|
+| Senha no tráfego | Visível: `usuario=teste1&senha=senha12345` (pacote 5) |
+| Cookie no tráfego | Visível no `Set-Cookie` (pacote 7) e no `Cookie` de cada `GET /` |
+| Atributos do cookie | `Max-Age=1800; Path=/; SameSite=strict`, sem `Secure` e sem `HttpOnly` |
+| Assinatura do token | Vazia: o token termina em `.` |
+| Token com `teste2` no lugar de `teste1` | Aceito: `Logado como teste2` |
 
 ## Correção
 
@@ -101,8 +166,68 @@ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
 curl -s http://127.0.0.1:8080/
 ```
 
-<!-- Cole a saída do reteste. -->
+Saída de `saidas/falha-07-reteste-20261205-230500.txt`, sem edição:
+
+```text
+$ git status --short app compose.yaml
+
+$ curl -s -D - -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+
+$ python3 falhas/falha7_token.py "$TOKEN" teste2
+Token original: {'usuario': 'teste1', 'exp': 1796528101}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a
+
+$ curl -s -b "sessao=$TOKEN" --cacert ca/raiz/raiz.crt $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
+0
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/; echo "saída do curl: $?"
+000
+saída do curl: 7
+```
+
+| | Com a falha | Depois da correção |
+|---|---|---|
+| Atributos do cookie | Sem `Secure` e sem `HttpOnly` | `HttpOnly` e `Secure` |
+| Assinatura do token | Vazia | 64 dígitos hexadecimais (HMAC-SHA-256) |
+| Token forjado com `teste2` | Aceito | Rejeitado (`grep -c` = 0) |
+| Porta 8080 | Aberta em `127.0.0.1` | Fechada (`curl` sai com código 7) |
 
 ## Conclusão
 
-<!-- A hipótese se confirmou? Por quê? -->
+A hipótese se confirmou. Com a app servida por HTTP, o Wireshark mostrou a senha do `teste1` e o
+token de sessão em texto claro: o formulário no pacote 5, o `Set-Cookie` no pacote 7 e o cabeçalho
+`Cookie` em cada `GET /` depois do login. O cookie saiu só com `Max-Age`, `Path` e `SameSite`. Sem a
+verificação do HMAC, a app aceitou o token em que trocamos `teste1` por `teste2` e abriu a página
+como `Logado como teste2`. Depois da correção, a app não reconheceu o mesmo tipo de token forjado, e
+a página não mostrou nenhum `Logado como`.
+
+Sem TLS, qualquer um no caminho entre o navegador e o servidor lê o tráfego. Aqui o caminho era a
+interface de loopback; numa rede de verdade, bastaria estar no mesmo Wi-Fi. Quem copia o cookie entra como o usuário até o token expirar, sem
+saber a senha. O `Secure` impede o navegador de mandar o cookie por HTTP, então ele não vaza nem se
+alguém abrir um link `http://` para o site. O `HttpOnly` esconde o cookie do JavaScript da página, o
+que tira dele um script injetado por XSS.
+
+O token é um JSON em base64, que é só uma codificação: `eyJ1c3VhcmlvIjogInRlc3RlMSIs...` decodifica
+para `{"usuario": "teste1", "exp": 1796527862}`. Qualquer um troca o usuário e codifica de novo, e o
+`falha7_token.py` fez isso. A assinatura é o que impede a troca. A app calcula uma tag $t$
+sobre o corpo com a chave $k$ (`CHAVE_SESSAO`, no `.env`) e, ao receber o cookie, recalcula a tag
+sobre o corpo que chegou:
+
+$$
+t = \mathrm{HMAC\text{-}SHA\text{-}256}_k(\mathrm{corpo})
+\qquad
+\mathrm{HMAC\text{-}SHA\text{-}256}_k(\mathrm{corpo}') \stackrel{?}{=} t
+$$
+
+No reteste, o token forjado manteve a tag do `teste1`, mas o corpo passou a dizer `teste2`. A tag
+recalculada sobre o corpo novo não conferiu com a antiga, e a app tratou o pedido como sem sessão.
+Para gerar a tag certa do `teste2`, o atacante precisaria de $k$, que não sai do servidor. A
+comparação usa `hmac.compare_digest`, que leva o mesmo tempo onde quer que as tags difiram.
+
+Abrir a porta 8080 também desligou o mTLS do `/admin`, porque a app confia no cabeçalho
+`X-Cliente-DN` que só o nginx deveria preencher. A correção fechou a porta, e o `curl` do reteste
+saiu com o código 7 (não conseguiu conectar).

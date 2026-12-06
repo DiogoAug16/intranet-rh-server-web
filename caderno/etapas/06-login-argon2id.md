@@ -191,8 +191,14 @@ A hipótese se confirmou. O tempo cresceu quase em proporção a `t` e a `m`: co
 levou de 109 para 234 e 476 ms. Com `p=2`, o tempo ficou entre 54% e 56% do tempo com `p=1`, perto
 da metade prevista; por exemplo, com `t=4` e `m=512 MiB`, 492 ms contra 893 ms.
 
-As três combinações mais próximas da meta fazem o mesmo trabalho: em todas, `t × m ÷ p`, a memória
-que cada thread percorre, dá 1024 MiB. Por isso ficaram a no máximo 37 ms uma da outra e trocam de
+As três combinações mais próximas da meta fazem o mesmo trabalho. O tempo acompanha a memória que
+cada thread percorre, $t \cdot m / p$, e ela dá 1024 MiB nas três:
+
+$$
+\frac{4 \times 512}{2} = \frac{2 \times 1024}{2} = \frac{1 \times 1024}{1} = 1024 \text{ MiB}
+$$
+
+Por isso ficaram a no máximo 37 ms uma da outra e trocam de
 posição entre medições: às 05:15, `t=2`, `m=1 GiB` e `p=2` tinha ficado em primeiro, com 511 ms, e
 às 05:52 ficou em segundo, com 513 ms. A diferença entre elas é do tamanho do ruído da medição.
 
@@ -201,7 +207,7 @@ usuários novos, mediu 0,481 s, dentro da meta de ~500 ms. O primeiro login levo
 `teste1` tinha sido cadastrado numa execução anterior, com `t=2` e `m=1 GiB`. A app conferiu a senha
 com os parâmetros antigos (cerca de 0,5 s), viu pelo `check_needs_rehash` que eles eram diferentes
 dos atuais e refez o hash com os novos (mais 0,5 s). A listagem confirma: depois do login, o hash
-de `teste1` passou a `m=524288,t=4,p=2`. O de `teste2`, que não fez login nesta execução, continua
+de `teste1` passou a `m=524288,t=4,p=2`, com `m` em KiB ($524\,288 / 1024 = 512$ MiB). O de `teste2`, que não fez login nesta execução, continua
 com `m=1048576,t=2,p=2`. Como os dois já existiam, os cadastros responderam 400 (usuário já existe).
 
 A comparação de hashes da hipótese ficou com os usuários da verificação, que nasceram com os

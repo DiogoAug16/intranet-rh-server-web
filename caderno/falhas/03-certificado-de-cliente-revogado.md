@@ -128,10 +128,18 @@ passou a responder 400 no mesmo segundo do reload. O último 200 e o primeiro 40
 19:31:11, um de cada lado do `SIGHUP`. Não houve requisição com 200 depois do reload: os workers
 antigos terminaram as que já estavam em andamento.
 
-O tempo total foi de 1 min 43 s entre a revogação e a primeira recusa. A revogação valeu no banco
-da CA e na CRL às 19:29:28, mas o nginx só a aplicou quando leu o arquivo novo, no reload. Durante
+O tempo total foi de 1 min 43 s entre a revogação e a primeira recusa:
+
+$$
+\Delta t = 19{:}31{:}11 - 19{:}29{:}28 = 1 \text{ min } 43 \text{ s} = 103 \text{ s}
+$$
+
+A revogação valeu no banco da CA e na CRL às 19:29:28, mas o nginx só a aplicou quando leu o
+arquivo novo, no reload. Durante
 esse intervalo, quem tivesse o certificado revogado continuaria entrando no `/admin`: revogar não
-basta, o servidor precisa ler a CRL nova.
+basta, o servidor precisa ler a CRL nova. Os 103 s dependeram de quando rodamos o reload. Um cliente
+que só baixa a CRL publicada por HTTP pode levar até os 7 dias do `Next Update` para ver a
+revogação ([etapa 4](../etapas/04-crl.md)).
 
 O certificado novo do admin tem outro número de série (`...E9D0`) e entrou no `/admin` com 200. O
 revogado (`...E9CC`) continua na CRL e continua recusado com 400. A revogação vale para aquele
