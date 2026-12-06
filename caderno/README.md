@@ -20,13 +20,13 @@ evidência e conclusão.
 
 | # | Entrada | Como rodar |
 |---|---|---|
-| 1 | [Certificado vencido ou SAN errado](falhas/01-certificado-vencido-ou-san-errado.md) | Comandos da entrada, na branch `falha-1` |
-| 2 | [Intermediária sem pathLen e sem keyUsage](falhas/02-intermediaria-sem-restricoes.md) | Comandos da entrada, na branch `falha-2` |
-| 3 | [Certificado de cliente revogado](falhas/03-certificado-de-cliente-revogado.md) | Comandos da entrada, na branch `falha-3`, com dois terminais |
-| 4 | [Versões antigas de TLS e suítes CBC](falhas/04-tls-antigo-e-suites-cbc.md) | Comandos da entrada, na branch `falha-4` |
+| 1 | [Certificado vencido ou SAN errado](falhas/01-certificado-vencido-ou-san-errado.md) | `./scripts/falhas.sh 1`, na branch `falha-1` |
+| 2 | [Intermediária sem pathLen e sem keyUsage](falhas/02-intermediaria-sem-restricoes.md) | `./scripts/falhas.sh 2`, na branch `falha-2` |
+| 3 | [Certificado de cliente revogado](falhas/03-certificado-de-cliente-revogado.md) | `./scripts/falhas.sh 3`, na branch `falha-3` |
+| 4 | [Versões antigas de TLS e suítes CBC](falhas/04-tls-antigo-e-suites-cbc.md) | `./scripts/falhas.sh 4`, na branch `falha-4` |
 | 5 | [Senhas em MD5 e SHA-256 sem sal](falhas/05-md5-e-sha256-sem-sal.md) | `./scripts/falhas.sh 5` |
 | 6 | [Nonce reutilizado no AEAD](falhas/06-nonce-reutilizado.md) | `./scripts/falhas.sh 6` |
-| 7 | [Cookie e token desprotegidos](falhas/07-cookie-e-token-desprotegidos.md) | Comandos da entrada, na branch `falha-7` |
+| 7 | [Cookie e token desprotegidos](falhas/07-cookie-e-token-desprotegidos.md) | `./scripts/falhas.sh 7`, na branch `falha-7` |
 
 ## Outras pastas e arquivos
 

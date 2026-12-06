@@ -106,8 +106,8 @@ pytest                  # testes da sessão e da cifragem
 # Parte 1: cada etapa roda na ordem e só termina quando a verificação passa
 ./scripts/etapas.sh todas   # ou uma de cada vez: ./scripts/etapas.sh 1 ... 8
 
-# Parte 2: falhas 5 e 6 por script; as outras seguem docs/falhas.md
-./scripts/falhas.sh 5
+# Parte 2: cada falha inteira, da injeção ao reteste (N de 1 a 7)
+./scripts/falhas.sh 1
 
 # Para recomeçar do zero (pede confirmação)
 ./scripts/limpar.sh

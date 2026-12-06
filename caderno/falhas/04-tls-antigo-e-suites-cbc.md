@@ -16,6 +16,9 @@ tudo abaixo do TLS 1.3 deve voltar a ser recusado.
 
 ## Antes da injeção
 
+Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
+`caderno/falhas/saidas/`: `./scripts/falhas.sh 4`. Os comandos abaixo são os mesmos, um a um.
+
 Rode a partir da raiz do repositório.
 
 ```bash

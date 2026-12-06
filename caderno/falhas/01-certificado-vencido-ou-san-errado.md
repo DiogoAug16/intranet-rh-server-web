@@ -17,6 +17,9 @@ dizer que nenhum nome alternativo confere com o host, o `s_client` deve acusar
 
 ## Injeção
 
+Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
+`caderno/falhas/saidas/`: `./scripts/falhas.sh 1`. Os comandos abaixo são os mesmos, um a um.
+
 Rode de dentro de `ca/`, numa branch da falha. O OpenSSL pede a senha da intermediária.
 
 ```bash

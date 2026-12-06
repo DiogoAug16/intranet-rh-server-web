@@ -6,7 +6,7 @@ saída no caderno. Rode todos a partir da raiz do repositório.
 | Script | Para que serve |
 |---|---|
 | `scripts/etapas.sh N` ou `todas` | Roda a etapa N da Parte 1, ou as oito em sequência, confere a verificação e grava a saída |
-| `scripts/falhas.sh N` | Roda as falhas 5 e 6 da Parte 2 e grava a saída |
+| `scripts/falhas.sh N` | Roda a falha N da Parte 2 inteira, da injeção ao reteste, e grava a saída |
 | `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
 | `scripts/comum.sh` | Funções usadas pelos outros scripts; não roda sozinho |
 
@@ -72,14 +72,29 @@ vazias, e usa a imagem Docker do `testssl.sh` quando ele não está instalado.
 ## falhas.sh
 
 ```bash
+./scripts/falhas.sh 1   # certificado vencido e SAN errado
+./scripts/falhas.sh 2   # intermediária sem pathlen e sem keyUsage
+./scripts/falhas.sh 3   # certificado do admin revogado durante um laço no /admin
+./scripts/falhas.sh 4   # TLS 1.0 a 1.2 e suítes CBC no nginx.conf
 ./scripts/falhas.sh 5   # ataque de dicionário: MD5 x SHA-256 x Argon2id
 ./scripts/falhas.sh 6   # nonce repetido no AES-GCM
+./scripts/falhas.sh 7   # cookie sem Secure e HttpOnly, token sem HMAC e app por HTTP
 ```
 
-O script roda o ataque com o Python do `.venv` e depois mostra, com `grep`, a linha do código da
-app que corrige a falha. A saída vai para `caderno/falhas/saidas/falha-0N-AAAAMMDD-HHMMSS.txt`. As
-falhas 1, 2, 3, 4 e 7 não têm script, porque pedem uma branch própria, edição de arquivos,
-navegador ou Wireshark; os comandos estão em [`caderno/falhas/`](../caderno/falhas/).
+O script roda os mesmos comandos das entradas em [`caderno/falhas/`](../caderno/falhas/), na
+ordem injeção, evidência, correção e reteste, e grava tudo em
+`caderno/falhas/saidas/falha-0N-AAAAMMDD-HHMMSS.txt`.
+
+| Falha | O que o script faz além dos comandos da entrada |
+|---|---|
+| 1, 2 e 3 | Pede as senhas da CA sem mostrar na tela e confere cada uma abrindo a chave antes de começar. Também lê `SENHA_RAIZ`, `SENHA_INTERMEDIARIA` e `SENHA_P12` do ambiente |
+| 3 | Roda o laço no `/admin` em segundo plano, revoga o certificado e mostra o tempo até a primeira recusa. No fim, o admin tem um certificado novo, que precisa ser importado no navegador |
+| 4 e 7 | Recusa começar se o `nginx.conf` (falha 4) ou os arquivos da app e o `compose.yaml` (falha 7) tiverem alterações não salvas, porque a correção os restaura com `git restore` |
+| 7 | Grava a porta 8080 com o `tshark`, se ele estiver instalado, num `.pcap` com o mesmo nome da saída |
+
+Nas falhas 1, 2, 4 e 7, um Ctrl+C no meio também desfaz a injeção. Na falha 7, isso fecha a porta
+8080, que deixa a app acessível sem passar pelo nginx. O que depende do navegador (falhas 1, 2 e 3)
+e do Wireshark (falha 7) fica fora do script; a entrada de cada falha diz o que conferir.
 
 ## limpar.sh
 

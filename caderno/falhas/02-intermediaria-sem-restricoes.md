@@ -17,6 +17,9 @@ também poderia assinar outra CA abaixo dela.
 
 ## Injeção
 
+Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
+`caderno/falhas/saidas/`: `./scripts/falhas.sh 2`. Os comandos abaixo são os mesmos, um a um.
+
 Rode de dentro de `ca/`, numa branch da falha. O OpenSSL pede a senha da raiz.
 
 ```bash

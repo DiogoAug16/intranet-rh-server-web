@@ -1,0 +1,178 @@
+# falha-01
+# Data e hora: 05/12/2026 23:25:34
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+== Injeção 1a: certificado vencido, com a mesma chave do servidor (de dentro de ca/) ==
+
+$ openssl req -config openssl.cnf -new -key ../servidor/certs/servidor.key -subj "/CN=intranet.rh-vertice.lab" -addext "subjectAltName=DNS:intranet.rh-vertice.lab,DNS:rh.vertice.lab,DNS:localhost" -out intermediaria/vencido.csr
+
+$ openssl ca -config openssl.cnf -name ca_intermediaria -passin env:SENHA_INTERMEDIARIA -batch -notext -extensions ext_servidor -startdate 20250101000000Z -enddate 20250201000000Z -in intermediaria/vencido.csr -out intermediaria/vencido.crt
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+commonName            :ASN.1 12:'intranet.rh-vertice.lab'
+Certificate is to be certified until Feb  1 00:00:00 2025 GMT (-673 days)
+
+Write out database with 1 new entries
+Database updated
+
+$ cat intermediaria/vencido.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
+
+$ docker compose exec nginx nginx -s reload
+
+== Evidência 1a: o cliente recusa o certificado vencido ==
+
+$ curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -verify_hostname intranet.rh-vertice.lab -verify_return_error </dev/null
+Connecting to 127.0.0.1
+depth=2 O=RH Vertice, CN=RH Vertice Raiz
+verify return:1
+depth=1 O=RH Vertice, CN=RH Vertice Intermediaria
+verify return:1
+depth=0 CN=intranet.rh-vertice.lab
+verify error:num=10:certificate has expired
+notAfter=Feb  1 00:00:00 2025 GMT
+0063FD0A02000000:error:0A000086:SSL routines:tls_post_process_server_certificate:certificate verify failed:ssl/statem/statem_clnt.c:2636:
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=intranet.rh-vertice.lab
+   i:O=RH Vertice, CN=RH Vertice Intermediaria
+   a:PKEY: EC, (prime256v1); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Jan  1 00:00:00 2025 GMT; NotAfter: Feb  1 00:00:00 2025 GMT
+ 1 s:O=RH Vertice, CN=RH Vertice Intermediaria
+   i:O=RH Vertice, CN=RH Vertice Raiz
+   a:PKEY: RSA, 4096 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  5 09:51:48 2026 GMT; NotAfter: Dec  4 09:51:48 2032 GMT
+---
+no peer certificate available
+---
+Acceptable client certificate CA names
+O=RH Vertice, CN=RH Vertice Intermediaria
+O=RH Vertice, CN=RH Vertice Raiz
+Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Shared Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Peer Temp Key: X25519, 253 bits
+---
+SSL handshake has read 2883 bytes and written 1593 bytes
+Verification error: certificate has expired
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 10 (certificate has expired)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+== Injeção 1b: certificado válido, mas emitido para outro nome ==
+
+$ openssl req -config openssl.cnf -new -key ../servidor/certs/servidor.key -subj "/CN=intranet.rh-vertice.lab" -addext "subjectAltName=DNS:outro.rh-vertice.lab" -out intermediaria/san_errado.csr
+
+$ openssl ca -config openssl.cnf -name ca_intermediaria -passin env:SENHA_INTERMEDIARIA -batch -notext -days 180 -extensions ext_servidor -in intermediaria/san_errado.csr -out intermediaria/san_errado.crt
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+commonName            :ASN.1 12:'intranet.rh-vertice.lab'
+Certificate is to be certified until Jun  4 03:25:37 2027 GMT (180 days)
+
+Write out database with 1 new entries
+Database updated
+
+$ cat intermediaria/san_errado.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
+
+$ docker compose exec nginx nginx -s reload
+
+== Evidência 1b: o cliente recusa o SAN errado ==
+
+$ curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+curl: (60) SSL: no alternative certificate subject name matches target host name 'intranet.rh-vertice.lab'
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -verify_hostname intranet.rh-vertice.lab -verify_return_error </dev/null
+Connecting to 127.0.0.1
+depth=0 CN=intranet.rh-vertice.lab
+verify error:num=62:hostname mismatch
+0063FD0A02000000:error:0A000086:SSL routines:tls_post_process_server_certificate:certificate verify failed:ssl/statem/statem_clnt.c:2636:
+CONNECTED(00000003)
+---
+Certificate chain
+ 0 s:CN=intranet.rh-vertice.lab
+   i:O=RH Vertice, CN=RH Vertice Intermediaria
+   a:PKEY: EC, (prime256v1); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  6 03:25:37 2026 GMT; NotAfter: Jun  4 03:25:37 2027 GMT
+ 1 s:O=RH Vertice, CN=RH Vertice Intermediaria
+   i:O=RH Vertice, CN=RH Vertice Raiz
+   a:PKEY: RSA, 4096 (bit); sigalg: sha256WithRSAEncryption
+   v:NotBefore: Dec  5 09:51:48 2026 GMT; NotAfter: Dec  4 09:51:48 2032 GMT
+---
+no peer certificate available
+---
+Acceptable client certificate CA names
+O=RH Vertice, CN=RH Vertice Intermediaria
+O=RH Vertice, CN=RH Vertice Raiz
+Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Shared Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Peer Temp Key: X25519, 253 bits
+---
+SSL handshake has read 2853 bytes and written 1593 bytes
+Verification error: hostname mismatch
+---
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 62 (hostname mismatch)
+---
+ECH: NOT CONFIGURED: -103
+---
+
+== Correção: cadeia de volta ao certificado da etapa 3 ==
+
+$ cat intermediaria/servidor.crt intermediaria/intermediaria.crt > ../servidor/certs/cadeia.pem
+
+$ docker compose exec nginx nginx -s reload
+
+== Reteste ==
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
+200
+
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -verify_hostname intranet.rh-vertice.lab -verify_return_error -brief </dev/null
+CONNECTION ESTABLISHED
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Requested Signature Algorithms: mldsa65:mldsa87:mldsa44:ecdsa_secp256r1_sha256:ecdsa_secp384r1_sha384:ecdsa_secp521r1_sha512:ed25519:ed448:ecdsa_brainpoolP256r1tls13_sha256:ecdsa_brainpoolP384r1tls13_sha384:ecdsa_brainpoolP512r1tls13_sha512:rsa_pss_pss_sha256:rsa_pss_pss_sha384:rsa_pss_pss_sha512:rsa_pss_rsae_sha256:rsa_pss_rsae_sha384:rsa_pss_rsae_sha512:rsa_pkcs1_sha256:rsa_pkcs1_sha384:rsa_pkcs1_sha512
+Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
+Hash used: SHA256
+Signature type: ecdsa_secp256r1_sha256
+Verification: OK
+Verified peername: intranet.rh-vertice.lab
+Peer Temp Key: X25519, 253 bits
+DONE

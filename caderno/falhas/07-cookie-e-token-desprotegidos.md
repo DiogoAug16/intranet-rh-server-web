@@ -17,6 +17,9 @@ ser rejeitado.
 
 ## Injeção
 
+Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
+`caderno/falhas/saidas/`: `./scripts/falhas.sh 7`. Os comandos abaixo são os mesmos, um a um.
+
 Rode a partir da raiz do repositório.
 
 ```bash

@@ -98,19 +98,18 @@ git commit -m "Versão estável da Parte 1"
 
 ### 4. Parte 2: provoque as sete falhas
 
-As falhas 5 e 6 rodam por script, sem mexer no servidor:
+Cada falha roda inteira por script, da injeção ao reteste:
 
 ```bash
-./scripts/falhas.sh 5
-./scripts/falhas.sh 6
+./scripts/falhas.sh N   # N de 1 a 7
 ```
 
-As falhas 1, 2, 3, 4 e 7 mexem em certificados, no `nginx.conf` ou no código, então cada uma roda
-numa branch própria. Para cada uma:
+As falhas 5 e 6 não mexem no servidor. As falhas 1, 2, 3, 4 e 7 mexem em certificados, no
+`nginx.conf` ou no código, então cada uma roda numa branch própria. Para cada uma:
 
 1. Crie a branch: `git switch -c falha-N`.
-2. Siga a entrada `caderno/falhas/0N-*.md` (os mesmos comandos estão em [`falhas.md`](falhas.md)):
-   injeção, testes, correção e reteste.
+2. Rode `./scripts/falhas.sh N`, ou siga os comandos da entrada `caderno/falhas/0N-*.md` um a um
+   (os mesmos estão em [`falhas.md`](falhas.md)).
 3. Volte para a versão estável: `git switch main`.
 
 Termine cada falha com a correção e o reteste antes de começar a próxima. Os certificados ficam

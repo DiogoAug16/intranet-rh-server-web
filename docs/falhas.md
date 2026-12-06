@@ -22,6 +22,8 @@ reteste, e os comandos exatos ficam na entrada da falha em [`caderno/falhas/`](.
 - Os certificados ficam fora do Git. Nas falhas 1, 2 e 3, trocar de branch não desfaz a injeção;
   quem desfaz é o passo de correção da entrada.
 - Os comandos das falhas 1, 2 e 3 rodam de dentro de `ca/` e pedem as senhas da CA.
+- `./scripts/falhas.sh N` roda a falha N inteira, da injeção ao reteste, com os mesmos comandos
+  da entrada ([`scripts.md`](scripts.md#falhassh)).
 
 ## 1. Certificado vencido ou SAN errado
 

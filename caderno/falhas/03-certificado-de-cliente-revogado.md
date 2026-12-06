@@ -17,6 +17,9 @@ usam a CRL anterior até terminar.
 
 ## Injeção
 
+Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
+`caderno/falhas/saidas/`: `./scripts/falhas.sh 3`. Os comandos abaixo são os mesmos, um a um.
+
 Rode de dentro de `ca/`, numa branch da falha. Deixe o laço rodando num terminal:
 
 ```bash
