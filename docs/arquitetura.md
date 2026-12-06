@@ -163,12 +163,12 @@ cookie de sessão e devolve 401 quando o token não confere ou expirou.
 ├── scripts/
 │   ├── README.md             índice dos scripts
 │   ├── etapas.sh             roda uma etapa, confere a verificação e grava a saída
-│   ├── falhas.sh             roda as falhas 5 e 6 e grava a saída
+│   ├── falhas.sh             roda uma falha, da injeção ao reteste, e grava a saída
 │   ├── limpar.sh             volta o laboratório ao estado inicial
 │   └── comum.sh              funções usadas por etapas.sh e falhas.sh
 └── docs/
     ├── README.md             índice e ordem de leitura
-    ├── instalacao.md         instalação, passo a passo e problemas comuns
+    ├── instalacao_e_uso.md   instalação, passo a passo, uso e problemas comuns
     ├── arquitetura.md        este documento
     ├── funcionamento.md      como cada etapa funciona
     ├── scripts.md            scripts e itens de verificação

@@ -48,7 +48,7 @@ ficam fora do Git, porque cada integrante precisa rodar as etapas na própria m�
 Na etapa 6, a verificação cadastra dois usuários novos com a mesma senha, `verifica_a_HHMMSS` e
 `verifica_b_HHMMSS`, para medir o login com os parâmetros atuais do `senhas.py`. A etapa não roda
 o `app/medir_argon2.py`, que leva alguns minutos; ele fica à parte, para quando for preciso escolher
-os parâmetros (veja [`instalacao.md`](instalacao.md#2-parte-1-rode-as-oito-etapas-na-ordem)). Eles aparecem
+os parâmetros (veja [`instalacao_e_uso.md`](instalacao_e_uso.md#2-parte-1-rode-as-oito-etapas-na-ordem)). Eles aparecem
 depois na lista do `/admin`. Na etapa 8, ela envia um arquivo `verifica.txt` próprio, para não
 depender do contracheque que os comandos da etapa já alteraram.
 

@@ -6,8 +6,10 @@ falhas de propósito, para ver como cada uma aparece, como a detectamos e como a
 
 O cenário é a intranet de RH da RH Vértice, uma empresa fictícia. Os funcionários entram com
 usuário e senha e guardam documentos, como contracheques. Só o administrador abre a área `/admin`,
-e para isso precisa de um certificado digital instalado no navegador. Rodamos tudo num
-laboratório isolado, com dados 100% sintéticos.
+e para isso precisa de um certificado digital instalado no navegador.
+
+O relatório do trabalho é o [caderno de laboratório](caderno/README.md): uma entrada por etapa e
+por falha, com hipótese, comandos, evidência e conclusão. A pasta `docs/` explica o projeto.
 
 ## Objetivo
 
@@ -96,7 +98,7 @@ Os detalhes, com o caminho de uma requisição e a cadeia de certificados, estã
 
 Roda em Linux, macOS e Windows (pelo WSL 2) e precisa de OpenSSL 3, Docker e Python 3.11 ou mais
 novo. Os comandos partem da raiz do repositório, e o passo a passo completo, com as diferenças de
-cada sistema, está em [`docs/instalacao.md`](docs/instalacao.md).
+cada sistema, está em [`docs/instalacao_e_uso.md`](docs/instalacao_e_uso.md).
 
 ```bash
 echo "127.0.0.1 intranet.rh-vertice.lab rh.vertice.lab" | sudo tee -a /etc/hosts
@@ -121,7 +123,7 @@ O índice completo, com a ordem de leitura, está em [`docs/README.md`](docs/REA
 
 | Documento | Conteúdo |
 |---|---|
-| [`docs/instalacao.md`](docs/instalacao.md) | Pré-requisitos, passo a passo completo, como recomeçar e problemas comuns |
+| [`docs/instalacao_e_uso.md`](docs/instalacao_e_uso.md) | Pré-requisitos, passo a passo completo, como recomeçar e problemas comuns |
 | [`docs/arquitetura.md`](docs/arquitetura.md) | Componentes, cadeia de certificados, rotas e estrutura de pastas |
 | [`docs/funcionamento.md`](docs/funcionamento.md) | Como cada etapa funciona e como verificar à mão |
 | [`docs/scripts.md`](docs/scripts.md) | O que cada script faz e o que a verificação de cada etapa confere |
@@ -141,7 +143,7 @@ Cada pasta tem um `README.md` com o índice dos próprios arquivos. Na raiz fica
 | [`tests/`](tests/) | Testes pytest da sessão e da cifragem |
 | [`scripts/`](scripts/) | Scripts que rodam as etapas e as falhas e limpam o laboratório |
 | [`falhas/`](falhas/) | Scripts Python das falhas 5, 6 e 7 |
-| [`caderno/`](caderno/) | Caderno de laboratório: entradas das etapas e das falhas |
+| [`caderno/`](caderno/) | **O relatório:** entradas das etapas e das falhas e as saídas gravadas |
 | [`docs/`](docs/) | Esta documentação, o enunciado e os slides das aulas |
 
 ## Autores

@@ -117,10 +117,10 @@ O painel de baixo mostra o token inteiro. O corpo, antes do ponto, é Base64 e n
 qualquer pessoa que veja o cookie consegue decodificá-lo.
 
 ```text
-eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY0NjY3ODF9  →  {"usuario": "teste", "exp": 1796466781}
+eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY1MzY0NzR9  →  {"usuario": "teste", "exp": 1796536474}
 ```
 
-O `exp` é o instante em que o token vence, em segundos desde 1970: 05/12/2026 às 06:33:01 no fuso
+O `exp` é o instante em que o token vence, em segundos desde 1970: 06/12/2026 às 01:54:34 no fuso
 da máquina (UTC−4), 30 minutos depois do login. A parte depois do ponto é a assinatura HMAC-SHA-256
 do corpo, feita com a chave $k$ (`CHAVE_SESSAO`), que só o servidor conhece:
 
@@ -138,7 +138,7 @@ recebe a chave do `app/.env`, sem mostrar a chave na tela. O resultado é igual 
 navegador mostra:
 
 ```text
-$ docker compose exec app python -c "import hmac, hashlib; from config import CHAVE_SESSAO; print(hmac.new(CHAVE_SESSAO, b'eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY0NjY3ODF9', hashlib.sha256).hexdigest() == '3b8259d65488eeba0e0c32e69ab3ced910f936d80b47c615186e364b694c6a2d')"
+$ docker compose exec app python -c "import hmac, hashlib; from config import CHAVE_SESSAO; print(hmac.new(CHAVE_SESSAO, b'eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY1MzY0NzR9', hashlib.sha256).hexdigest() == '96b97285c853e7c62c3b02c59f54e83e43bd7ac813f31e0ca41f21f8f157e0f1')"
 True
 ```
 

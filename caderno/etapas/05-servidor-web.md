@@ -185,8 +185,8 @@ duas impressões digitais que o próprio navegador calcula:
 |---|---|---|
 | Emitido para | CN `intranet.rh-vertice.lab`, O `RH Vertice` | Subject (titular) |
 | Emitido por | CN `RH Vertice Intermediaria`, O `RH Vertice` | Issuer (emissor) |
-| Período de validade | 05/12/2026 05:51:48 a 03/06/2027 05:51:48 | `notBefore` e `notAfter` |
-| Impressões digitais SHA-256 | `9d619dd9...41f7` (certificado) e `cdbed172...2b05` (chave pública) | Não fazem parte do certificado |
+| Período de validade | 05/12/2026 23:45:20 a 03/06/2027 23:45:20 | `notBefore` e `notAfter` |
+| Impressões digitais SHA-256 | `dc8cf51b...1409` (certificado) e `393094cb...31c4` (chave pública) | Não fazem parte do certificado |
 
 O emissor é a intermediária, que assinou o certificado na etapa 3. O nginx envia o servidor e a
 intermediária no `cadeia.pem`, e o navegador completou o caminho com a raiz que instalamos. Antes de
@@ -201,8 +201,8 @@ mostrar a conexão como segura, o navegador fez as verificações descritas em
   e `localhost`.
 - Uso: o Extended Key Usage traz `TLS Web Server Authentication` (`serverAuth`).
 
-O navegador mostra as datas no fuso da máquina (UTC−4), e o OpenSSL mostra em GMT: 05:51:48 na captura
-é o mesmo instante que 09:51:48 GMT no certificado. De 05/12/2026 a 03/06/2027 são os 180 dias que a
+O navegador mostra as datas no fuso da máquina (UTC−4), e o OpenSSL mostra em GMT: 23:45:20 de 05/12 na
+captura é o mesmo instante que 03:45:20 GMT de 06/12 no certificado. De 05/12/2026 a 03/06/2027 são os 180 dias que a
 ficha define para o servidor.
 
 As impressões digitais são o SHA-256 do certificado inteiro (em DER) e o SHA-256 da chave pública.
@@ -213,10 +213,10 @@ certificado que a etapa 3 emitiu:
 
 ```text
 $ openssl x509 -in servidor/certs/cadeia.pem -noout -fingerprint -sha256
-sha256 Fingerprint=9D:61:9D:D9:78:F6:B3:68:ED:3F:F6:43:B7:3C:61:E8:4B:3F:A0:F6:44:DB:B9:2C:E5:B7:E8:80:C4:57:41:F7
+sha256 Fingerprint=DC:8C:F5:1B:14:1B:9B:72:1D:E9:F2:CD:9D:EF:4F:C0:A1:F5:9C:28:BC:FF:72:E8:6B:51:1C:C4:53:F6:14:09
 
 $ openssl x509 -in servidor/certs/cadeia.pem -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256
-SHA2-256(stdin)= cdbed17217c1d4ae19eb07858a2464ef49b5eb9cb759f5cd760ddb4ee7a72b05
+SHA2-256(stdin)= 393094cb431ee6277984eb421ab6e9f45f5309d03f8edbc69a565d7daf7631c4
 ```
 
 Depois importamos o `admin.p12` e abrimos `/admin`. O nginx pede certificado de cliente em todo
@@ -240,8 +240,8 @@ sem os hashes das senhas:
 
 - `teste`: criamos no navegador.
 - `teste1` e `teste2`: os comandos da etapa 6 cadastram.
-- `verifica_a_055643` e `verifica_b_055643`: a verificação da etapa 6 cadastra, com a hora da
-  execução (05:56:43) no nome.
+- `verifica_a_235030` e `verifica_b_235030`: a verificação da etapa 6 cadastra, com a hora da
+  execução (23:50:30) no nome.
 
 O `/admin` respondeu de três formas, conforme o certificado:
 

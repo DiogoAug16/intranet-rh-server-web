@@ -4,7 +4,7 @@ import threading
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-# Medidos com medir_argon2.py: 492 ms no contêiner (meta da ficha: ~500 ms). Em outra máquina, meça de novo.
+# Medidos com medir_argon2.py: 486 ms no contêiner (meta da ficha: ~500 ms). Em outra máquina, meça de novo.
 ph = PasswordHasher(time_cost=4, memory_cost=512 * 1024, parallelism=2)
 HASH_FALSO = ph.hash("usuario-inexistente")
 

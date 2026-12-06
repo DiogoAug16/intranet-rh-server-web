@@ -247,10 +247,10 @@ com o banco vazado testa poucas senhas por segundo.
 - `app/medir_argon2.py` mede 20 execuções de cada uma das 24 combinações de `t` (1 a 4
   iterações), `m` (256 MiB, 512 MiB e 1 GiB) e `p` (1 ou 2 threads) e aponta a mais próxima de
   500 ms.
-- Os valores atuais ficam em `app/seguranca/senhas.py`: `t=4`, `m=512 MiB` e `p=2` deram 492 ms
-  no contêiner, num Apple M4. As duas seguintes, `t=2`, `m=1 GiB` e `p=2` (513 ms) e `t=1`,
-  `m=1 GiB` e `p=1` (476 ms), ficam a poucos milissegundos dela, e as três já trocaram de posição
-  entre medições. Em outra máquina, rode a medição de novo.
+- Os valores atuais ficam em `app/seguranca/senhas.py`: `t=4`, `m=512 MiB` e `p=2` deram 486 ms
+  no contêiner, num Apple M4. As outras duas mais próximas, `t=1`, `m=1 GiB` e `p=1` (487 ms) e
+  `t=2`, `m=1 GiB` e `p=2` (518 ms), fazem o mesmo trabalho e trocam de posição entre medições;
+  ficamos com a que usa metade da memória. Em outra máquina, rode a medição de novo.
 - A biblioteca `argon2-cffi` sorteia um salt para cada senha e grava os parâmetros no próprio
   hash (`$argon2id$v=19$m=524288,t=4,p=2$<salt>$<hash>`, com `m` em KiB). Por causa do salt, a
   mesma senha gera hashes diferentes.
