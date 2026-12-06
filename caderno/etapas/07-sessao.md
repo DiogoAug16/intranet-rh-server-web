@@ -1,6 +1,6 @@
 # Etapa 7: sessão
 
-- Data e hora: 05/12/2026, 18:39
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -31,10 +31,10 @@ Rode a partir da raiz do repositório, com o usuário `teste1` da etapa 6 já ca
 URL=https://intranet.rh-vertice.lab
 
 # Atributos do cookie na resposta do login
-curl -s -D - -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+curl -s -D - -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
 
 # Login guardando o cookie num arquivo; a linha começa com #HttpOnly_
-curl -s -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+curl -s -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
 grep sessao /tmp/sessao.txt
 
 # Token válido: a página mostra o usuário logado
@@ -55,22 +55,22 @@ desenvolvedor (F12 → Aplicativo → Cookies).
 
 ### No terminal
 
-Saída de `./scripts/etapas.sh 7`. Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas.sh 7` (`saidas/etapa-07-20261205-235033.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
-$ curl -s -D - -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
-set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTEyMTcwfQ==.cae929e478ef9c54a34a9209a536cfc00399ea8c6e71f7eac275b055f74f1bca"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+$ curl -s -D - -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwODMzfQ==.0d8d8a62b665679fdf784876285f6e4dcd28d28c3e21297c6a70e20ef1aad243"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
 
 $ grep sessao $SESSAO
-#HttpOnly_intranet.rh-vertice.lab	FALSE	/	TRUE	1796512171	sessao	"eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTEyMTcxfQ==.84c9505e1a0a1c62ed5c3795e324685f33409175fdad197f1bac3e839394507f"
+#HttpOnly_intranet.rh-vertice.lab	FALSE	/	TRUE	1796530834	sessao	"eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwODM0fQ==.83152350071313932fdd9984b16ec14d8fc23501baabfd01faf52e4dd5a35b8d"
 
 $ curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/ | grep Logado
       <span class="perfil-nome">Logado como teste1</span>
 
 $ python3 falhas/falha7_token.py "$(grep sessao $SESSAO | awk "{print \$NF}")" teste2 | tee $SESSAO.token
-Token original: {'usuario': 'teste1', 'exp': 1796512171}
-Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTEyMTcxfQ==.84c9505e1a0a1c62ed5c3795e324685f33409175fdad197f1bac3e839394507f
+Token original: {'usuario': 'teste1', 'exp': 1796530834}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwODM0fQ==.83152350071313932fdd9984b16ec14d8fc23501baabfd01faf52e4dd5a35b8d
 
 $ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
 0
@@ -164,8 +164,8 @@ para o usuário `teste` com vencimento 30 minutos depois do login, e a assinatur
 a chave da app.
 
 Os dois logins da etapa deram tokens diferentes, porque o `exp` mudou um segundo
-(`1796512170` e `1796512171`) e, com ele, o HMAC. No token forjado, o corpo mudou de `teste1` para
-`teste2` e a assinatura ficou igual à original (`84c9505e...507f`). A app recalculou o HMAC do corpo novo, o resultado não bateu com a assinatura
+(`1796530833` e `1796530834`) e, com ele, o HMAC. No token forjado, o corpo mudou de `teste1` para
+`teste2` e a assinatura ficou igual à original (`83152350...5b8d`). A app recalculou o HMAC do corpo novo, o resultado não bateu com a assinatura
 e o `grep -c Logado` deu 0: a requisição foi tratada como deslogada. A chave do HMAC fica no
 `app/.env`, que o `.gitignore` bloqueia.
 

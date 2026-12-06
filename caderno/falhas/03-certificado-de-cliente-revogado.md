@@ -1,6 +1,6 @@
 # Falha 3: certificado de cliente revogado
 
-- Data e hora: 05/12/2026, 19:29 (revogação) e 19:37 (reteste)
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -41,44 +41,50 @@ Em outro terminal, também dentro de `ca/`, revogue o certificado do admin (pede
 
 ## Evidência
 
-Saída do `revogar.sh` e trechos do log do nginx no mesmo intervalo
-(`saidas/falha-03-20261205-192928.txt`). O log do nginx está em UTC: 23:29 UTC são 19:29 no fuso
-da máquina. `[...]` marca linhas omitidas.
+Saída de `./scripts/falhas.sh 3` (`saidas/falha-03-20261205-235050.txt`). O script roda o laço em
+segundo plano, grava uma linha por requisição e revoga o certificado com o laço no ar. O
+`revogar.sh` publica a CRL e recarrega o nginx em seguida. Os trechos abaixo vêm da saída sem
+edição.
 
 ```text
+$ openssl x509 -in clientes/admin.crt -noout -serial
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DC7
+
 $ ./revogar.sh clientes/admin.crt
-[...]
-Revoking Certificate C112FA10AC62FFFBFC77BCFE3912E9CC.
+Using configuration from openssl.cnf
+Revoking Certificate 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7.
 Database updated
-[...]
-CRL publicada às 19:29:28
-[...]
+Using configuration from openssl.cnf
+CRL publicada às 23:50:53
+nginx recarregado às 23:50:53
 ```
 
-O nginx recarregou às 19:31:11 (`docker compose exec nginx nginx -s reload`), com o laço ainda
-rodando:
+Respostas do laço, com a hora, os segundos desde 1970 e o status de cada requisição:
 
 ```text
-192.168.148.1 - - [05/Dec/2026:23:29:00 +0000] "GET /admin HTTP/1.1" 200 1668 "-" "curl/8.7.1" "-"
-[...]
-192.168.148.1 - - [05/Dec/2026:23:31:11 +0000] "GET /admin HTTP/1.1" 200 1668 "-" "curl/8.7.1" "-"
-2026/12/05 23:31:11 [notice] 1#1: signal 1 (SIGHUP) received from 282, reconfiguring
-192.168.148.1 - - [05/Dec/2026:23:31:11 +0000] "GET /admin HTTP/1.1" 400 208 "-" "curl/8.7.1" "-"
-192.168.148.1 - - [05/Dec/2026:23:31:11 +0000] "GET /admin HTTP/1.1" 400 208 "-" "curl/8.7.1" "-"
-[...]
+$ awk "{print \$3}" $LACO | uniq -c
+  14 200
+  11 400
+
+$ grep " 200$" $LACO | tail -1
+23:50:53 1796529053 200
+
+$ grep " 400$" $LACO | head -1
+23:50:54 1796529054 400
+
+Tempo entre o início da revogação e a primeira recusa: 1 s
 ```
 
-Entre o início do laço e o reload, o nginx respondeu 534 vezes com 200 e nenhuma com 400. Depois
-do reload, respondeu só 400.
+O `uniq -c` mostra um bloco de 200 seguido de um bloco de 400, sem nenhum 200 depois do primeiro
+400.
 
 | Momento | Hora |
 |---|---|
-| Certificado revogado e CRL publicada | 19:29:28 |
-| nginx recarregado | 19:31:11 |
-| Último 200 | 19:31:11, antes do reload |
-| Primeiro 400 | 19:31:11, logo depois do reload |
-| Tempo da revogação até a rejeição | 1 min 43 s |
-| Tempo do reload até a rejeição | Menos de 1 s |
+| Certificado revogado e CRL publicada | 23:50:53 |
+| nginx recarregado | 23:50:53 |
+| Último 200 | 23:50:53 |
+| Primeiro 400 | 23:50:54 |
+| Tempo da revogação até a rejeição | 1 s |
 
 ## Correção
 
@@ -105,13 +111,13 @@ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt \
   --cert clientes/admin-revogado.crt --key clientes/admin-revogado.key $URL/admin
 ```
 
-Saída de `saidas/falha-03-reteste-20261205-193757.txt`, sem edição:
+Saída da mesma execução, sem edição:
 
 ```text
 $ openssl x509 -in clientes/admin.crt -noout -serial -dates
-serial=C112FA10AC62FFFBFC77BCFE3912E9D0
-notBefore=Dec  5 23:37:31 2026 GMT
-notAfter=Feb  3 23:37:31 2027 GMT
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DCB
+notBefore=Dec  6 03:50:56 2026 GMT
+notAfter=Feb  4 03:50:56 2027 GMT
 
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert clientes/admin.crt --key clientes/admin.key https://intranet.rh-vertice.lab/admin
 200
@@ -119,32 +125,32 @@ $ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert cliente
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert clientes/admin-revogado.crt --key clientes/admin-revogado.key https://intranet.rh-vertice.lab/admin
 400
 
-$ openssl crl -in intermediaria/crl.pem -noout -text | grep -A1 "Serial Number: C112FA10AC62FFFBFC77BCFE3912E9CC"
-    Serial Number: C112FA10AC62FFFBFC77BCFE3912E9CC
-        Revocation Date: Dec  5 23:29:22 2026 GMT
+$ openssl crl -in intermediaria/crl.pem -noout -text | grep -A1 'Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7'
+    Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7
+        Revocation Date: Dec  6 03:50:53 2026 GMT
 ```
 
 ## Conclusão
 
-A hipótese se confirmou na parte principal: o `/admin` respondeu 200 até o nginx recarregar e
-passou a responder 400 no mesmo segundo do reload. O último 200 e o primeiro 400 aconteceram às
-19:31:11, um de cada lado do `SIGHUP`. Não houve requisição com 200 depois do reload: os workers
-antigos terminaram as que já estavam em andamento.
-
-O tempo total foi de 1 min 43 s entre a revogação e a primeira recusa:
+A hipótese se confirmou. O `/admin` respondeu 200 até o nginx recarregar e passou a responder 400
+logo depois. O `revogar.sh` publicou a CRL e recarregou o nginx no mesmo segundo, 23:50:53, e a
+primeira recusa veio às 23:50:54:
 
 $$
-\Delta t = 19{:}31{:}11 - 19{:}29{:}28 = 1 \text{ min } 43 \text{ s} = 103 \text{ s}
+\Delta t = 23{:}50{:}54 - 23{:}50{:}53 = 1 \text{ s}
 $$
 
-A revogação valeu no banco da CA e na CRL às 19:29:28, mas o nginx só a aplicou quando leu o
-arquivo novo, no reload. Durante
-esse intervalo, quem tivesse o certificado revogado continuaria entrando no `/admin`: revogar não
-basta, o servidor precisa ler a CRL nova. Os 103 s dependeram de quando rodamos o reload. Um cliente
-que só baixa a CRL publicada por HTTP pode levar até os 7 dias do `Next Update` para ver a
-revogação ([etapa 4](../etapas/04-crl.md)).
+O laço anota a hora com resolução de 1 s, então o tempo real fica entre 0 e 2 s. Nenhuma
+requisição recebeu 200 depois do primeiro 400: os workers antigos terminaram as que já estavam em
+andamento e os novos já leram a CRL nova.
 
-O certificado novo do admin tem outro número de série (`...E9D0`) e entrou no `/admin` com 200. O
-revogado (`...E9CC`) continua na CRL e continua recusado com 400. A revogação vale para aquele
+O tempo curto vem do reload no próprio `revogar.sh`. A revogação vale no banco da CA e na CRL assim
+que o `openssl ca` termina, mas o nginx só a aplica quando lê o arquivo novo. Sem o reload, quem
+tivesse o certificado revogado continuaria entrando no `/admin`: revogar não basta, o servidor
+precisa ler a CRL nova. Um cliente que só baixa a CRL publicada por HTTP pode levar até os 7 dias
+do `Next Update` para ver a revogação ([etapa 4](../etapas/04-crl.md)).
+
+O certificado novo do admin tem outro número de série (`...9DCB`) e entrou no `/admin` com 200. O
+revogado (`...9DC7`) continua na CRL e continua recusado com 400. A revogação vale para aquele
 certificado, e não para a pessoa: o admin volta a entrar com um certificado novo, e o antigo,
 mesmo que alguém o tenha copiado, não abre mais o `/admin`.

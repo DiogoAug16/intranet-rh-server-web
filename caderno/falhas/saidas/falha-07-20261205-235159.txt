@@ -1,0 +1,211 @@
+# falha-07
+# Data e hora: 05/12/2026 23:51:59
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+== Injeção: cookie sem Secure e HttpOnly, token sem HMAC e app por HTTP em 127.0.0.1:8080 ==
+
+$ git diff --stat app/rotas/contas.py app/seguranca/sessao.py compose.yaml
+ app/rotas/contas.py     | 2 +-
+ app/seguranca/sessao.py | 6 +++---
+ compose.yaml            | 1 +
+ 3 files changed, 5 insertions(+), 4 deletions(-)
+
+$ docker compose up -d --build
+ Image rh-vertice-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 572B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 701B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 165B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.21kB done
+#5 DONE 0.0s
+
+#6 [ 1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [ 7/10] COPY app/seguranca seguranca/
+#7 CACHED
+
+#8 [ 8/10] COPY app/rotas rotas/
+#8 CACHED
+
+#9 [ 6/10] COPY app/*.py ./
+#9 CACHED
+
+#10 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [ 3/10] COPY requirements.txt .
+#11 CACHED
+
+#12 [ 5/10] RUN useradd --uid 1000 --no-create-home app
+#12 CACHED
+
+#13 [ 2/10] WORKDIR /app
+#13 CACHED
+
+#14 [ 9/10] COPY app/templates templates/
+#14 CACHED
+
+#15 [10/10] COPY app/static static/
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:ee510725a548994b65af40ac32cce2159d06e508b6700925fe7c6b398b984a71 done
+#16 exporting config sha256:b69916f7666fbd9f57c7bf76946eaa9b4605368d3b356c8a109b5cc0380cc054 done
+#16 exporting attestation manifest sha256:a38735203ea2d121d78c957a58f0f1bfdd49cd1fd57db20a0b1b25ee22404202 done
+#16 exporting manifest list sha256:1f7847deda463d8a36126a275099f66c60ff79cf7bc0fe93ed78a0a111f500c7 done
+#16 naming to docker.io/library/rh-vertice-app:latest done
+#16 unpacking to docker.io/library/rh-vertice-app:latest 0.0s done
+#16 DONE 0.1s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image rh-vertice-app Built 
+ Container rh-vertice-nginx-1 Running 
+ Container rh-vertice-app-1 Recreate 
+ Container rh-vertice-app-1 Recreated 
+ Container rh-vertice-app-1 Starting 
+ Container rh-vertice-app-1 Started 
+
+(tshark gravando a porta 8080 em lo0: caderno/falhas/saidas/falha-07-20261205-235159.pcap)
+
+== Evidência: login por HTTP e token forjado ==
+
+$ curl -s -D - -o /dev/null -c $SESSAO -d "usuario=teste1&senha=********" http://127.0.0.1:8080/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."; Max-Age=1800; Path=/; SameSite=strict
+
+$ python3 falhas/falha7_token.py "$TOKEN" teste2
+Token original: {'usuario': 'teste1', 'exp': 1796530924}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI0fQ==.
+
+$ curl -s -b "sessao=$TOKEN" http://127.0.0.1:8080/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ curl -s -b "sessao=$FORJADO" http://127.0.0.1:8080/ | grep Logado
+      <span class="perfil-nome">Logado como teste2</span>
+
+== Evidência: o que a captura mostra em texto claro ==
+
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y http
+    5   0.000235     127.0.0.1 → 127.0.0.1    HTTP 239 POST /login HTTP/1.1  (application/x-www-form-urlencoded)
+    7   0.531380 0.531145    127.0.0.1 → 127.0.0.1    HTTP 308 HTTP/1.1 303 See Other 
+   17   0.801187 0.269807    127.0.0.1 → 127.0.0.1    HTTP 209 GET / HTTP/1.1 
+   19   0.807616 0.006429    127.0.0.1 → 127.0.0.1    HTTP 2596 HTTP/1.1 200 OK  (text/html)
+   29   0.813998 0.006382    127.0.0.1 → 127.0.0.1    HTTP 207 GET / HTTP/1.1 
+   31   0.818973 0.004975    127.0.0.1 → 127.0.0.1    HTTP 2170 HTTP/1.1 200 OK  (text/html)
+
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y 'http.request.method == "POST" || http.set_cookie' -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
+/login	teste1,********	
+/login		sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."; Max-Age=1800; Path=/; SameSite=strict
+
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y http.cookie -T fields -e http.request.uri -e http.cookie
+/	sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."
+/	sessao=eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI0fQ==.
+
+== Correção: arquivos de volta ao último commit e app reconstruída ==
+
+$ git restore --source=HEAD app/rotas/contas.py app/seguranca/sessao.py compose.yaml
+
+$ docker compose up -d --build
+ Image rh-vertice-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 572B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 701B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 165B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 4.25kB done
+#5 DONE 0.0s
+
+#6 [ 1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [ 6/10] COPY app/*.py ./
+#7 CACHED
+
+#8 [ 3/10] COPY requirements.txt .
+#8 CACHED
+
+#9 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt
+#9 CACHED
+
+#10 [ 7/10] COPY app/seguranca seguranca/
+#10 CACHED
+
+#11 [ 9/10] COPY app/templates templates/
+#11 CACHED
+
+#12 [ 5/10] RUN useradd --uid 1000 --no-create-home app
+#12 CACHED
+
+#13 [ 2/10] WORKDIR /app
+#13 CACHED
+
+#14 [ 8/10] COPY app/rotas rotas/
+#14 CACHED
+
+#15 [10/10] COPY app/static static/
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:78bb87755f92952184060f967776875392aa2274ac12d4140e92761e9e1f2803 done
+#16 exporting config sha256:2638cfd817657920086bd8569d52e7b7fe9e6b93706811383c49346c8296c196 done
+#16 exporting attestation manifest sha256:154cce5d4fcfbff4cc33ccce5c520f03e95a4c2516b30f7c532dadaee40293ba done
+#16 exporting manifest list sha256:9410c849e4876b1a9f9bea6f0389ad862d060833d6dd6c37f7879626b4d1f7b5 done
+#16 naming to docker.io/library/rh-vertice-app:latest done
+#16 unpacking to docker.io/library/rh-vertice-app:latest 0.0s done
+#16 DONE 0.1s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image rh-vertice-app Built 
+ Container rh-vertice-nginx-1 Running 
+ Container rh-vertice-app-1 Recreate 
+ Container rh-vertice-app-1 Recreated 
+ Container rh-vertice-app-1 Starting 
+ Container rh-vertice-app-1 Started 
+
+== Reteste ==
+
+$ curl -s -D - -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI5fQ==.a59133403947028d30ee0f040cf39a92a7d649a355e4f0072f659fe0bab026b8"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+
+$ python3 falhas/falha7_token.py "$TOKEN" teste2
+Token original: {'usuario': 'teste1', 'exp': 1796530929}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI5fQ==.a59133403947028d30ee0f040cf39a92a7d649a355e4f0072f659fe0bab026b8
+
+$ curl -s -b "sessao=$TOKEN" --cacert ca/raiz/raiz.crt $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
+0
+
+$ curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8080/; echo "saída do curl: $?"
+000
+saída do curl: 7

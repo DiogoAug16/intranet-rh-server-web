@@ -1,6 +1,6 @@
 # Falha 7: cookie e token desprotegidos
 
-- Data e hora: 05/12/2026, 23:01
+- Data e hora: 05/12/2026, 23:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -54,7 +54,7 @@ Em outro terminal, faça o login por HTTP e forje o token:
 URL=http://127.0.0.1:8080
 
 # Cookie sem Secure e sem HttpOnly
-curl -s -D - -o /dev/null -c /tmp/sessao.txt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+curl -s -D - -o /dev/null -c /tmp/sessao.txt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
 
 # Token forjado aceito
 FORJADO=$(python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2 | tail -1 | awk '{print $NF}')
@@ -73,73 +73,77 @@ resposta `303 See Other`, que traz o `Set-Cookie`.
 
 ## Evidência
 
-Saída de `saidas/falha-07-20261205-230101.txt`, sem edição. O `tshark` capturou 36 pacotes na
-porta 8080.
+Saída de `./scripts/falhas.sh 7` (`saidas/falha-07-20261205-235159.txt`). Os trechos abaixo vêm da
+saída sem edição; `[...]` marca linhas omitidas. O `tshark` capturou 36 pacotes na porta 8080, em
+`saidas/falha-07-20261205-235159.pcap`. A captura fica só na máquina e não vai para o Git, porque
+guarda a senha e o cookie em texto claro; o que ela mostra está nos trechos e nas figuras abaixo.
 
 Login por HTTP e token forjado:
 
 ```text
-$ git diff --stat
+$ git diff --stat app/rotas/contas.py app/seguranca/sessao.py compose.yaml
  app/rotas/contas.py     | 2 +-
  app/seguranca/sessao.py | 6 +++---
  compose.yaml            | 1 +
  3 files changed, 5 insertions(+), 4 deletions(-)
+[...]
 
-$ curl -s -D - -o /dev/null -c /tmp/sessao.txt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
-set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."; Max-Age=1800; Path=/; SameSite=strict
+$ curl -s -D - -o /dev/null -c $SESSAO -d "usuario=teste1&senha=********" http://127.0.0.1:8080/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."; Max-Age=1800; Path=/; SameSite=strict
 
 $ python3 falhas/falha7_token.py "$TOKEN" teste2
-Token original: {'usuario': 'teste1', 'exp': 1796527862}
-Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI3ODYyfQ==.
+Token original: {'usuario': 'teste1', 'exp': 1796530924}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI0fQ==.
 
-$ curl -s -b "sessao=$TOKEN" $URL/ | grep Logado
+$ curl -s -b "sessao=$TOKEN" http://127.0.0.1:8080/ | grep Logado
       <span class="perfil-nome">Logado como teste1</span>
 
-$ curl -s -b "sessao=$FORJADO" $URL/ | grep Logado
+$ curl -s -b "sessao=$FORJADO" http://127.0.0.1:8080/ | grep Logado
       <span class="perfil-nome">Logado como teste2</span>
 ```
 
 O que o `tshark` leu da captura:
 
 ```text
-$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y http
-    5   0.000120     127.0.0.1 → 127.0.0.1    HTTP 239 POST /login HTTP/1.1  (application/x-www-form-urlencoded)
-    7   0.531340 0.531220    127.0.0.1 → 127.0.0.1    HTTP 308 HTTP/1.1 303 See Other 
-   17   0.861821 0.330481    127.0.0.1 → 127.0.0.1    HTTP 209 GET / HTTP/1.1 
-   19   0.870285 0.008464    127.0.0.1 → 127.0.0.1    HTTP 2802 HTTP/1.1 200 OK  (text/html)
-   29   0.875620 0.005335    127.0.0.1 → 127.0.0.1    HTTP 207 GET / HTTP/1.1 
-   31   0.879137 0.003517    127.0.0.1 → 127.0.0.1    HTTP 2170 HTTP/1.1 200 OK  (text/html)
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y http
+    5   0.000235     127.0.0.1 → 127.0.0.1    HTTP 239 POST /login HTTP/1.1  (application/x-www-form-urlencoded)
+    7   0.531380 0.531145    127.0.0.1 → 127.0.0.1    HTTP 308 HTTP/1.1 303 See Other 
+   17   0.801187 0.269807    127.0.0.1 → 127.0.0.1    HTTP 209 GET / HTTP/1.1 
+   19   0.807616 0.006429    127.0.0.1 → 127.0.0.1    HTTP 2596 HTTP/1.1 200 OK  (text/html)
+   29   0.813998 0.006382    127.0.0.1 → 127.0.0.1    HTTP 207 GET / HTTP/1.1 
+   31   0.818973 0.004975    127.0.0.1 → 127.0.0.1    HTTP 2170 HTTP/1.1 200 OK  (text/html)
 
-$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y 'http.request.method == "POST" || http.set_cookie' -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
-/login	teste1,senha12345	
-/login		sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."; Max-Age=1800; Path=/; SameSite=strict
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y 'http.request.method == "POST" || http.set_cookie' -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie
+/login	teste1,********	
+/login		sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."; Max-Age=1800; Path=/; SameSite=strict
 
-$ tshark -r caderno/falhas/saidas/falha-07.pcap -Y http.cookie -T fields -e http.request.uri -e http.cookie
-/	sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI3ODYyfQ==."
-/	sessao=eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI3ODYyfQ==.
+$ tshark -r caderno/falhas/saidas/falha-07-20261205-235159.pcap -Y http.cookie -T fields -e http.request.uri -e http.cookie
+/	sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI0fQ==."
+/	sessao=eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI0fQ==.
 ```
 
-No Wireshark, abrimos o mesmo `falha-07.pcap` com o filtro `http`, que deixa só os 6 pacotes HTTP
+No Wireshark, abrimos o mesmo `.pcap` com o filtro `http`, que deixa só os 6 pacotes HTTP
 dos 36 capturados.
 
-![Wireshark com o falha-07.pcap filtrado por http, o pacote 5 (POST /login) selecionado e, no painel de bytes, o texto usuario=teste1&senha=senha12345](img/falha-07-wireshark-login.png)
+![Wireshark com o falha-07-20261205-235159.pcap filtrado por http, o pacote 5 (POST /login) selecionado e, no painel de bytes, o texto usuario=teste1&senha= seguido da senha, coberta por uma tarja](img/falha-07-wireshark-login.png)
 
-*Figura 1: pacote 5, o `POST /login`, com o formulário em texto claro no painel de bytes.*
+*Figura 1: pacote 5, o `POST /login`, com o formulário em texto claro no painel de bytes. A tarja
+cobre a senha, nos bytes em hexadecimal e no texto.*
 
 ![Wireshark com o pacote 7 (HTTP/1.1 303 See Other) selecionado e, no painel de bytes, a linha set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIs..."; Max-Age=1800; Path=/; SameSite=strict](img/falha-07-wireshark-cookie.png)
 
 *Figura 2: pacote 7, a resposta `303 See Other`, com o `Set-Cookie` da sessão no painel de bytes.*
 
-No painel de bytes da Figura 1, as duas últimas linhas trazem `usuario=teste1&senha=senha12345`,
+No painel de bytes da Figura 1, as duas últimas linhas trazem `usuario=teste1&senha=********`,
 o mesmo valor que o `tshark` extraiu do campo `urlencoded-form.value`. Na Figura 2, o painel mostra
 `set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIs...` seguido de `Max-Age=1800; Path=/;
 SameSite=strict`, sem `Secure` e sem `HttpOnly`, como na saída do `curl`. A conexão vai da porta
-62106 do cliente para a 8080 da app, sem TLS, então o Wireshark mostra o HTTP direto, sem precisar
+63791 do cliente para a 8080 da app, sem TLS, então o Wireshark mostra o HTTP direto, sem precisar
 de nenhuma chave.
 
 | | Com a falha (HTTP, sem HMAC) |
 |---|---|
-| Senha no tráfego | Visível: `usuario=teste1&senha=senha12345` (pacote 5) |
+| Senha no tráfego | Visível em texto claro no pacote 5 (mascarada aqui como `********`) |
 | Cookie no tráfego | Visível no `Set-Cookie` (pacote 7) e no `Cookie` de cada `GET /` |
 | Atributos do cookie | `Max-Age=1800; Path=/; SameSite=strict`, sem `Secure` e sem `HttpOnly` |
 | Assinatura do token | Vazia: o token termina em `.` |
@@ -159,7 +163,7 @@ URL=https://intranet.rh-vertice.lab
 
 # Cookie com Secure e HttpOnly de novo
 curl -s -D - -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt \
-  -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
+  -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
 
 # Token forjado rejeitado (0 = não está logado)
 FORJADO=$(python3 falhas/falha7_token.py "$(grep sessao /tmp/sessao.txt | awk '{print $NF}')" teste2 | tail -1 | awk '{print $NF}')
@@ -169,17 +173,15 @@ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
 curl -s http://127.0.0.1:8080/
 ```
 
-Saída de `saidas/falha-07-reteste-20261205-230500.txt`, sem edição:
+Saída da mesma execução, sem edição:
 
 ```text
-$ git status --short app compose.yaml
-
-$ curl -s -D - -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login | grep -i set-cookie
-set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+$ curl -s -D - -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwOTI5fQ==.a59133403947028d30ee0f040cf39a92a7d649a355e4f0072f659fe0bab026b8"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
 
 $ python3 falhas/falha7_token.py "$TOKEN" teste2
-Token original: {'usuario': 'teste1', 'exp': 1796528101}
-Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTI4MTAxfQ==.8d1612f0907586cf32e2358d565881b4d910e6f4587b6380d7e35758892e552a
+Token original: {'usuario': 'teste1', 'exp': 1796530929}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwOTI5fQ==.a59133403947028d30ee0f040cf39a92a7d649a355e4f0072f659fe0bab026b8
 
 $ curl -s -b "sessao=$TOKEN" --cacert ca/raiz/raiz.crt $URL/ | grep Logado
       <span class="perfil-nome">Logado como teste1</span>
@@ -215,7 +217,7 @@ alguém abrir um link `http://` para o site. O `HttpOnly` esconde o cookie do Ja
 que tira dele um script injetado por XSS.
 
 O token é um JSON em base64, que é só uma codificação: `eyJ1c3VhcmlvIjogInRlc3RlMSIs...` decodifica
-para `{"usuario": "teste1", "exp": 1796527862}`. Qualquer um troca o usuário e codifica de novo, e o
+para `{"usuario": "teste1", "exp": 1796530924}`. Qualquer um troca o usuário e codifica de novo, e o
 `falha7_token.py` fez isso. A assinatura é o que impede a troca. A app calcula uma tag $t$
 sobre o corpo com a chave $k$ (`CHAVE_SESSAO`, no `.env`) e, ao receber o cookie, recalcula a tag
 sobre o corpo que chegou:

@@ -1,6 +1,6 @@
 # Etapa 5: servidor web
 
-- Data e hora: 05/12/2026, 05:51
+- Data e hora: 05/12/2026, 23:45
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -81,7 +81,7 @@ certificado. Depois importamos `ca/clientes/admin.p12` e abrimos o `/admin`.
 
 ### No terminal
 
-Saída de `./scripts/etapas.sh 5`. Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas.sh 5` (`saidas/etapa-05-20261205-234530.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -113,8 +113,8 @@ HTTP/1.1 301 Moved Permanently
 
 $ curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -inform DER -noout -issuer -lastupdate -nextupdate
 issuer=O=RH Vertice, CN=RH Vertice Intermediaria
-lastUpdate=Dec  5 09:51:48 2026 GMT
-nextUpdate=Dec 12 09:51:48 2026 GMT
+lastUpdate=Dec  6 03:45:21 2026 GMT
+nextUpdate=Dec 13 03:45:21 2026 GMT
 
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt $URL/admin
 403
@@ -131,7 +131,7 @@ $ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt --cert ca/c
 $ docker compose exec -T nginx touch /etc/nginx/certs/teste
 touch: /etc/nginx/certs/teste: Read-only file system
 
-$ testssl.sh --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g99ylq0jcf2rjtm0000gn/T/tmp.iaKmAxFFMS
+$ testssl.sh --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g99ylq0jcf2rjtm0000gn/T/tmp.2IUMOwxejY
  SSLv2      not offered (OK)
  SSLv3      not offered (OK)
  TLS 1      not offered

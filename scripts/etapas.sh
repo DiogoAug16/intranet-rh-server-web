@@ -322,7 +322,7 @@ SAIDA=$(arquivo_de_saida "$PASTA" "etapa-0$N")
     echo "Etapa $N não concluída: $FALHAS item(ns) falharam. Corrija e rode de novo."
     exit 1
   fi
-} 2>&1 | tee "$SAIDA"
+} 2>&1 | mascarar | tee "$SAIDA"
 RESULTADO=${PIPESTATUS[0]}
 echo
 echo "Saída gravada em $SAIDA"

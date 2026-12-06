@@ -1,0 +1,104 @@
+# etapa-06
+# Data e hora: 05/12/2026 23:50:27
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ sysctl -n machdep.cpu.brand_string hw.memsize
+Apple M4
+17179869184
+
+$ docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'
+10 CPUs, 3124649984 bytes de RAM para o Docker
+
+$ docker compose up -d --build
+ Image rh-vertice-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 572B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 701B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 165B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 900B done
+#5 DONE 0.0s
+
+#6 [ 1/10] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#6 DONE 0.0s
+
+#7 [ 3/10] COPY requirements.txt .
+#7 CACHED
+
+#8 [ 9/10] COPY app/templates templates/
+#8 CACHED
+
+#9 [ 2/10] WORKDIR /app
+#9 CACHED
+
+#10 [ 7/10] COPY app/seguranca seguranca/
+#10 CACHED
+
+#11 [ 5/10] RUN useradd --uid 1000 --no-create-home app
+#11 CACHED
+
+#12 [ 8/10] COPY app/rotas rotas/
+#12 CACHED
+
+#13 [ 4/10] RUN pip install --no-cache-dir -r requirements.txt
+#13 CACHED
+
+#14 [ 6/10] COPY app/*.py ./
+#14 CACHED
+
+#15 [10/10] COPY app/static static/
+#15 CACHED
+
+#16 exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:78bb87755f92952184060f967776875392aa2274ac12d4140e92761e9e1f2803 done
+#16 exporting config sha256:2638cfd817657920086bd8569d52e7b7fe9e6b93706811383c49346c8296c196 done
+#16 exporting attestation manifest sha256:404bfe2772c6dc8af4f4b2fe172fe2add6e5ff46f5ab92a9fbec5a7a3f1c32a7 done
+#16 exporting manifest list sha256:6ca77bffd79e924305e81962d4248fde9ccfa646f4041ff7f02d5291b5e765df done
+#16 naming to docker.io/library/rh-vertice-app:latest done
+#16 unpacking to docker.io/library/rh-vertice-app:latest done
+#16 DONE 0.0s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image rh-vertice-app Built 
+ Container rh-vertice-app-1 Running 
+ Container rh-vertice-nginx-1 Running 
+
+$ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/cadastro
+cadastro: 200
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
+login: 0.495068s
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
+login: 0.496015s
+
+$ curl -s -o /dev/null -w "login: %{time_total}s\n" --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
+login: 0.497749s
+
+$ curl -s -o /dev/null -w "cadastro: %{http_code}\n" --cacert ca/raiz/raiz.crt -d "usuario=teste2&senha=********" $URL/cadastro
+cadastro: 200
+
+$ docker compose exec -T app python -c "import sqlite3; [print(n, h) for n, h in sqlite3.connect('dados/usuarios.db').execute('SELECT nome, hash FROM usuarios')]"
+teste1 $argon2id$v=19$m=524288,t=4,p=2$qaOxVPod5rXhz6F6q8KITw$V7UmtHutmFz9DG6IAOlkiDPt+rn1u/WMJG399KYEClA
+teste2 $argon2id$v=19$m=524288,t=4,p=2$CyXFy4hokvt4pWNh55pDGg$WWLLZaF0HJs8pIsdAsayKcuIa6SU9pwnU+YZc/EbvwQ
+
+== Verificação da etapa 6 ==
+  [ok]     login leva o tempo-alvo (mediana de 0.491209s, entre 0,35 e 0,65 s)
+  [ok]     a mesma senha gera hashes diferentes
+  [ok]     hash guarda o salt e os parâmetros
+
+Etapa 6 concluída: a verificação passou.

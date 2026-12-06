@@ -16,7 +16,7 @@ reteste, e os comandos exatos ficam na entrada da falha em [`caderno/falhas/`](.
 
 ## Antes de começar
 
-- Termine as oito etapas da Parte 1 e faça o commit da versão estável.
+- Termine as oito etapas da Parte 1: as falhas partem da versão estável da `main`.
 - As falhas 1, 2, 3, 4 e 7 mexem no servidor, então cada uma roda numa branch própria:
   `git switch -c falha-N` no começo e `git switch main` depois do reteste.
 - Os certificados ficam fora do Git. Nas falhas 1, 2 e 3, trocar de branch não desfaz a injeção;

@@ -1,0 +1,77 @@
+# etapa-04
+# Data e hora: 05/12/2026 23:45:20
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ ./ca/emitir_cliente.sh descartavel
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+organizationName      :ASN.1 12:'RH Vertice'
+commonName            :ASN.1 12:'descartavel'
+Certificate is to be certified until Feb  4 03:45:21 2027 GMT (60 days)
+
+Write out database with 1 new entries
+Database updated
+
+$ openssl x509 -in ca/clientes/descartavel.crt -noout -serial
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DC8
+
+$ ./ca/revogar.sh clientes/descartavel.crt
+Using configuration from openssl.cnf
+Revoking Certificate 36F82BFD2B6C1F9BBDBA50B2AF7C9DC8.
+Database updated
+Using configuration from openssl.cnf
+CRL publicada às 23:45:21
+O reload do nginx falhou. Se ele estiver no ar, rode: docker compose exec nginx nginx -s reload
+
+$ openssl crl -in ca/intermediaria/crl.pem -noout -text
+Certificate Revocation List (CRL):
+    Version 2 (0x1)
+    Signature Algorithm: sha256WithRSAEncryption
+    Issuer: O=RH Vertice, CN=RH Vertice Intermediaria
+    Last Update: Dec  6 03:45:21 2026 GMT
+    Next Update: Dec 13 03:45:21 2026 GMT
+    CRL extensions:
+        X509v3 CRL Number: 
+            4097
+Revoked Certificates:
+    Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC8
+        Revocation Date: Dec  6 03:45:21 2026 GMT
+    Signature Algorithm: sha256WithRSAEncryption
+    Signature Value:
+        04:49:ff:1d:5e:f6:14:15:09:8c:20:e8:fe:e1:03:62:44:bb:b3:89:32:69:44:79:
+        cd:e8:a4:35:d5:1d:56:76:ea:ca:db:07:4f:59:32:22:95:0f:77:04:c1:82:4b:cf:
+        36:a0:2a:4d:08:9c:bf:7d:7d:fd:09:99:de:eb:17:76:d5:2c:30:ee:36:38:5f:96:
+        5c:5a:61:73:e6:18:4f:11:83:fc:36:11:11:92:ad:7e:b2:42:b0:8a:52:63:ad:ce:
+        f8:5a:33:76:44:a9:d5:05:5b:ea:b0:96:08:25:74:3d:bf:7d:0e:67:6d:2a:39:e9:
+        a4:89:ab:8c:1b:d5:e2:9b:5a:9e:ef:69:8b:ea:ba:03:a3:e0:10:99:bd:0d:1c:81:
+        93:ec:ba:20:b1:cb:32:7a:b7:a5:ac:45:5c:1f:d4:04:db:97:9f:ff:9d:14:4a:2a:
+        98:14:df:cd:7a:51:b0:94:4c:e0:79:0d:4e:ea:78:f4:87:5c:f7:c4:0f:fa:88:33:
+        5b:d8:34:6a:31:67:f5:9c:6a:14:5a:e7:45:46:db:4f:4a:60:6d:a4:83:8f:06:f7:
+        45:ff:89:1e:d4:f6:51:43:93:a8:75:e3:ea:75:2e:e4:c7:1a:5d:e2:16:53:53:ed:
+        1f:03:4b:09:09:5f:d4:0f:b3:78:68:8c:e1:7f:22:9e:70:47:6f:29:68:e7:9b:15:
+        65:a4:16:10:96:79:c4:38:10:8a:8c:f5:5c:9e:e4:34:29:d5:b6:7f:c0:ac:11:12:
+        7d:dd:23:15:a1:1a:17:cc:54:5a:79:06:6e:16:67:6e:de:0e:54:dc:bd:dc:98:b8:
+        8a:12:b6:8e:dd:48:2e:47:12:7a:be:7f:76:02:4c:40:a8:e7:0c:19:95:b0:ca:38:
+        90:fc:dd:b0:f9:7a:fc:f1:0a:5e:25:9c:5c:56:7d:01:68:1f:9e:da:94:a7:cd:6a:
+        c1:4c:77:50:64:15:b1:fe:fc:3f:6a:a9:83:d6:73:72:82:80:3d:db:6d:b0:c1:c6:
+        88:07:e0:7b:57:5e:a4:79:4d:b5:8e:cc:66:22:0a:eb:e6:bf:c5:45:87:5d:b6:61:
+        33:87:a2:24:4f:e9:fb:07:f6:7a:84:92:ef:e5:cc:3b:18:62:10:0d:64:a4:ac:e9:
+        19:f9:82:a0:82:36:61:a9:31:b7:c0:b8:96:36:dc:1a:6d:85:59:6a:7c:76:de:22:
+        4f:de:96:18:19:87:e0:61:64:b1:14:2d:bc:9f:cc:38:1c:fb:6f:d7:d2:7a:27:da:
+        f8:35:25:29:6c:3a:db:03:53:68:2f:0f:ea:f0:65:e1:35:b2:88:33:03:3d:18:5c:
+        8c:35:a1:5d:60:f9:c7:a0
+
+$ openssl verify -crl_check -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt -CRLfile ca/intermediaria/crl.pem ca/clientes/descartavel.crt
+O=RH Vertice, CN=descartavel
+error 23 at 0 depth lookup: certificate revoked
+error ca/clientes/descartavel.crt: verification failed
+
+== Verificação da etapa 4 ==
+  [ok]     openssl crl -text lista o descartável revogado (36F82BFD2B6C1F9BBDBA50B2AF7C9DC8)
+  [ok]     openssl verify recusa o descartável
+  [ok]     CRL da intermediária vale 7 dias
+  [ok]     certificados apontam a CRL no CRL Distribution Points
+
+Etapa 4 concluída: a verificação passou.

@@ -1,6 +1,6 @@
 # Falha 4: versões antigas de TLS e suítes CBC
 
-- Data e hora: 05/12/2026, 19:42
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -49,7 +49,7 @@ padrão, mesmo com os protocolos liberados no `ssl_protocols`.
 
 ## Evidência
 
-Saída de `saidas/falha-04-20261205-194203.txt`. Os trechos abaixo vêm da saída sem edição; `[...]` marca
+Saída de `./scripts/falhas.sh 4` (`saidas/falha-04-20261205-235057.txt`). Os trechos abaixo vêm da saída sem edição; `[...]` marca
 linhas omitidas.
 
 Antes da injeção:

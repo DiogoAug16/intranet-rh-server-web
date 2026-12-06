@@ -1,0 +1,112 @@
+# etapa-01
+# Data e hora: 05/12/2026 23:45:19
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ cat .gitignore
+# Chaves, certificados gerados e segredos não vão para o Git
+*.key
+*.p12
+.env
+ca/raiz/
+ca/intermediaria/
+ca/clientes/
+servidor/certs/
+app/dados/
+__pycache__/
+.venv/
+caderno/etapas/saidas/.etapa-*.ok
+# Saídas novas ficam só na máquina; as que o caderno cita entram com git add -f
+caderno/etapas/saidas/
+caderno/falhas/saidas/
+.pytest_cache/
+.DS_Store
+$ git status --short
+ M .gitignore
+ D caderno/etapas/saidas/etapa-01-20261204-234007.txt
+ D caderno/etapas/saidas/etapa-01-20261205-000643.txt
+ D caderno/etapas/saidas/etapa-01-20261205-001436.txt
+ D caderno/etapas/saidas/etapa-01-20261205-003754.txt
+ D caderno/etapas/saidas/etapa-01-20261205-051351.txt
+ D caderno/etapas/saidas/etapa-01-20261205-055147.txt
+ D caderno/etapas/saidas/etapa-02-20261204-235542.txt
+ D caderno/etapas/saidas/etapa-02-20261205-001436.txt
+ D caderno/etapas/saidas/etapa-02-20261205-051351.txt
+ D caderno/etapas/saidas/etapa-02-20261205-055147.txt
+ D caderno/etapas/saidas/etapa-03-20261204-235549.txt
+ D caderno/etapas/saidas/etapa-03-20261205-001437.txt
+ D caderno/etapas/saidas/etapa-03-20261205-051426.txt
+ D caderno/etapas/saidas/etapa-03-20261205-055148.txt
+ D caderno/etapas/saidas/etapa-04-20261204-235550.txt
+ D caderno/etapas/saidas/etapa-04-20261204-235838.txt
+ D caderno/etapas/saidas/etapa-04-20261205-001449.txt
+ D caderno/etapas/saidas/etapa-04-20261205-051437.txt
+ D caderno/etapas/saidas/etapa-04-20261205-055148.txt
+ D caderno/etapas/saidas/etapa-05-20261204-235724.txt
+ D caderno/etapas/saidas/etapa-05-20261205-001449.txt
+ D caderno/etapas/saidas/etapa-05-20261205-003754.txt
+ D caderno/etapas/saidas/etapa-05-20261205-051445.txt
+ D caderno/etapas/saidas/etapa-05-20261205-055148.txt
+ D caderno/etapas/saidas/etapa-06-20261204-235844.txt
+ D caderno/etapas/saidas/etapa-06-20261205-000143.txt
+ D caderno/etapas/saidas/etapa-06-20261205-002051.txt
+ D caderno/etapas/saidas/etapa-06-20261205-003830.txt
+ D caderno/etapas/saidas/etapa-06-20261205-051520.txt
+ D caderno/etapas/saidas/etapa-06-20261205-055219.txt
+ D caderno/etapas/saidas/etapa-06-20261205-183918.txt
+ D caderno/etapas/saidas/etapa-07-20261205-000635.txt
+ D caderno/etapas/saidas/etapa-07-20261205-002520.txt
+ D caderno/etapas/saidas/etapa-07-20261205-004255.txt
+ D caderno/etapas/saidas/etapa-07-20261205-055646.txt
+ D caderno/etapas/saidas/etapa-07-20261205-183930.txt
+ D caderno/etapas/saidas/etapa-08-20261205-000637.txt
+ D caderno/etapas/saidas/etapa-08-20261205-002522.txt
+ D caderno/etapas/saidas/etapa-08-20261205-004257.txt
+ D caderno/etapas/saidas/etapa-08-20261205-055648.txt
+ D caderno/etapas/saidas/etapa-08-20261205-183934.txt
+ D caderno/falhas/saidas/falha-01-20261205-185902.txt
+ D caderno/falhas/saidas/falha-01-20261205-232534.txt
+ D caderno/falhas/saidas/falha-01-reteste-20261205-190544.txt
+ D caderno/falhas/saidas/falha-02-20261205-190924.txt
+ D caderno/falhas/saidas/falha-02-20261205-232636.txt
+ D caderno/falhas/saidas/falha-02-reteste-20261205-192749.txt
+ D caderno/falhas/saidas/falha-03-20261205-192928.txt
+ D caderno/falhas/saidas/falha-03-20261205-232858.txt
+ D caderno/falhas/saidas/falha-03-reteste-20261205-193757.txt
+ D caderno/falhas/saidas/falha-04-20261205-194203.txt
+ D caderno/falhas/saidas/falha-04-20261205-232653.txt
+ D caderno/falhas/saidas/falha-05-20261204-234021.txt
+ D caderno/falhas/saidas/falha-05-20261205-000637.txt
+ D caderno/falhas/saidas/falha-05-20261205-002001.txt
+ D caderno/falhas/saidas/falha-05-20261205-004258.txt
+ D caderno/falhas/saidas/falha-05-20261205-055830.txt
+ D caderno/falhas/saidas/falha-05-20261205-195406.txt
+ D caderno/falhas/saidas/falha-05-20261205-232757.txt
+ D caderno/falhas/saidas/falha-06-20261205-000643.txt
+ D caderno/falhas/saidas/falha-06-20261205-002006.txt
+ D caderno/falhas/saidas/falha-06-20261205-004303.txt
+ D caderno/falhas/saidas/falha-06-20261205-055838.txt
+ D caderno/falhas/saidas/falha-06-20261205-195828.txt
+ D caderno/falhas/saidas/falha-06-20261205-232803.txt
+ D caderno/falhas/saidas/falha-07-20261205-230101.txt
+ D caderno/falhas/saidas/falha-07-20261205-232828.pcap
+ D caderno/falhas/saidas/falha-07-20261205-232828.txt
+ D caderno/falhas/saidas/falha-07-reteste-20261205-230500.txt
+ D caderno/falhas/saidas/falha-07.pcap
+ M docs/falhas.md
+ D docs/instalacao.md
+ M scripts/limpar.sh
+?? docs/instalacao_e_uso.md
+
+$ git check-ignore -v ca/raiz/raiz.key ca/intermediaria/intermediaria.key servidor/certs/servidor.key ca/clientes/admin.p12 app/.env
+.gitignore:5:ca/raiz/	ca/raiz/raiz.key
+.gitignore:6:ca/intermediaria/	ca/intermediaria/intermediaria.key
+.gitignore:8:servidor/certs/	servidor/certs/servidor.key
+.gitignore:7:ca/clientes/	ca/clientes/admin.p12
+.gitignore:4:.env	app/.env
+
+== Verificação da etapa 1 ==
+  [ok]     README com a tabela da Ficha 05
+  [ok]     nenhuma chave, .p12 ou .env versionado
+  [ok]     nenhuma chave, .p12 ou .env pendente no git status
+
+Etapa 1 concluída: a verificação passou.

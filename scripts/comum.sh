@@ -32,6 +32,12 @@ arquivo_de_saida() {
   echo "$1/$2-$(date +%Y%m%d-%H%M%S).txt"
 }
 
+# Mascara a senha do usuário de teste no terminal e na saída, como o enunciado pede.
+# O fflush mostra cada linha na hora, sem esperar o buffer encher.
+mascarar() {
+  awk '{ gsub(/senha12345/, "********"); print; fflush() }'
+}
+
 cabecalho() {
   echo "# $1"
   echo "# Data e hora: $(date '+%d/%m/%Y %H:%M:%S')"

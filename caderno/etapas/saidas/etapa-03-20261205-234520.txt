@@ -1,0 +1,88 @@
+# etapa-03
+# Data e hora: 05/12/2026 23:45:20
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ ./ca/emitir_servidor.sh
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+organizationName      :ASN.1 12:'RH Vertice'
+commonName            :ASN.1 12:'intranet.rh-vertice.lab'
+Certificate is to be certified until Jun  4 03:45:20 2027 GMT (180 days)
+
+Write out database with 1 new entries
+Database updated
+
+$ ./ca/emitir_cliente.sh admin
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+organizationName      :ASN.1 12:'RH Vertice'
+commonName            :ASN.1 12:'admin'
+Certificate is to be certified until Feb  4 03:45:20 2027 GMT (60 days)
+
+Write out database with 1 new entries
+Database updated
+
+$ openssl x509 -in ca/intermediaria/servidor.crt -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage,crlDistributionPoints
+subject=O=RH Vertice, CN=intranet.rh-vertice.lab
+issuer=O=RH Vertice, CN=RH Vertice Intermediaria
+notBefore=Dec  6 03:45:20 2026 GMT
+notAfter=Jun  4 03:45:20 2027 GMT
+X509v3 Key Usage: critical
+    Digital Signature
+X509v3 Extended Key Usage: 
+    TLS Web Server Authentication
+X509v3 CRL Distribution Points: 
+    Full Name:
+      URI:http://intranet.rh-vertice.lab/crl/intermediaria.crl
+
+X509v3 Subject Alternative Name: 
+    DNS:intranet.rh-vertice.lab, DNS:rh.vertice.lab, DNS:localhost
+
+$ openssl x509 -in ca/intermediaria/servidor.crt -noout -text | grep -E "Public-Key|ASN1 OID|Signature Algorithm"
+        Signature Algorithm: sha256WithRSAEncryption
+                Public-Key: (256 bit field, 128 bit security level)
+                ASN1 OID: prime256v1
+    Signature Algorithm: sha256WithRSAEncryption
+
+$ openssl x509 -in ca/clientes/admin.crt -noout -subject -dates -ext extendedKeyUsage
+subject=O=RH Vertice, CN=admin
+notBefore=Dec  6 03:45:20 2026 GMT
+notAfter=Feb  4 03:45:20 2027 GMT
+X509v3 Extended Key Usage: 
+    TLS Web Client Authentication
+
+$ openssl pkcs12 -in ca/clientes/admin.p12 -noout -info -passin env:SENHA_P12
+MAC: sha256, Iteration 2048
+MAC length: 32, salt length: 16
+PKCS7 Encrypted data: PBES2, PBKDF2, AES-256-CBC, Iteration 2048, PRF hmacWithSHA256
+Certificate bag
+Certificate bag
+PKCS7 Data
+Shrouded Keybag: PBES2, PBKDF2, AES-256-CBC, Iteration 2048, PRF hmacWithSHA256
+
+$ openssl verify -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt ca/intermediaria/servidor.crt ca/clientes/admin.crt
+ca/intermediaria/servidor.crt: OK
+ca/clientes/admin.crt: OK
+
+$ openssl crl2pkcs7 -nocrl -certfile servidor/certs/cadeia.pem | openssl pkcs7 -print_certs -noout
+subject=O=RH Vertice, CN=intranet.rh-vertice.lab
+issuer=O=RH Vertice, CN=RH Vertice Intermediaria
+
+subject=O=RH Vertice, CN=RH Vertice Intermediaria
+issuer=O=RH Vertice, CN=RH Vertice Raiz
+
+
+== Verificação da etapa 3 ==
+  [ok]     SANs do servidor iguais aos da ficha
+  [ok]     servidor e admin em ECDSA P-256
+  [ok]     servidor com serverAuth e admin com clientAuth
+  [ok]     servidor com 180 dias e admin com 60 dias
+  [ok]     openssl verify aceita a cadeia do servidor e do admin
+  [ok]     cadeia.pem com servidor + intermediária
+  [ok]     admin.p12 protegido por senha
+
+Etapa 3 concluída: a verificação passou.

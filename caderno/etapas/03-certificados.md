@@ -1,6 +1,6 @@
 # Etapa 3: certificados do servidor e do cliente
 
-- Data e hora: 05/12/2026, 05:51
+- Data e hora: 05/12/2026, 23:45
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -56,23 +56,23 @@ openssl crl2pkcs7 -nocrl -certfile servidor/certs/cadeia.pem | openssl pkcs7 -pr
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 3`. Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas.sh 3` (`saidas/etapa-03-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
 $ ./ca/emitir_servidor.sh
-Certificate is to be certified until Jun  3 09:51:48 2027 GMT (180 days)
+Certificate is to be certified until Jun  4 03:45:20 2027 GMT (180 days)
 [...]
 
 $ ./ca/emitir_cliente.sh admin
-Certificate is to be certified until Feb  3 09:51:48 2027 GMT (60 days)
+Certificate is to be certified until Feb  4 03:45:20 2027 GMT (60 days)
 [...]
 
 $ openssl x509 -in ca/intermediaria/servidor.crt -noout -subject -issuer -dates -ext subjectAltName,keyUsage,extendedKeyUsage,crlDistributionPoints
 subject=O=RH Vertice, CN=intranet.rh-vertice.lab
 issuer=O=RH Vertice, CN=RH Vertice Intermediaria
-notBefore=Dec  5 09:51:48 2026 GMT
-notAfter=Jun  3 09:51:48 2027 GMT
+notBefore=Dec  6 03:45:20 2026 GMT
+notAfter=Jun  4 03:45:20 2027 GMT
 X509v3 Key Usage: critical
     Digital Signature
 X509v3 Extended Key Usage: 
@@ -92,8 +92,8 @@ $ openssl x509 -in ca/intermediaria/servidor.crt -noout -text | grep -E "Public-
 
 $ openssl x509 -in ca/clientes/admin.crt -noout -subject -dates -ext extendedKeyUsage
 subject=O=RH Vertice, CN=admin
-notBefore=Dec  5 09:51:48 2026 GMT
-notAfter=Feb  3 09:51:48 2027 GMT
+notBefore=Dec  6 03:45:20 2026 GMT
+notAfter=Feb  4 03:45:20 2027 GMT
 X509v3 Extended Key Usage: 
     TLS Web Client Authentication
 
@@ -138,8 +138,8 @@ Etapa 3 concluída: a verificação passou.
 A hipótese se confirmou. O certificado do servidor tem exatamente os três SANs da ficha
 (`intranet.rh-vertice.lab`, `rh.vertice.lab` e `localhost`), uso `TLS Web Server Authentication`,
 chave EC na curva prime256v1 (P-256) e assinatura `sha256WithRSAEncryption`, feita pela
-intermediária RSA. Ele vale 180 dias, até 03/06/2027, e traz a URL da CRL. O certificado do admin
-tem `TLS Web Client Authentication` e vale 60 dias, até 03/02/2027.
+intermediária RSA. Ele vale 180 dias, até 04/06/2027, e traz a URL da CRL. O certificado do admin
+tem `TLS Web Client Authentication` e vale 60 dias, até 04/02/2027.
 
 As validades caem da raiz para a folha (12 anos, 6 anos, 180 dias, 60 dias). Um certificado de
 cliente vazado vale por pouco tempo, mesmo que ninguém o revogue.

@@ -1,6 +1,6 @@
 # Falha 1: certificado vencido ou SAN errado
 
-- Data e hora: 05/12/2026, 18:59
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -59,13 +59,13 @@ No navegador, abrimos `https://intranet.rh-vertice.lab` depois de cada injeção
 
 ### No terminal
 
-Saída copiada do terminal (`saidas/falha-01-20261205-185902.txt`). Os trechos abaixo vêm da saída
+Saída de `./scripts/falhas.sh 1` (`saidas/falha-01-20261205-235039.txt`). Os trechos abaixo vêm da saída
 sem edição; `[...]` marca linhas omitidas.
 
 Certificado vencido:
 
 ```text
-Certificate is to be certified until Feb  1 00:00:00 2025 GMT (-672 days)
+Certificate is to be certified until Feb  1 00:00:00 2025 GMT (-673 days)
 [...]
 curl: (60) SSL certificate problem: certificate has expired
 [...]
@@ -85,14 +85,14 @@ Verify return code: 10 (certificate has expired)
 SAN errado:
 
 ```text
-Certificate is to be certified until Jun  3 22:59:28 2027 GMT (180 days)
+Certificate is to be certified until Jun  4 03:50:41 2027 GMT (180 days)
 [...]
 curl: (60) SSL: no alternative certificate subject name matches target host name 'intranet.rh-vertice.lab'
 [...]
 depth=0 CN=intranet.rh-vertice.lab
 verify error:num=62:hostname mismatch
 [...]
-   v:NotBefore: Dec  5 22:59:28 2026 GMT; NotAfter: Jun  3 22:59:28 2027 GMT
+   v:NotBefore: Dec  6 03:50:41 2026 GMT; NotAfter: Jun  4 03:50:41 2027 GMT
 [...]
 Verify return code: 62 (hostname mismatch)
 ```
@@ -142,7 +142,7 @@ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt \
   -verify_hostname intranet.rh-vertice.lab -verify_return_error -brief </dev/null
 ```
 
-Saída de `saidas/falha-01-reteste-20261205-190544.txt`, sem edição; `[...]` marca linhas omitidas:
+Saída da mesma execução, sem edição; `[...]` marca linhas omitidas:
 
 ```text
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
@@ -178,9 +178,9 @@ $$
 $$
 
 - No vencido, o `notAfter` era 01/02/2025, antes da data da conexão, e a primeira condição falhou.
-  O `openssl ca` até avisou na emissão: `(-672 days)`, os $365 + 303 + 4 = 672$ dias completos de
-  01/02/2025 a 05/12/2026.
-- No SAN errado, a validade estava em dia (180 dias, até 03/06/2027), mas o único nome do
+  O `openssl ca` até avisou na emissão: `(-673 days)`, os $365 + 303 + 5 = 673$ dias completos de
+  01/02/2025 a 06/12/2026, a data da conexão em GMT.
+- No SAN errado, a validade estava em dia (180 dias, até 04/06/2027), mas o único nome do
   certificado era `outro.rh-vertice.lab`, e a segunda condição falhou. Um certificado legítimo, emitido pela CA certa para outro
   nome, não serve para se passar por `intranet.rh-vertice.lab`.
 

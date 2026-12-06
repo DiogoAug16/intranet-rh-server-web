@@ -1,6 +1,6 @@
 # Falha 2: intermediária sem pathLen e sem keyUsage
 
-- Data e hora: 05/12/2026, 19:09 (injeção) e 19:27 (reteste)
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -53,11 +53,11 @@ No navegador, abrimos `https://intranet.rh-vertice.lab` numa janela anônima.
 
 ### No terminal
 
-Saída copiada do terminal (`saidas/falha-02-20261205-190924.txt`). Os trechos abaixo vêm da saída
+Saída de `./scripts/falhas.sh 2` (`saidas/falha-02-20261205-235046.txt`). Os trechos abaixo vêm da saída
 sem edição; `[...]` marca linhas omitidas.
 
 ```text
-Certificate is to be certified until Dec  5 23:08:59 2027 GMT (365 days)
+Certificate is to be certified until Dec  6 03:50:46 2027 GMT (365 days)
 [...]
 X509v3 Basic Constraints: 
     CA:TRUE
@@ -76,11 +76,11 @@ CN=Intermediaria Fraca
 error 86 at 1 depth lookup: Missing Subject Key Identifier
 error intermediaria/servidor_fraca.crt: verification failed
 
-$ curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
-<!doctype html>
-[...]
+$ openssl x509 -in ../servidor/certs/cadeia.pem -noout -issuer
+issuer=CN=Intermediaria Fraca
+
+$ curl -s --cacert raiz/raiz.crt https://intranet.rh-vertice.lab | grep "<title>"
   <title>Intranet RH Vértice</title>
-[...]
 ```
 
 O `x509 -ext basicConstraints,keyUsage` mostrou só `CA:TRUE`: a intermediária fraca não tem
@@ -122,7 +122,7 @@ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -
   -verify_return_error -brief </dev/null
 ```
 
-Saída de `saidas/falha-02-reteste-20261205-192749.txt`, sem edição; `[...]` marca linhas omitidas:
+Saída da mesma execução, sem edição; `[...]` marca linhas omitidas:
 
 ```text
 $ openssl x509 -in servidor/certs/cadeia.pem -noout -issuer
@@ -134,7 +134,7 @@ ca/intermediaria/servidor.crt: OK
 $ curl -s -o /dev/null -w "%{http_code}\n" --cacert ca/raiz/raiz.crt https://intranet.rh-vertice.lab
 200
 
-$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null | grep -E "CONNECTION|Peer certificate|Verification"
+$ openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile ca/raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null 2>&1 | grep -E "CONNECTION|Peer certificate|Verification"
 CONNECTION ESTABLISHED
 Peer certificate: O=RH Vertice, CN=intranet.rh-vertice.lab
 Verification: OK

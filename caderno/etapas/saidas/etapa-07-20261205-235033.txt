@@ -1,0 +1,32 @@
+# etapa-07
+# Data e hora: 05/12/2026 23:50:33
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ curl -s -D - -o /dev/null --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login | grep -i set-cookie
+set-cookie: sessao="eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwODMzfQ==.0d8d8a62b665679fdf784876285f6e4dcd28d28c3e21297c6a70e20ef1aad243"; HttpOnly; Max-Age=1800; Path=/; SameSite=strict; Secure
+
+$ curl -s -o /dev/null -c $SESSAO --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
+
+$ grep sessao $SESSAO
+#HttpOnly_intranet.rh-vertice.lab	FALSE	/	TRUE	1796530834	sessao	"eyJ1c3VhcmlvIjogInRlc3RlMSIsICJleHAiOiAxNzk2NTMwODM0fQ==.83152350071313932fdd9984b16ec14d8fc23501baabfd01faf52e4dd5a35b8d"
+
+$ curl -s -b $SESSAO --cacert ca/raiz/raiz.crt $URL/ | grep Logado
+      <span class="perfil-nome">Logado como teste1</span>
+
+$ python3 falhas/falha7_token.py "$(grep sessao $SESSAO | awk "{print \$NF}")" teste2 | tee $SESSAO.token
+Token original: {'usuario': 'teste1', 'exp': 1796530834}
+Token forjado:  eyJ1c3VhcmlvIjogInRlc3RlMiIsICJleHAiOiAxNzk2NTMwODM0fQ==.83152350071313932fdd9984b16ec14d8fc23501baabfd01faf52e4dd5a35b8d
+
+$ curl -s -b "sessao=$FORJADO" --cacert ca/raiz/raiz.crt $URL/ | grep -c Logado
+0
+
+$ git check-ignore -v app/.env
+.gitignore:4:.env	app/.env
+
+== Verificação da etapa 7 ==
+  [ok]     cookie com Secure, HttpOnly, SameSite e expiração
+  [ok]     token válido aceito
+  [ok]     token alterado rejeitado
+  [ok]     chave do HMAC fora do Git
+
+Etapa 7 concluída: a verificação passou.

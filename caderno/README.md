@@ -3,6 +3,10 @@
 Registro cronológico do trabalho: uma entrada por etapa e por falha, com hipótese, comandos,
 evidência e conclusão.
 
+Nenhuma entrada registra chave privada ou senha. As senhas das CAs e do `.p12` só passam por
+variáveis de ambiente, e a senha do usuário de teste aparece como `********`: os scripts a
+mascaram no terminal e na saída gravada.
+
 ## Parte 1: etapas
 
 | # | Entrada | Script |
@@ -33,6 +37,6 @@ evidência e conclusão.
 | Caminho | Conteúdo |
 |---|---|
 | [`modelo.md`](modelo.md) | Modelo para um registro extra |
-| `etapas/saidas/` | Saídas gravadas pelo `etapas.sh`, uma por execução |
-| `falhas/saidas/` | Saídas gravadas pelo `falhas.sh`, uma por execução |
+| `etapas/saidas/` | Saídas gravadas pelo `etapas.sh`, uma por execução. O Git guarda só as que as entradas citam; as execuções novas ficam na máquina |
+| `falhas/saidas/` | Saídas gravadas pelo `falhas.sh`, uma por execução. Mesma regra das etapas. A captura `.pcap` da falha 7 nunca vai para o Git, porque guarda a senha e o cookie em texto claro |
 | `etapas/img/` e `falhas/img/` | Capturas de tela citadas nas evidências |

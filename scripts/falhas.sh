@@ -331,6 +331,6 @@ SAIDA=$(arquivo_de_saida caderno/falhas/saidas "falha-0$N")
     4 | 7) trap "secao 'Interrompido: desfazendo a injeção'; corrigir$N; exit 130" INT ;;
   esac
   "falha$N"
-} 2>&1 | (trap '' INT; tee "$SAIDA")  # o tee ignora o Ctrl+C para gravar a correção até o fim
+} 2>&1 | (trap '' INT; mascarar | tee "$SAIDA")  # o filtro e o tee ignoram o Ctrl+C para gravar a correção até o fim
 echo
 echo "Saída gravada em $SAIDA"

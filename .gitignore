@@ -9,6 +9,8 @@ servidor/certs/
 app/dados/
 __pycache__/
 .venv/
-caderno/etapas/saidas/.etapa-*.ok
+# Saídas novas ficam só na máquina; as que o caderno cita entram com git add -f
+caderno/etapas/saidas/
+caderno/falhas/saidas/
 .pytest_cache/
 .DS_Store

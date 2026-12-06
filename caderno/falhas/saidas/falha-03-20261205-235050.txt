@@ -1,0 +1,68 @@
+# falha-03
+# Data e hora: 05/12/2026 23:50:50
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+== Injeção: laço no /admin com o certificado do admin, a cada 0,2 s, e a revogação (de dentro de ca/) ==
+
+$ openssl x509 -in clientes/admin.crt -noout -serial
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DC7
+
+$ ./revogar.sh clientes/admin.crt
+Using configuration from openssl.cnf
+Revoking Certificate 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7.
+Database updated
+Using configuration from openssl.cnf
+CRL publicada às 23:50:53
+nginx recarregado às 23:50:53
+
+== Evidência: respostas do laço (hora, segundos desde 1970, status) ==
+(LACO = arquivo temporário com uma linha por requisição)
+
+$ awk "{print \$3}" $LACO | uniq -c
+  14 200
+  11 400
+
+$ grep " 200$" $LACO | tail -1
+23:50:53 1796529053 200
+
+$ grep " 400$" $LACO | head -1
+23:50:54 1796529054 400
+
+Tempo entre o início da revogação e a primeira recusa: 1 s
+
+== Correção: certificado novo para o admin (o revogado fica guardado para o reteste) ==
+
+$ cp clientes/admin.crt clientes/admin-revogado.crt
+
+$ cp clientes/admin.key clientes/admin-revogado.key
+
+$ ./emitir_cliente.sh admin
+Using configuration from openssl.cnf
+Check that the request matches the signature
+Signature ok
+The Subject's Distinguished Name is as follows
+organizationName      :ASN.1 12:'RH Vertice'
+commonName            :ASN.1 12:'admin'
+Certificate is to be certified until Feb  4 03:50:56 2027 GMT (60 days)
+
+Write out database with 1 new entries
+Database updated
+
+== Reteste ==
+
+$ openssl x509 -in clientes/admin.crt -noout -serial -dates
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DCB
+notBefore=Dec  6 03:50:56 2026 GMT
+notAfter=Feb  4 03:50:56 2027 GMT
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert clientes/admin.crt --key clientes/admin.key https://intranet.rh-vertice.lab/admin
+200
+
+$ curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert clientes/admin-revogado.crt --key clientes/admin-revogado.key https://intranet.rh-vertice.lab/admin
+400
+
+$ openssl crl -in intermediaria/crl.pem -noout -text | grep -A1 'Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7'
+    Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC7
+        Revocation Date: Dec  6 03:50:53 2026 GMT
+
+O navegador ainda tem o admin.p12 revogado: importe o ca/clientes/admin.p12 novo para abrir o /admin.

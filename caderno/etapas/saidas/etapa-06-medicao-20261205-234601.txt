@@ -1,0 +1,40 @@
+# etapa-06 (medição do Argon2id)
+# Data e hora: 05/12/2026 23:46:01
+
+$ docker compose run --rm -T app python medir_argon2.py
+ Container rh-vertice-app-run-44733fc74160 Creating 
+ Container rh-vertice-app-run-44733fc74160 Created 
+Hardware: Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.41 · 10 núcleos · 20 rodadas por combinação
+
+| t | m (MiB) | p | mediana (ms) | mín (ms) | máx (ms) |
+|---|---|---|---|---|---|
+| 1 | 256 | 1 | 109 | 107 | 155 |
+| 1 | 256 | 2 | 61 | 59 | 68 |
+| 2 | 256 | 1 | 215 | 213 | 226 |
+| 2 | 256 | 2 | 119 | 115 | 131 |
+| 3 | 256 | 1 | 322 | 318 | 345 |
+| 3 | 256 | 2 | 181 | 174 | 202 |
+| 4 | 256 | 1 | 433 | 430 | 439 |
+| 4 | 256 | 2 | 233 | 230 | 243 |
+| 1 | 512 | 1 | 235 | 230 | 255 |
+| 1 | 512 | 2 | 129 | 126 | 161 |
+| 2 | 512 | 1 | 460 | 451 | 472 |
+| 2 | 512 | 2 | 248 | 246 | 251 |
+| 3 | 512 | 1 | 680 | 674 | 709 |
+| 3 | 512 | 2 | 367 | 365 | 378 |
+| 4 | 512 | 1 | 905 | 895 | 930 |
+| 4 | 512 | 2 | 486 | 483 | 532 |
+| 1 | 1024 | 1 | 487 | 481 | 564 |
+| 1 | 1024 | 2 | 268 | 264 | 299 |
+| 2 | 1024 | 1 | 954 | 947 | 984 |
+| 2 | 1024 | 2 | 518 | 514 | 523 |
+| 3 | 1024 | 1 | 1423 | 1408 | 1436 |
+| 3 | 1024 | 2 | 767 | 762 | 772 |
+| 4 | 1024 | 1 | 1888 | 1869 | 1944 |
+| 4 | 1024 | 2 | 1016 | 1010 | 1044 |
+
+Mais próxima de 500 ms: t=1, m=1024 MiB, p=1 (487 ms)
+Em app/seguranca/senhas.py: PasswordHasher(time_cost=1, memory_cost=1024 * 1024, parallelism=1)
+
+$argon2id$v=19$m=1048576,t=1,p=1$D1WruPe5Dc/qxCTQbxiyOA$3ySxia1dI/+OMBRPPLfaCvqYEMRPJTQ0Ar+kRJlfMs0
+$argon2id$v=19$m=1048576,t=1,p=1$4WrXqFGEVaIq7NtmiEyIaQ$GkKxERxk69eXiV3my2OjdK6/FR72Ei9XuwkpAQnmKT4

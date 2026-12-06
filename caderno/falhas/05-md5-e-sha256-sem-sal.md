@@ -1,6 +1,6 @@
 # Falha 5: senhas em MD5 e SHA-256 sem sal
 
-- Data e hora: 05/12/2026, 19:54
+- Data e hora: 05/12/2026, 23:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -31,13 +31,15 @@ esquema. O Argon2id usa o mesmo `PasswordHasher` da app, importado de `app/segur
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 5` (`saidas/falha-05-20261205-195406.txt`), sem edição:
+Saída de `./scripts/falhas.sh 5` (`saidas/falha-05-20261205-235150.txt`), sem edição:
 
 ```text
 $ .venv/bin/python falhas/falha5_dicionario.py
-MD5             3,724,164 tentativas/s · 10 senhas achadas em 0.005 s
-SHA-256         4,050,975 tentativas/s · 10 senhas achadas em 0.005 s
+MD5             3,602,252 tentativas/s · 10 senhas achadas em 0.006 s
+SHA-256         3,957,882 tentativas/s · 10 senhas achadas em 0.005 s
 Argon2id              2.1 tentativas/s · dicionário inteiro levaria 2.7 h por usuário
+
+== Correção: a app guarda as senhas com Argon2id e salt aleatório ==
 
 $ grep -n "PasswordHasher(" app/seguranca/senhas.py
 8:ph = PasswordHasher(time_cost=4, memory_cost=512 * 1024, parallelism=2)
@@ -45,8 +47,8 @@ $ grep -n "PasswordHasher(" app/seguranca/senhas.py
 
 | Esquema | Tentativas por segundo | Senhas achadas |
 |---|---|---|
-| MD5 | 3.724.164 | 10 de 10, em 0,005 s |
-| SHA-256 sem sal | 4.050.975 | 10 de 10, em 0,005 s |
+| MD5 | 3.602.252 | 10 de 10, em 0,006 s |
+| SHA-256 sem sal | 3.957.882 | 10 de 10, em 0,005 s |
 | Argon2id (`t=4`, `m=512 MiB`, `p=2`) | 2,1 | amostra de 10 tentativas contra um usuário |
 
 ## Correção
@@ -60,19 +62,19 @@ grep -n "PasswordHasher(" app/seguranca/senhas.py
 ## Reteste
 
 A linha do Argon2id na mesma saída é o reteste: com o esquema que a app usa, o ataque cai de
-3,7 milhões para 2,1 tentativas por segundo.
+3,6 milhões para 2,1 tentativas por segundo.
 
 ## Conclusão
 
-A hipótese se confirmou. MD5 e SHA-256 sem sal passaram de 3,7 milhões de tentativas por segundo
-e acharam as 10 senhas em 0,005 s. Sem sal, cada hash calculado foi comparado com os 10 usuários de
+A hipótese se confirmou. MD5 e SHA-256 sem sal passaram de 3,6 milhões de tentativas por segundo
+e acharam as 10 senhas em até 0,006 s. Sem sal, cada hash calculado foi comparado com os 10 usuários de
 uma vez, então percorrer o dicionário custou o mesmo para quebrar um usuário ou todos.
 
-O Argon2id fez 2,1 tentativas por segundo, cerca de 1,8 milhão de vezes menos que o MD5, ou uns
+O Argon2id fez 2,1 tentativas por segundo, cerca de 1,7 milhão de vezes menos que o MD5, ou uns
 500 ms por tentativa, a meta da ficha:
 
 $$
-\frac{3\,724\,164}{2{,}1} \approx 1{,}8 \times 10^{6}
+\frac{3\,602\,252}{2{,}1} \approx 1{,}7 \times 10^{6}
 \qquad
 \frac{1}{2{,}1 \text{ tentativas/s}} \approx 0{,}48 \text{ s}
 $$
@@ -87,7 +89,7 @@ T_{\text{com salt}} = N \cdot \frac{|D|}{v}
 $$
 
 Sem salt, cada hash calculado serve para comparar com todos os usuários. Com salt, o atacante
-precisa de uma passada pelo dicionário para cada usuário. No MD5, $|D|/v$ deu 0,005 s para a base
+precisa de uma passada pelo dicionário para cada usuário. No MD5, $|D|/v$ deu 0,006 s para a base
 inteira. No Argon2id, deu 2,7 h para um usuário (o script usa a taxa sem arredondar), e os
 10 usuários da base levariam 27 h.
 

@@ -1,6 +1,6 @@
 # Etapa 4: CRL
 
-- Data e hora: 05/12/2026, 05:51
+- Data e hora: 05/12/2026, 23:45
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -47,29 +47,28 @@ curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -info
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 4`. Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas.sh 4` (`saidas/etapa-04-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
 $ openssl x509 -in ca/clientes/descartavel.crt -noout -serial
-serial=C112FA10AC62FFFBFC77BCFE3912E9CD
+serial=36F82BFD2B6C1F9BBDBA50B2AF7C9DC8
 
 $ ./ca/revogar.sh clientes/descartavel.crt
 Using configuration from openssl.cnf
-Revoking Certificate C112FA10AC62FFFBFC77BCFE3912E9CD.
+Revoking Certificate 36F82BFD2B6C1F9BBDBA50B2AF7C9DC8.
 Database updated
 Using configuration from openssl.cnf
-CRL publicada às 05:51:48
-service "nginx" is not running
-nginx não está rodando; a CRL nova vale na próxima subida
+CRL publicada às 23:45:21
+O reload do nginx falhou. Se ele estiver no ar, rode: docker compose exec nginx nginx -s reload
 
 $ openssl crl -in ca/intermediaria/crl.pem -noout -text
     Issuer: O=RH Vertice, CN=RH Vertice Intermediaria
-    Last Update: Dec  5 09:51:48 2026 GMT
-    Next Update: Dec 12 09:51:48 2026 GMT
+    Last Update: Dec  6 03:45:21 2026 GMT
+    Next Update: Dec 13 03:45:21 2026 GMT
 Revoked Certificates:
-    Serial Number: C112FA10AC62FFFBFC77BCFE3912E9CD
-        Revocation Date: Dec  5 09:51:48 2026 GMT
+    Serial Number: 36F82BFD2B6C1F9BBDBA50B2AF7C9DC8
+        Revocation Date: Dec  6 03:45:21 2026 GMT
 [...]
 
 $ openssl verify -crl_check -CAfile ca/raiz/raiz.crt -untrusted ca/intermediaria/intermediaria.crt -CRLfile ca/intermediaria/crl.pem ca/clientes/descartavel.crt
@@ -82,7 +81,7 @@ Verificação automática do `etapas.sh`:
 
 ```text
 == Verificação da etapa 4 ==
-  [ok]     openssl crl -text lista o descartável revogado (C112FA10AC62FFFBFC77BCFE3912E9CD)
+  [ok]     openssl crl -text lista o descartável revogado (36F82BFD2B6C1F9BBDBA50B2AF7C9DC8)
   [ok]     openssl verify recusa o descartável
   [ok]     CRL da intermediária vale 7 dias
   [ok]     certificados apontam a CRL no CRL Distribution Points
@@ -92,7 +91,7 @@ Etapa 4 concluída: a verificação passou.
 
 ## Conclusão
 
-A hipótese se confirmou. O número de série do descartável (`...E9CD`) aparece na CRL com a data
+A hipótese se confirmou. O número de série do descartável (`...9DC8`) aparece na CRL com a data
 da revogação, e o `openssl verify -crl_check` recusou o certificado com `certificate revoked`. A CRL
 vale 7 dias (`Next Update` uma semana depois do `Last Update`), como definimos no `openssl.cnf`, e o
 servidor e os clientes apontam para ela na extensão CRL Distribution Points.
@@ -112,6 +111,6 @@ rodar o `gerar_crl.sh` antes do vencimento. No nosso servidor, a janela real é 
 CRL do disco e aplica a revogação assim que recarrega, o que a falha 3 mediu. A CRL da raiz vale
 180 dias porque a raiz fica guardada e só revogaria a intermediária, um evento raro.
 
-O `revogar.sh` publicou a CRL, mas não recarregou o nginx, que só sobe na etapa 5; o nginx lê a CRL
-nova quando subir. Como a CA foi criada do zero nesta execução, a CRL lista só esse descartável. A
+O `revogar.sh` publicou a CRL, mas o reload falhou porque o nginx só sobe na etapa 5; o nginx lê a
+CRL nova quando subir. Como a CA foi criada do zero nesta execução, a CRL lista só esse descartável. A
 publicação por HTTP aparece na etapa 5, quando o nginx já está no ar.

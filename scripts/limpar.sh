@@ -3,7 +3,7 @@
 # os dados da app, o app/.env e as marcações das etapas.
 #
 # Uso: ./scripts/limpar.sh            pede confirmação antes de apagar
-#      ./scripts/limpar.sh --saidas   também apaga as saídas gravadas em caderno/*/saidas/
+#      ./scripts/limpar.sh --saidas   também apaga as saídas gravadas em caderno/*/saidas/ (.txt e .pcap)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,7 +17,7 @@ for item in "${APAGAR[@]}"; do
 done
 echo "  caderno/etapas/saidas/.etapa-*.ok (marcações das etapas concluídas)"
 if [ "$SAIDAS" -eq 1 ]; then
-  echo "  caderno/etapas/saidas/*.txt e caderno/falhas/saidas/*.txt"
+  echo "  caderno/etapas/saidas/*.txt e caderno/falhas/saidas/*.txt e *.pcap"
 fi
 echo
 echo "A CA e as chaves apagadas não têm como ser recuperadas."
@@ -31,7 +31,7 @@ docker compose down --rmi local
 rm -rf "${APAGAR[@]}"
 rm -f caderno/etapas/saidas/.etapa-*.ok
 if [ "$SAIDAS" -eq 1 ]; then
-  rm -f caderno/etapas/saidas/*.txt caderno/falhas/saidas/*.txt
+  rm -f caderno/etapas/saidas/*.txt caderno/falhas/saidas/*.txt caderno/falhas/saidas/*.pcap
 fi
 
 echo

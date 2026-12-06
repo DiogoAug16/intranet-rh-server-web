@@ -1,6 +1,6 @@
 # Etapa 8: dados em repouso
 
-- Data e hora: 05/12/2026, 18:39
+- Data e hora: 05/12/2026, 23:50
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Objetivo
@@ -31,7 +31,7 @@ Rode a partir da raiz do repositório, com o usuário `teste1` da etapa 6 já ca
 ```bash
 URL=https://intranet.rh-vertice.lab
 BIN=app/dados/arquivos/teste1/contracheque.txt.bin
-curl -s -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=senha12345" $URL/login
+curl -s -o /dev/null -c /tmp/sessao.txt --cacert ca/raiz/raiz.crt -d "usuario=teste1&senha=********" $URL/login
 printf "Contracheque sintetico de teste1: 5000 reais" > /tmp/contracheque.txt
 
 # Upload
@@ -61,7 +61,7 @@ git check-ignore -v app/.env
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 8`. Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas.sh 8` (`saidas/etapa-08-20261205-235035.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -71,11 +71,11 @@ $ curl -s -o /dev/null -w "upload: %{http_code}\n" -b $SESSAO --cacert ca/raiz/r
 upload: 303
 
 $ xxd $BIN | head -5
-00000000: 6be8 e6f5 a764 fe92 4c92 73f4 3005 d34a  k....d..L.s.0..J
-00000010: 7a71 885c b155 d6ca 8711 2532 2a9a 1c3c  zq.\.U....%2*..<
-00000020: b426 6c3f ef5e f7a9 5522 68dd c87a 5172  .&l?.^..U"h..zQr
-00000030: 3380 eb16 8c9c 4f41 e3a6 c5cc 8d27 d6e7  3.....OA.....'..
-00000040: 546b 3c1c 82bd d0c3 3008 423e c753 ce8b  Tk<.....0.B>.S..
+00000000: 33b3 3ea9 17ad b18b e37e 4799 8f02 5f33  3.>......~G..._3
+00000010: 4cc0 a68b e9fb cd78 309d de40 5134 51fc  L......x0..@Q4Q.
+00000020: 26e9 4cd8 6b98 eec5 f4de 36b0 2b04 6e34  &.L.k.....6.+.n4
+00000030: 4fae bcf9 4089 c736 93e4 102f 7e16 a26a  O...@..6.../~..j
+00000040: 5778 92cd fa31 de25 7d3b 3a6f 66e3 10b4  Wx...1.%};:of...
 
 $ grep -c "Contracheque" $BIN
 0

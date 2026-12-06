@@ -1,6 +1,6 @@
 # Falha 6: nonce reutilizado no AEAD
 
-- Data e hora: 05/12/2026, 19:58
+- Data e hora: 05/12/2026, 23:51
 - Autor(es): Diogo Augusto e Lucas Ribeiro
 
 ## Evidência esperada pelo enunciado
@@ -48,7 +48,7 @@ de `c1`, `c2` e `m1`, e por fim cifra `m2` de novo com um nonce sorteado para re
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 6` (`saidas/falha-06-20261205-195828.txt`), sem edição:
+Saída de `./scripts/falhas.sh 6` (`saidas/falha-06-20261205-235156.txt`), sem edição:
 
 ```text
 $ .venv/bin/python falhas/falha6_nonce.py
@@ -57,6 +57,8 @@ m1 XOR m2: 000000000000000000000003070000000000000e00070000000000
 iguais?    True
 m2 recuperada sem a chave: Salario de Bia: R$ 9.200,00
 com nonce novo, iguais?    False
+
+== Correção: a app sorteia um nonce novo a cada cifragem ==
 
 $ grep -n "os.urandom(TAM_NONCE)" app/seguranca/cifragem.py
 18:    nonce = os.urandom(TAM_NONCE)  # nonce novo a cada cifragem
