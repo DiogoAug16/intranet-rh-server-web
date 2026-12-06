@@ -33,7 +33,7 @@ flowchart LR
 |---|---|---|
 | Proxy e TLS | nginx (imagem `nginx:stable-alpine`) | `servidor/nginx.conf` |
 | App web | FastAPI com uvicorn, em Python 3.12 (imagem `python:3.12-slim`) | `app/` |
-| Páginas | Templates Jinja2 com o tema Fluent | `app/templates/` e `app/static/` |
+| Páginas | Templates Jinja2 e uma folha de estilo | `app/templates/` e `app/static/` |
 | Banco | SQLite, da biblioteca padrão do Python | `app/dados/usuarios.db` |
 | Senhas | `argon2-cffi` | `app/seguranca/senhas.py` |
 | Sessão | `hmac` e `hashlib`, da biblioteca padrão | `app/seguranca/sessao.py` |
@@ -141,7 +141,7 @@ cookie de sessão e devolve 401 quando o token não confere ou expirou.
 │   │   ├── admin.py          área administrativa
 │   │   └── dependencias.py   usuário logado, como dependência do FastAPI
 │   ├── templates/            páginas HTML (Jinja)
-│   ├── static/estilo.css     tema Fluent do catálogo de temas de UI
+│   ├── static/estilo.css     estilo das páginas
 │   ├── medir_argon2.py       etapa 6: medição dos parâmetros do Argon2id
 │   ├── Dockerfile
 │   └── .env.example          variáveis que a app precisa, sem valores
@@ -193,3 +193,4 @@ Os scripts geram estes arquivos, e o `.gitignore` deixa todos fora do Git:
 | `servidor/certs/` | o que o nginx lê: chave do servidor, cadeia, CAs, CRLs |
 | `app/.env` | `CHAVE_SESSAO` e `CHAVE_MESTRA` |
 | `app/dados/` | banco SQLite e documentos cifrados |
+| `caderno/*/saidas/` | saídas do `etapas.sh` e do `falhas.sh` e a captura `.pcap` da falha 7. Só as saídas citadas no caderno entram no Git, com `git add -f`; o `.pcap` nunca entra |

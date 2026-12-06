@@ -98,9 +98,9 @@ git restore --source=main servidor/nginx.conf
 docker compose up -d --force-recreate nginx
 ```
 
-O `git restore` grava um arquivo novo no lugar do `nginx.conf`, e o contêiner monta esse arquivo
-sozinho, preso ao arquivo antigo. Por isso a correção recria o contêiner do nginx em vez de só
-recarregá-lo.
+O `git restore` grava um arquivo novo no lugar do `nginx.conf`. Como o contêiner monta só esse
+arquivo, ele continua vendo a versão antiga até ser recriado. Por isso a correção recria o
+contêiner do nginx em vez de só recarregá-lo.
 
 ## Reteste
 

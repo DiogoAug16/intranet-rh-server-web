@@ -27,14 +27,19 @@ calcula o SHA-256 do TBS e assina esse hash com a chave privada dela. Quem valid
 confere a assinatura com a chave pública da CA. Se um byte do TBS mudar, o hash muda e a
 assinatura para de conferir.
 
-Com RSA, sendo $d$ a chave privada da CA e $(n, e)$ a pública, a assinatura e a verificação são:
+Com RSA, sendo $d$ a chave privada da CA e $(n, e)$ a pública, a CA calcula o hash $h$ e a
+assinatura $s$:
 
 $$
 h = \mathrm{SHA\text{-}256}(\mathrm{TBS})
 \qquad
 s = \mathrm{pad}(h)^{d} \bmod n
-\qquad
-s^{e} \bmod n \stackrel{?}{=} \mathrm{pad}(h)
+$$
+
+Quem valida aceita a assinatura quando:
+
+$$
+s^{e} \bmod n = \mathrm{pad}(h)
 $$
 
 O $\mathrm{pad}$ é o preenchimento PKCS#1 v1.5, que põe na frente do hash o identificador do
@@ -97,10 +102,9 @@ $$
 
 Quando $m$ é múltiplo de $p$ ou de $q$, a igualdade continua valendo pelo Teorema Chinês do Resto.
 
-Achar $d$ exige $\varphi(n)$, e achar $\varphi(n)$ equivale a fatorar $n$: quem conhece $n$ e
-$\varphi(n)$ obtém $p$ e $q$ como raízes de $x^{2} - \big(n - \varphi(n) + 1\big)x + n = 0$. O
-módulo das nossas CAs tem 4096 bits, cerca de 1233 dígitos decimais, e nenhum algoritmo conhecido
-fatora um número desse tamanho em tempo útil.
+Achar $d$ exige $\varphi(n)$, e calcular $\varphi(n)$ exige conhecer $p$ e $q$, ou seja, fatorar
+$n$. O módulo das nossas CAs tem 4096 bits, cerca de 1233 dígitos decimais, e nenhum algoritmo
+conhecido fatora um número desse tamanho em tempo útil.
 
 Com primos pequenos, a conta cabe em poucas linhas de Python:
 
@@ -249,21 +253,18 @@ com o banco vazado testa poucas senhas por segundo.
   500 ms.
 - Os valores atuais ficam em `app/seguranca/senhas.py`: `t=4`, `m=512 MiB` e `p=2` deram 486 ms
   no contêiner, num Apple M4. As outras duas mais próximas, `t=1`, `m=1 GiB` e `p=1` (487 ms) e
-  `t=2`, `m=1 GiB` e `p=2` (518 ms), fazem o mesmo trabalho e trocam de posição entre medições;
+  `t=2`, `m=1 GiB` e `p=2` (518 ms), fazem o mesmo trabalho: nas três, as iterações vezes a
+  memória, divididas pelas threads, dão 1024 MiB. Por isso trocam de posição entre medições, e
   ficamos com a que usa metade da memória. Em outra máquina, rode a medição de novo.
 - A biblioteca `argon2-cffi` sorteia um salt para cada senha e grava os parâmetros no próprio
   hash (`$argon2id$v=19$m=524288,t=4,p=2$<salt>$<hash>`, com `m` em KiB). Por causa do salt, a
   mesma senha gera hashes diferentes.
 - Um login com usuário inexistente também passa pelo Argon2id, e o tempo de resposta não
   entrega quais usuários existem.
-- A app calcula um hash por vez. Com 1 GiB por hash, quatro logins simultâneos já esgotavam
-  a memória do Docker e derrubavam a app. Com a fila, o quarto login espera os outros três
-  (cerca de 2 s) e a app continua no ar.
+- A app calcula um hash por vez. Logins simultâneos esperam na fila, cerca de 0,5 s cada, em
+  vez de alocar 512 MiB ao mesmo tempo e esgotar a memória do Docker.
 - Quando os parâmetros mudam, o hash de cada usuário é refeito com os valores novos no primeiro
   login bem-sucedido dele (`check_needs_rehash` do `argon2-cffi`).
-
-As três primeiras colocadas trocam de posição porque fazem o mesmo trabalho: o tempo do Argon2id
-acompanha as passadas pela memória divididas entre as threads, e `t × m ÷ p` dá 1024 MiB nas três.
 
 ```mermaid
 sequenceDiagram

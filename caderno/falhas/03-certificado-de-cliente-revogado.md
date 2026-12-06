@@ -97,7 +97,8 @@ cp clientes/admin.key clientes/admin-revogado.key
 ./emitir_cliente.sh admin
 ```
 
-No navegador, o `admin.p12` revogado sai e entra o `clientes/admin.p12` novo.
+No navegador, o `admin.p12` revogado sai e entra o `clientes/admin.p12` novo, como descrito em
+[Trocar o certificado do admin depois da falha 3](../../docs/instalacao_e_uso.md#trocar-o-certificado-do-admin-depois-da-falha-3).
 
 ## Reteste
 
@@ -134,11 +135,7 @@ $ openssl crl -in intermediaria/crl.pem -noout -text | grep -A1 'Serial Number: 
 
 A hipótese se confirmou. O `/admin` respondeu 200 até o nginx recarregar e passou a responder 400
 logo depois. O `revogar.sh` publicou a CRL e recarregou o nginx no mesmo segundo, 23:50:53, e a
-primeira recusa veio às 23:50:54:
-
-$$
-\Delta t = 23{:}50{:}54 - 23{:}50{:}53 = 1 \text{ s}
-$$
+primeira recusa veio às 23:50:54, 1 s depois.
 
 O laço anota a hora com resolução de 1 s, então o tempo real fica entre 0 e 2 s. Nenhuma
 requisição recebeu 200 depois do primeiro 400: os workers antigos terminaram as que já estavam em

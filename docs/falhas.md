@@ -71,7 +71,8 @@ aplica a revogação quando lê a CRL nova, no reload.
 - **O que observar:** o `/admin` passa de 200 para 400, e o tempo entre a revogação e a primeira
   rejeição. Requisições feitas durante o reload ainda podem receber 200, porque os workers antigos
   do nginx usam a CRL anterior até terminar.
-- **Correção:** emitir um certificado novo para o admin e importar o `.p12` novo no navegador.
+- **Correção:** emitir um certificado novo para o admin e trocar o certificado no navegador
+  ([como](instalacao_e_uso.md#trocar-o-certificado-do-admin-depois-da-falha-3)).
 - **Comandos:** [`caderno/falhas/03-certificado-de-cliente-revogado.md`](../caderno/falhas/03-certificado-de-cliente-revogado.md)
 
 ## 4. Versões antigas de TLS e suítes CBC

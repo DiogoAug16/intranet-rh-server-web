@@ -26,7 +26,7 @@ Termos e siglas usados na documentação e no caderno, em ordem alfabética.
 | DN | Nome distinto do certificado, como `CN=admin,O=RH Vertice` |
 | ECDHE | Troca de chaves Diffie-Hellman efêmera em curva elíptica. No TLS 1.3 da ficha, usa X25519 ou secp256r1 |
 | ECDSA P-256 | Algoritmo de assinatura dos certificados do servidor e do cliente |
-| Exponenciação rápida | Cálculo de `a^b mod n` que reduz módulo `n` a cada multiplicação, sem calcular a potência inteira. Com `e = 65537 = 2^16 + 1`, a verificação RSA custa 16 quadrados e uma multiplicação |
+| Exponenciação rápida | Cálculo de `a^b mod n` por quadrados sucessivos, reduzindo módulo `n` a cada multiplicação, sem calcular a potência inteira |
 | `extendedKeyUsage` | Extensão que limita o uso do certificado: `serverAuth` para o servidor, `clientAuth` para o cliente |
 | HKDF | Função que deriva as chaves do TLS 1.3 a partir do segredo combinado no ECDHE |
 | HMAC-SHA-256 | Código de autenticação de mensagem que assina o token de sessão (etapa 7) |

@@ -1,7 +1,7 @@
 # Etapa N: título
 
 - Data e hora:
-- Autor:
+- Autor(es):
 
 ## Hipótese (escrita antes de executar)
 

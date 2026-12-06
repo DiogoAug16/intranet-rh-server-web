@@ -18,7 +18,7 @@ documentos cifrados com AES-GCM. A app roda no Docker, atrás do nginx, e sobe n
 | `rotas/admin.py` | Área administrativa, protegida por mTLS no nginx |
 | `rotas/dependencias.py` | Usuário logado, como dependência do FastAPI |
 | `templates/` | Páginas HTML: `base.html`, `index.html` e `admin.html` |
-| `static/estilo.css` | Tema "Fluent design" do catálogo de temas de UI, com paleta azul |
+| `static/estilo.css` | Estilo das páginas |
 | `medir_argon2.py` | Mede os parâmetros do Argon2id dentro do contêiner (etapa 6) |
 | `Dockerfile` | Imagem Python 3.12 com a app e o uvicorn, rodando como usuário sem privilégios |
 | `.env.example` | As variáveis que a app precisa, sem valores |

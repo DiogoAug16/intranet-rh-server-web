@@ -190,7 +190,8 @@ levou de 109 para 235 e 487 ms. Com `p=2`, o tempo ficou entre 54% e 56% do temp
 da metade prevista; por exemplo, com `t=4` e `m=512 MiB`, 486 ms contra 905 ms.
 
 As três combinações mais próximas da meta fazem o mesmo trabalho. O tempo acompanha a memória que
-cada thread percorre, $t \cdot m / p$, e ela dá 1024 MiB nas três:
+cada thread percorre: as iterações vezes a memória, divididas pelas threads. Nas três, a conta dá
+1024 MiB:
 
 $$
 \frac{4 \times 512}{2} = \frac{2 \times 1024}{2} = \frac{1 \times 1024}{1} = 1024 \text{ MiB}
@@ -207,5 +208,4 @@ verificação, com dois usuários novos, mediu 0,491 s, dentro da meta de ~500 m
 texto, então a app confere a senha sem guardar nada à parte.
 
 Cada login aloca 512 MiB, e o Docker desta máquina tem cerca de 2,9 GiB. A app calcula um hash por
-vez, então logins simultâneos esperam na fila em vez de esgotar a memória. Com a combinação
-anterior, de 1 GiB, quatro logins ao mesmo tempo já derrubavam a app antes da fila existir.
+vez, então logins simultâneos esperam na fila em vez de esgotar a memória.

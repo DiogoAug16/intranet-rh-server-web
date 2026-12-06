@@ -169,20 +169,15 @@ Nos dois casos, a assinatura estava correta: os dois certificados foram emitidos
 intermediária, e o `s_client` subiu a cadeia até a raiz sem erro (`depth=2` e `depth=1` com
 `verify return:1`). A recusa veio de outros dois critérios que o cliente confere em todo
 certificado ([`funcionamento.md`](../../docs/funcionamento.md#o-que-o-cliente-confere)). O cliente
-só aceita o certificado se as duas condições valem:
-
-$$
-\text{notBefore} \le t_{\text{conexão}} \le \text{notAfter}
-\qquad \text{e} \qquad
-\text{host} \in \text{SAN}
-$$
+só aceita o certificado se as duas condições valem: a data da conexão está entre o `notBefore` e o
+`notAfter`, e o nome acessado está no SAN.
 
 - No vencido, o `notAfter` era 01/02/2025, antes da data da conexão, e a primeira condição falhou.
-  O `openssl ca` até avisou na emissão: `(-673 days)`, os $365 + 303 + 5 = 673$ dias completos de
-  01/02/2025 a 06/12/2026, a data da conexão em GMT.
+  O `openssl ca` até avisou na emissão: `(-673 days)`, ou seja, o certificado já nasceu vencido
+  havia 673 dias.
 - No SAN errado, a validade estava em dia (180 dias, até 04/06/2027), mas o único nome do
-  certificado era `outro.rh-vertice.lab`, e a segunda condição falhou. Um certificado legítimo, emitido pela CA certa para outro
-  nome, não serve para se passar por `intranet.rh-vertice.lab`.
+  certificado era `outro.rh-vertice.lab`, e a segunda condição falhou. Um certificado legítimo, emitido pela CA
+  certa para outro nome, não serve para se passar por `intranet.rh-vertice.lab`.
 
 O `CN=intranet.rh-vertice.lab` do certificado com SAN errado não salvou a conexão: quando o
 certificado tem a extensão Subject Alternative Name, os clientes conferem só os nomes dela e

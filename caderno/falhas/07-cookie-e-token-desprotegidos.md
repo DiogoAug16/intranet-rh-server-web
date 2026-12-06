@@ -218,19 +218,13 @@ que tira dele um script injetado por XSS.
 
 O token é um JSON em base64, que é só uma codificação: `eyJ1c3VhcmlvIjogInRlc3RlMSIs...` decodifica
 para `{"usuario": "teste1", "exp": 1796530924}`. Qualquer um troca o usuário e codifica de novo, e o
-`falha7_token.py` fez isso. A assinatura é o que impede a troca. A app calcula uma tag $t$
-sobre o corpo com a chave $k$ (`CHAVE_SESSAO`, no `.env`) e, ao receber o cookie, recalcula a tag
-sobre o corpo que chegou:
-
-$$
-t = \mathrm{HMAC\text{-}SHA\text{-}256}_k(\mathrm{corpo})
-\qquad
-\mathrm{HMAC\text{-}SHA\text{-}256}_k(\mathrm{corpo}') \stackrel{?}{=} t
-$$
+`falha7_token.py` fez isso. A assinatura é o que impede a troca. No login, a app calcula o
+HMAC-SHA-256 do corpo com a chave `CHAVE_SESSAO`, do `.env`, e põe o resultado depois do ponto. A
+cada requisição, recalcula o HMAC sobre o corpo que chegou e compara com a assinatura do cookie.
 
 No reteste, o token forjado manteve a tag do `teste1`, mas o corpo passou a dizer `teste2`. A tag
 recalculada sobre o corpo novo não conferiu com a antiga, e a app tratou o pedido como sem sessão.
-Para gerar a tag certa do `teste2`, o atacante precisaria de $k$, que não sai do servidor. A
+Para gerar a tag certa do `teste2`, o atacante precisaria da chave, que não sai do servidor. A
 comparação usa `hmac.compare_digest`, que leva o mesmo tempo onde quer que as tags difiram.
 
 Abrir a porta 8080 também desligou o mTLS do `/admin`, porque a app confia no cabeçalho

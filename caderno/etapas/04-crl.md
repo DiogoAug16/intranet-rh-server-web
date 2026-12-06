@@ -98,11 +98,8 @@ servidor e os clientes apontam para ela na extensão CRL Distribution Points.
 
 O intervalo de 7 dias define quanto tempo um certificado revogado ainda passa num cliente que usa
 a CRL publicada. Esse cliente guarda a lista até o `Next Update`. No pior caso, a revogação acontece
-logo depois de uma publicação, e ele só a vê na seguinte:
-
-$$
-\Delta t_{\max} = \text{Next Update} - \text{Last Update} = 7 \text{ dias}
-$$
+logo depois de uma publicação, e ele só a vê na seguinte, até 7 dias depois (o intervalo entre
+`Last Update` e `Next Update`).
 
 Um intervalo de 1 dia reduziria essa janela, mas obrigaria a CA a assinar uma lista nova todo dia,
 com a senha da intermediária. Se a CRL vence sem ser renovada, o nginx passa a recusar todos os

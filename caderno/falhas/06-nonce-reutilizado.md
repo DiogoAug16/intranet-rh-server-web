@@ -98,14 +98,13 @@ A última linha da saída cifra `m2` com um nonce novo, sorteado com `os.urandom
 A hipótese se confirmou. Com o nonce fixo em zeros, `c1 XOR c2` saiu idêntico a `m1 XOR m2`
 (`000000000000000000000003070000000000000e00070000000000`).
 
-O GCM cifra em modo contador: o AES cifra o nonce seguido de um contador, e o resultado vira um
-fluxo de chave $K$ que entra no XOR com a mensagem. O contador do texto começa em 2, porque o
-bloco com contador 1 mascara a tag. Como $K$ depende só da chave $k$ e do nonce, as duas cifragens
-usaram o mesmo $K$, e ele se cancelou:
+O GCM cifra em modo contador: o AES cifra o nonce seguido de um contador crescente, e o resultado
+vira um fluxo de chave $K$ que entra no XOR com a mensagem. Como $K$ depende só da chave e do
+nonce, as duas cifragens usaram o mesmo $K$, e ele se cancelou pela propriedade
+$K \oplus K = 0$:
 
 $$
 \begin{aligned}
-K &= \mathrm{AES}_k(\mathrm{nonce} \,\|\, 2) \,\|\, \mathrm{AES}_k(\mathrm{nonce} \,\|\, 3) \,\|\, \cdots \\
 c_1 \oplus c_2 &= (m_1 \oplus K) \oplus (m_2 \oplus K) = m_1 \oplus m_2 \oplus (K \oplus K) = m_1 \oplus m_2 \\
 m_2 &= (c_1 \oplus c_2) \oplus m_1
 \end{aligned}
@@ -120,7 +119,6 @@ Como conhecíamos `m1`, a última linha da conta devolveu `m2` inteira: `Salario
 Para isso bastaram um texto claro conhecido e o nonce repetido, sem nenhum ataque ao AES. Com um
 nonce novo, a igualdade sumiu, porque cada cifragem passou a usar outro $K$.
 
-Repetir o nonce também compromete a autenticação. A tag do GCM é calculada com uma chave de autenticação derivada da
-própria chave $k$, e duas tags feitas com o mesmo nonce dão ao atacante equações para descobrir essa
-chave e forjar tags para mensagens alteradas. Por isso a app sorteia um nonce de 12 bytes a cada
+Repetir o nonce também enfraquece a tag do GCM: com duas tags feitas com o mesmo nonce, o atacante
+consegue forjar tags para mensagens alteradas. Por isso a app sorteia um nonce de 12 bytes a cada
 cifragem, e cada arquivo ainda tem a sua própria DEK.

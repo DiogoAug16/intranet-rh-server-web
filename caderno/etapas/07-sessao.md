@@ -122,16 +122,9 @@ eyJ1c3VhcmlvIjogInRlc3RlIiwgImV4cCI6IDE3OTY1MzY0NzR9  →  {"usuario": "teste", 
 
 O `exp` é o instante em que o token vence, em segundos desde 1970: 06/12/2026 às 01:54:34 no fuso
 da máquina (UTC−4), 30 minutos depois do login. A parte depois do ponto é a assinatura HMAC-SHA-256
-do corpo, feita com a chave $k$ (`CHAVE_SESSAO`), que só o servidor conhece:
-
-$$
-\text{token} = \underbrace{\mathrm{Base64}(\text{JSON})}_{\text{corpo}} \;\|\; \text{.} \;\|\; \mathrm{HMAC\text{-}SHA\text{-}256}_k(\text{corpo})
-\qquad
-\text{exp} = t_{\text{login}} + 1800 \text{ s}
-$$
- O token não esconde o conteúdo; ele
-garante que o conteúdo não mudou. Quem altera o corpo sem a chave não consegue calcular a assinatura
-nova, e é isso que o token forjado do terminal mostra.
+do corpo, feita com a chave `CHAVE_SESSAO`, que só o servidor conhece. O token não esconde o
+conteúdo; ele garante que o conteúdo não mudou. Quem altera o corpo sem a chave não consegue
+calcular a assinatura nova, e é isso que o token forjado do terminal mostra.
 
 Para conferir a captura, recalculamos o HMAC do corpo da Figura 1 dentro do contêiner da app, que
 recebe a chave do `app/.env`, sem mostrar a chave na tela. O resultado é igual à assinatura que o
@@ -148,11 +141,6 @@ dígitos hexadecimais da assinatura (256 bits).
 $$
 \underbrace{6}_{\text{sessao}} + \underbrace{52}_{\text{corpo}} + \underbrace{1}_{\text{ponto}} + \underbrace{64}_{\text{HMAC}} = 123 \text{ bytes}
 $$
-
-No terminal, o token de `teste1` aparece entre aspas e com `==` no fim do corpo. Com um caractere a
-mais no nome, o JSON tem 40 bytes, que não é múltiplo de 3, e o Base64 completa o último bloco com
-`=`. O Python põe entre aspas os valores de cookie que têm `=`. Com 39 bytes não sobra
-complemento, então o valor da Figura 1 aparece sem aspas.
 
 ## Conclusão
 

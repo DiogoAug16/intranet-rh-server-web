@@ -100,8 +100,7 @@ As falhas 5 e 6 não mexem no servidor. As falhas 1, 2, 3, 4 e 7 mexem em certif
 `nginx.conf` ou no código, então cada uma roda numa branch própria. Para cada uma:
 
 1. Crie a branch: `git switch -c falha-N`.
-2. Rode `./scripts/falhas.sh N`, ou siga os comandos da entrada `caderno/falhas/0N-*.md` um a um
-   (os mesmos estão em [`falhas.md`](falhas.md)).
+2. Rode `./scripts/falhas.sh N`, ou siga os comandos da entrada `caderno/falhas/0N-*.md` um a um.
 3. Volte para a `main`: `git switch main`.
 
 Termine cada falha com a correção e o reteste antes de começar a próxima. Os certificados ficam
@@ -142,7 +141,45 @@ qualquer certificado importado no navegador deixa de valer.
 3. Envie um arquivo. A app guarda o arquivo cifrado em `app/dados/arquivos/<usuário>/`, e ele
    só volta legível pelo link de download.
 4. Para entrar na área administrativa, importe `ca/clientes/admin.p12` no navegador, digite a
-   senha do `.p12` e abra `https://intranet.rh-vertice.lab/admin`.
+   senha do `.p12` e abra `https://intranet.rh-vertice.lab/admin`. No macOS, importe a cópia
+   descrita abaixo.
+
+### Importar o certificado do admin no macOS
+
+O Acesso às Chaves não abre o formato que o OpenSSL 3 usa por padrão no `.p12` (PBES2 com
+AES-256 e MAC SHA-256) e recusa o arquivo dizendo que a senha está errada. Gere uma cópia no
+formato antigo só para importar e importe essa cópia. Os comandos partem da raiz do repositório:
+
+```bash
+# Cópia no formato antigo (o openssl pede uma senha para ela, duas vezes)
+cd ca
+openssl pkcs12 -export -inkey clientes/admin.key -in clientes/admin.crt \
+  -certfile intermediaria/intermediaria.crt -name admin \
+  -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -out clientes/admin-macos.p12
+cd ..
+
+# Importa no chaveiro (pede a senha da cópia)
+security import ca/clientes/admin-macos.p12 -k ~/Library/Keychains/login.keychain-db \
+  -T "/Applications/Microsoft Edge.app"
+```
+
+O `-T` libera o navegador para usar a chave sem perguntar; troque o caminho se usar outro.
+
+### Trocar o certificado do admin depois da falha 3
+
+A falha 3 revoga o certificado do admin e emite outro, com chave nova. O navegador continua com o
+revogado, e o `/admin` responde 400. Tire o revogado do chaveiro antes de importar o novo; sem
+isso, o navegador oferece os dois:
+
+```bash
+security delete-identity -c admin ~/Library/Keychains/login.keychain-db
+```
+
+Depois gere e importe a cópia como na seção anterior, feche o navegador por completo (Cmd+Q),
+porque ele guarda o certificado escolhido até fechar, abra `/admin` e escolha `admin`. Para
+conferir pelo terminal, `security find-identity -v ~/Library/Keychains/login.keychain-db` deve
+listar um único `admin`. No Windows e no Linux, apague o `admin` antigo no gerenciador de
+certificados do sistema ou do navegador e importe o `ca/clientes/admin.p12` novo.
 
 As rotas da app estão em [`arquitetura.md`](arquitetura.md#rotas-da-app).
 
@@ -154,7 +191,7 @@ As rotas da app estão em [`arquitetura.md`](arquitetura.md#rotas-da-app).
 | `$'\r': command not found` ao rodar um script no WSL | O Git do Windows converteu as quebras de linha para CRLF | Clone o repositório dentro do WSL, ou rode `git config core.autocrlf input` e clone de novo |
 | O navegador do Windows não encontra `intranet.rh-vertice.lab` | Falta a linha no hosts do Windows | Acrescente a linha em `C:\Windows\System32\drivers\etc\hosts` (passo 1) |
 | A etapa 2 diz que a CA já existe | O `criar_ca.sh` não sobrescreve uma CA | Para recriar do zero, rode `./scripts/limpar.sh` |
-| O Acesso às Chaves do macOS recusa o `admin.p12` dizendo que a senha está errada, mesmo com a senha certa | O macOS não abre o formato que o OpenSSL 3 usa por padrão no `.p12` (PBES2 com AES-256 e MAC SHA-256) | Gere uma cópia no formato antigo só para importar, de dentro de `ca/`: `openssl pkcs12 -export -inkey clientes/admin.key -in clientes/admin.crt -certfile intermediaria/intermediaria.crt -name admin -certpbe PBE-SHA1-3DES -keypbe PBE-SHA1-3DES -macalg sha1 -out clientes/admin-macos.p12` |
+| O Acesso às Chaves do macOS recusa o `admin.p12` dizendo que a senha está errada, mesmo com a senha certa | O macOS não abre o formato que o OpenSSL 3 usa por padrão no `.p12` (PBES2 com AES-256 e MAC SHA-256) | Gere uma cópia no formato antigo e importe essa cópia, como em [Importar o certificado do admin no macOS](#importar-o-certificado-do-admin-no-macos) |
 | Todo certificado de cliente recebe 400, até o válido | A CRL venceu (7 dias) | Rode `./ca/gerar_crl.sh` e recarregue o nginx (comando abaixo) |
 | Certificado novo do servidor não aparece | O nginx ainda usa o anterior | Recarregue o nginx |
 | Reload logo depois de trocar o `cadeia.pem` falha com `PEM routines::bad end line` | No macOS e no Windows, o volume do Docker leva um instante para mostrar o arquivo novo ao contêiner, que lê o certificado cortado | Espere alguns segundos e recarregue de novo; até lá, o nginx continua com a configuração anterior |

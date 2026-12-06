@@ -48,8 +48,8 @@ ficam fora do Git, porque cada integrante precisa rodar as etapas na própria m�
 Na etapa 6, a verificação cadastra dois usuários novos com a mesma senha, `verifica_a_HHMMSS` e
 `verifica_b_HHMMSS`, para medir o login com os parâmetros atuais do `senhas.py`. A etapa não roda
 o `app/medir_argon2.py`, que leva alguns minutos; ele fica à parte, para quando for preciso escolher
-os parâmetros (veja [`instalacao_e_uso.md`](instalacao_e_uso.md#2-parte-1-rode-as-oito-etapas-na-ordem)). Eles aparecem
-depois na lista do `/admin`. Na etapa 8, ela envia um arquivo `verifica.txt` próprio, para não
+os parâmetros (veja [`instalacao_e_uso.md`](instalacao_e_uso.md#2-parte-1-rode-as-oito-etapas-na-ordem)).
+Os dois usuários da verificação aparecem depois na lista do `/admin`. Na etapa 8, ela envia um arquivo `verifica.txt` próprio, para não
 depender do contracheque que os comandos da etapa já alteraram.
 
 ### O que cada etapa pede
@@ -88,7 +88,7 @@ ordem injeção, evidência, correção e reteste, e grava tudo em
 | Falha | O que o script faz além dos comandos da entrada |
 |---|---|
 | 1, 2 e 3 | Pede as senhas da CA sem mostrar na tela e confere cada uma abrindo a chave antes de começar. Também lê `SENHA_RAIZ`, `SENHA_INTERMEDIARIA` e `SENHA_P12` do ambiente |
-| 3 | Roda o laço no `/admin` em segundo plano, revoga o certificado e mostra o tempo até a primeira recusa. No fim, o admin tem um certificado novo, que precisa ser importado no navegador |
+| 3 | Roda o laço no `/admin` em segundo plano, revoga o certificado e mostra o tempo até a primeira recusa. No fim, o admin tem um certificado novo, que precisa ser importado no navegador ([como](instalacao_e_uso.md#trocar-o-certificado-do-admin-depois-da-falha-3)) |
 | 4 e 7 | Recusa começar se o `nginx.conf` (falha 4) ou os arquivos da app e o `compose.yaml` (falha 7) tiverem alterações não salvas, porque a correção os restaura com `git restore` |
 | 7 | Grava a porta 8080 com o `tshark`, se ele estiver instalado, num `.pcap` com o mesmo nome da saída |
 
@@ -112,5 +112,7 @@ caderno, documentação e os scripts de `ca/` ficam como estão.
 Cada saída começa com o nome da entrada, a data e a hora. Os scripts não gravam senhas: o OpenSSL
 pede as senhas direto no terminal, fora da saída, e o `todas` lê as dele sem mostrar na tela e
 passa ao OpenSSL só o nome da variável. As chaves do `app/.env` também não aparecem,
-nem quando a etapa 5 cria o arquivo. O token de sessão da etapa 7 aparece na saída; ele expira
+nem quando a etapa 5 cria o arquivo. A senha do usuário de teste sai como `********`: o `etapas.sh`
+e o `falhas.sh` passam a saída por um filtro (`mascarar`, no `comum.sh`) antes de mostrar e gravar.
+O token de sessão da etapa 7 aparece na saída; ele expira
 em 30 minutos e vale só para o laboratório.
