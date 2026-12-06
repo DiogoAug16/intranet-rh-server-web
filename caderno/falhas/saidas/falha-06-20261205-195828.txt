@@ -1,0 +1,16 @@
+# falha-06
+# Data e hora: 05/12/2026 19:58:28
+# Variáveis: URL=https://intranet.rh-vertice.lab · SESSAO=arquivo temporário com o cookie de sessão
+
+$ .venv/bin/python falhas/falha6_nonce.py
+c1 XOR c2: 000000000000000000000003070000000000000e00070000000000
+m1 XOR m2: 000000000000000000000003070000000000000e00070000000000
+iguais?    True
+m2 recuperada sem a chave: Salario de Bia: R$ 9.200,00
+com nonce novo, iguais?    False
+
+== Correção: a app sorteia um nonce novo a cada cifragem ==
+
+$ grep -n "os.urandom(TAM_NONCE)" app/seguranca/cifragem.py
+18:    nonce = os.urandom(TAM_NONCE)  # nonce novo a cada cifragem
+21:    nonce_dek = os.urandom(TAM_NONCE)
