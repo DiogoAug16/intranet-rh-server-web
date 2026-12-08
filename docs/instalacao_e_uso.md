@@ -184,6 +184,9 @@ openssl x509 -in ca/raiz/raiz.crt -noout -fingerprint -sha256
 
 ### Importar o certificado do admin no macOS
 
+`./scripts/importar_admin.sh` faz os passos abaixo de uma vez: tira do chaveiro todo `admin`
+anterior, gera a cópia com uma senha sorteada, importa e confere. Os comandos à mão:
+
 O Acesso às Chaves não abre o formato que o OpenSSL 3 usa por padrão no `.p12` (PBES2 com
 AES-256 e MAC SHA-256) e recusa o arquivo dizendo que a senha está errada. Gere uma cópia no
 formato antigo só para importar e importe essa cópia. Os comandos partem da raiz do repositório:
@@ -207,7 +210,7 @@ O `-T` libera o navegador para usar a chave sem perguntar; troque o caminho se u
 
 A falha 3 revoga o certificado do admin e emite outro, com chave nova. O navegador continua com o
 revogado, e o `/admin` responde 400. Tire o revogado do chaveiro antes de importar o novo; sem
-isso, o navegador oferece os dois:
+isso, o navegador oferece os dois. No macOS, `./scripts/importar_admin.sh` faz a troca inteira; à mão:
 
 ```bash
 security delete-identity -c admin ~/Library/Keychains/login.keychain-db

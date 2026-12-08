@@ -10,6 +10,7 @@ saída no caderno. Rode todos a partir da raiz do repositório.
 | `scripts/falhas/0N-*.sh` | Um script por falha da Parte 2, com o mesmo nome da entrada do caderno: roda a falha inteira, da injeção ao reteste, e grava a saída |
 | `scripts/falhas/todas.sh` | Roda as sete falhas em sequência |
 | `scripts/alterar_byte.sh` | Inverte um bit de um arquivo enviado, para testar à mão a etapa 8 |
+| `scripts/importar_admin.sh` | Troca o `admin` do chaveiro do macOS pelo certificado atual |
 | `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
 | `scripts/comum.sh`, `scripts/etapas/comum.sh` e `scripts/falhas/comum.sh` | Funções usadas pelos outros scripts; não rodam sozinhos |
 
@@ -137,6 +138,18 @@ erro 500; depois do `--desfazer`, volta a funcionar.
 
 O `contracheque.txt` do `teste1` já sai alterado da etapa 8, então o download dele falha desde o
 começo. Para o teste, envie um arquivo novo pela página.
+
+## importar_admin.sh
+
+```bash
+./scripts/importar_admin.sh
+```
+
+Só no macOS. Tira do chaveiro de login todo `admin` anterior (o revogado da falha 3 ou o de uma CA
+antiga), gera uma cópia do `ca/clientes/admin.p12` no formato que o Acesso às Chaves abre, com uma
+senha sorteada que ninguém precisa digitar, importa a cópia liberando o Edge e a apaga. No fim,
+confere que o `admin` do chaveiro é o do arquivo. Depois, feche o navegador (Cmd+Q) e abra o
+`/admin`.
 
 ## limpar.sh
 

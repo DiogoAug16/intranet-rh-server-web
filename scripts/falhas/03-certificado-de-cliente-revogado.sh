@@ -52,7 +52,7 @@ falha() {
   rodar 'curl -s -o /dev/null -w "%{http_code}\n" --cacert raiz/raiz.crt --cert clientes/admin-revogado.crt --key clientes/admin-revogado.key https://intranet.rh-vertice.lab/admin'
   rodar "openssl crl -in intermediaria/crl.pem -noout -text | grep -A1 'Serial Number: $serial'"
   echo
-  echo "O navegador ainda tem o admin.p12 revogado: importe o ca/clientes/admin.p12 novo para abrir o /admin."
+  echo "O navegador ainda tem o admin.p12 revogado. No macOS, ./scripts/importar_admin.sh troca pelo novo."
   cd "$RAIZ"
 }
 
