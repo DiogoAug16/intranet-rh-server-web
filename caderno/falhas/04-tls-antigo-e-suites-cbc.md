@@ -17,7 +17,7 @@ tudo abaixo do TLS 1.3 deve voltar a ser recusado.
 ## Antes da injeção
 
 Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
-`caderno/falhas/saidas/`: `./scripts/falhas.sh 4`. Os comandos abaixo são os mesmos, um a um.
+`caderno/falhas/saidas/`: `./scripts/falhas/04-tls-antigo-e-suites-cbc.sh`. Os comandos abaixo são os mesmos, um a um.
 
 Rode a partir da raiz do repositório.
 
@@ -49,7 +49,7 @@ padrão, mesmo com os protocolos liberados no `ssl_protocols`.
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 4` (`saidas/falha-04-20261205-235057.txt`). Os trechos abaixo vêm da saída sem edição; `[...]` marca
+Saída de `./scripts/falhas/04-tls-antigo-e-suites-cbc.sh` (`saidas/falha-04-20261205-235057.txt`). Os trechos abaixo vêm da saída sem edição; `[...]` marca
 linhas omitidas.
 
 Antes da injeção:

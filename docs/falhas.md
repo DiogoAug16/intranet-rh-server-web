@@ -10,8 +10,8 @@ reteste, e os comandos exatos ficam na entrada da falha em [`caderno/falhas/`](.
 | 2 | Intermediária sem pathLen e keyUsage | Criar outra intermediária sem restrições | `openssl verify`, curl e navegador aceitam; `-x509_strict` recusa |
 | 3 | Certificado de cliente revogado | `./ca/revogar.sh clientes/admin.crt` | `/admin` recusado; medimos o tempo até a rejeição |
 | 4 | TLS antigo e suítes CBC | Liberar TLS 1.0 a 1.2 no `nginx.conf` | `testssl.sh` mostra os protocolos antigos; a correção volta ao 1.3 |
-| 5 | Senhas em MD5 e SHA-256 sem sal | `./scripts/falhas.sh 5` | Milhões de tentativas por segundo contra poucas no Argon2id |
-| 6 | Nonce repetido no AES-GCM | `./scripts/falhas.sh 6` | XOR dos cifrados = XOR dos textos; a segunda mensagem sai sem a chave |
+| 5 | Senhas em MD5 e SHA-256 sem sal | `./scripts/falhas/05-md5-e-sha256-sem-sal.sh` | Milhões de tentativas por segundo contra poucas no Argon2id |
+| 6 | Nonce repetido no AES-GCM | `./scripts/falhas/06-nonce-reutilizado.sh` | XOR dos cifrados = XOR dos textos; a segunda mensagem sai sem a chave |
 | 7 | Cookie e token desprotegidos | Tirar `Secure`/`HttpOnly`, servir por HTTP, token sem HMAC | Cookie visível no Wireshark; token forjado aceito sem HMAC |
 
 ## Antes de começar
@@ -22,8 +22,8 @@ reteste, e os comandos exatos ficam na entrada da falha em [`caderno/falhas/`](.
 - Os certificados ficam fora do Git. Nas falhas 1, 2 e 3, trocar de branch não desfaz a injeção;
   quem desfaz é o passo de correção da entrada.
 - Os comandos das falhas 1, 2 e 3 rodam de dentro de `ca/` e pedem as senhas da CA.
-- `./scripts/falhas.sh N` roda a falha N inteira, da injeção ao reteste, com os mesmos comandos
-  da entrada ([`scripts.md`](scripts.md#falhassh)).
+- O script de cada falha, em `scripts/falhas/`, roda a falha inteira, da injeção ao reteste, com os mesmos comandos
+  da entrada ([`scripts.md`](scripts.md#falhas)).
 
 ## 1. Certificado vencido ou SAN errado
 
@@ -94,7 +94,7 @@ copia o banco testa milhões de senhas por segundo e compara cada hash calculado
 usuários de uma vez. O Argon2id gasta ~500 ms por tentativa, e o salt obriga a repetir o ataque
 para cada usuário.
 
-- **Execução:** `./scripts/falhas.sh 5`. O script monta uma base sintética de 10 usuários e um
+- **Execução:** `./scripts/falhas/05-md5-e-sha256-sem-sal.sh`. O script monta uma base sintética de 10 usuários e um
   dicionário de 20 mil senhas e mede as tentativas por segundo em cada esquema.
 - **O que observar:** a diferença de ordem de grandeza entre MD5 e SHA-256 (milhões por segundo)
   e o Argon2id (cerca de 2 por segundo).
@@ -108,7 +108,7 @@ O AES-GCM cifra com o XOR de um fluxo de chave que depende só da chave e do non
 repete e se cancela: `c1 XOR c2 = m1 XOR m2`. Quem conhece uma das mensagens recupera a outra sem
 a chave. Repetir o nonce no GCM também expõe a chave de autenticação, o que permite forjar tags.
 
-- **Execução:** `./scripts/falhas.sh 6`. O script fixa o nonce em zeros e cifra dois textos
+- **Execução:** `./scripts/falhas/06-nonce-reutilizado.sh`. O script fixa o nonce em zeros e cifra dois textos
   conhecidos com a mesma chave.
 - **O que observar:** os dois XOR iguais e a segunda mensagem recuperada sem a chave; com nonce
   novo, a igualdade some.

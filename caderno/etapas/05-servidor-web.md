@@ -32,7 +32,7 @@ a página com o certificado do admin. O `touch` dentro do contêiner deve falhar
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 5`.
+`./scripts/etapas/05-servidor-web.sh`.
 
 Rode a partir da raiz do repositório.
 
@@ -81,7 +81,7 @@ certificado. Depois importamos `ca/clientes/admin.p12` e abrimos o `/admin`.
 
 ### No terminal
 
-Saída de `./scripts/etapas.sh 5` (`saidas/etapa-05-20261205-234530.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/05-servidor-web.sh` (`saidas/etapa-05-20261205-234530.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -147,7 +147,7 @@ $ testssl.sh --quiet --color 0 -p -s -f -E $URL | tee /var/folders/63/8hb0jt157g
 [...]
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 5 ==

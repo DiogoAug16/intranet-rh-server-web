@@ -158,14 +158,14 @@ cookie de sessão e devolve 401 quando o token não confere ou expirou.
 ├── caderno/
 │   ├── README.md             índice das entradas
 │   ├── modelo.md             modelo de entrada
-│   ├── etapas/               entradas 01 a 08 e saidas/ do etapas.sh
-│   └── falhas/               entradas 01 a 07 e saidas/ do falhas.sh
+│   ├── etapas/               entradas 01 a 08 e saidas/ dos scripts das etapas
+│   └── falhas/               entradas 01 a 07 e saidas/ dos scripts das falhas
 ├── scripts/
 │   ├── README.md             índice dos scripts
-│   ├── etapas.sh             roda uma etapa, confere a verificação e grava a saída
-│   ├── falhas.sh             roda uma falha, da injeção ao reteste, e grava a saída
+│   ├── etapas/               um script por etapa (01 a 08), todas.sh e comum.sh
+│   ├── falhas/               um script por falha (01 a 07), todas.sh e comum.sh
 │   ├── limpar.sh             volta o laboratório ao estado inicial
-│   └── comum.sh              funções usadas por etapas.sh e falhas.sh
+│   └── comum.sh              funções usadas pelos scripts das etapas e das falhas
 └── docs/
     ├── README.md             índice e ordem de leitura
     ├── instalacao_e_uso.md   instalação, passo a passo, uso e problemas comuns
@@ -193,4 +193,4 @@ Os scripts geram estes arquivos, e o `.gitignore` deixa todos fora do Git:
 | `servidor/certs/` | o que o nginx lê: chave do servidor, cadeia, CAs, CRLs |
 | `app/.env` | `CHAVE_SESSAO` e `CHAVE_MESTRA` |
 | `app/dados/` | banco SQLite e documentos cifrados |
-| `caderno/*/saidas/` | saídas do `etapas.sh` e do `falhas.sh` e a captura `.pcap` da falha 7. Só as saídas citadas no caderno entram no Git, com `git add -f`; o `.pcap` nunca entra |
+| `caderno/*/saidas/` | saídas dos scripts das etapas e das falhas e a captura `.pcap` da falha 7. Só as saídas citadas no caderno entram no Git, com `git add -f`; o `.pcap` nunca entra |

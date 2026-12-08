@@ -31,7 +31,7 @@ servidor, emitido pela intermediária, e o da intermediária, emitido pela raiz.
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 3`.
+`./scripts/etapas/03-certificados.sh`.
 
 Rode a partir da raiz do repositório. O OpenSSL pede a senha da intermediária e a senha do `.p12`.
 
@@ -56,7 +56,7 @@ openssl crl2pkcs7 -nocrl -certfile servidor/certs/cadeia.pem | openssl pkcs7 -pr
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 3` (`saidas/etapa-03-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/03-certificados.sh` (`saidas/etapa-03-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -118,7 +118,7 @@ subject=O=RH Vertice, CN=RH Vertice Intermediaria
 issuer=O=RH Vertice, CN=RH Vertice Raiz
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 3 ==

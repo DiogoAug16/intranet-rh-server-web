@@ -24,7 +24,7 @@ deve recusar o download com status 500, mostrando a página de erro no lugar do 
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 8`.
+`./scripts/etapas/08-dados-em-repouso.sh`.
 
 Rode a partir da raiz do repositório, com o usuário `teste1` da etapa 6 já cadastrado.
 
@@ -61,7 +61,7 @@ git check-ignore -v app/.env
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 8` (`saidas/etapa-08-20261205-235035.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/08-dados-em-repouso.sh` (`saidas/etapa-08-20261205-235035.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -96,7 +96,7 @@ $ git check-ignore -v app/.env
 .gitignore:4:.env	app/.env
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 8 ==

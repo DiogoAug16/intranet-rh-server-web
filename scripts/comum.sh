@@ -1,4 +1,4 @@
-# Funções usadas por etapas.sh e falhas.sh. Não rode este arquivo direto.
+# Funções usadas pelos scripts de scripts/etapas/ e scripts/falhas/. Não rode este arquivo direto.
 
 URL=https://intranet.rh-vertice.lab
 COMPOSE="docker compose"

@@ -18,7 +18,7 @@ dizer que nenhum nome alternativo confere com o host, o `s_client` deve acusar
 ## Injeção
 
 Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
-`caderno/falhas/saidas/`: `./scripts/falhas.sh 1`. Os comandos abaixo são os mesmos, um a um.
+`caderno/falhas/saidas/`: `./scripts/falhas/01-certificado-vencido-ou-san-errado.sh`. Os comandos abaixo são os mesmos, um a um.
 
 Rode de dentro de `ca/`, numa branch da falha. O OpenSSL pede a senha da intermediária.
 
@@ -59,7 +59,7 @@ No navegador, abrimos `https://intranet.rh-vertice.lab` depois de cada injeção
 
 ### No terminal
 
-Saída de `./scripts/falhas.sh 1` (`saidas/falha-01-20261205-235039.txt`). Os trechos abaixo vêm da saída
+Saída de `./scripts/falhas/01-certificado-vencido-ou-san-errado.sh` (`saidas/falha-01-20261205-235039.txt`). Os trechos abaixo vêm da saída
 sem edição; `[...]` marca linhas omitidas.
 
 Certificado vencido:

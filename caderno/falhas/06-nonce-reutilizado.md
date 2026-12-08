@@ -34,7 +34,7 @@ cifrado.
 
 ## Execução
 
-Para rodar a falha e gravar a saída em `caderno/falhas/saidas/`: `./scripts/falhas.sh 6`.
+Para rodar a falha e gravar a saída em `caderno/falhas/saidas/`: `./scripts/falhas/06-nonce-reutilizado.sh`.
 
 Rode a partir da raiz do repositório, com o venv ativo.
 
@@ -48,7 +48,7 @@ de `c1`, `c2` e `m1`, e por fim cifra `m2` de novo com um nonce sorteado para re
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 6` (`saidas/falha-06-20261205-235156.txt`), sem edição:
+Saída de `./scripts/falhas/06-nonce-reutilizado.sh` (`saidas/falha-06-20261205-235156.txt`), sem edição:
 
 ```text
 $ .venv/bin/python falhas/falha6_nonce.py

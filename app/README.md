@@ -1,8 +1,8 @@
 # App
 
 Intranet de RH em FastAPI: cadastro e login com Argon2id, sessão com token HMAC-SHA-256 e
-documentos cifrados com AES-GCM. A app roda no Docker, atrás do nginx, e sobe na etapa 5 do
-`./scripts/etapas.sh`. As rotas estão em [`docs/arquitetura.md`](../docs/arquitetura.md#rotas-da-app).
+documentos cifrados com AES-GCM. A app roda no Docker, atrás do nginx, e sobe na etapa 5
+(`./scripts/etapas/05-servidor-web.sh`). As rotas estão em [`docs/arquitetura.md`](../docs/arquitetura.md#rotas-da-app).
 
 | Arquivo | O que faz |
 |---|---|

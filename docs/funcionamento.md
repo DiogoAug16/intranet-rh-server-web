@@ -352,7 +352,7 @@ usa um nonce aleatório de 12 bytes a cada upload.
 
 ## Verificações à mão
 
-Uma etapa só termina quando a verificação dela passa. O `./scripts/etapas.sh N` roda a etapa e
+Uma etapa só termina quando a verificação dela passa. O script de cada etapa, em `scripts/etapas/`, roda a etapa e
 confere a verificação sozinho, item a item; a lista do que ele confere está em
 [`scripts.md`](scripts.md#o-que-a-verificação-de-cada-etapa-confere). Os comandos abaixo servem
 para conferir à mão. Rode a partir da raiz do repositório.

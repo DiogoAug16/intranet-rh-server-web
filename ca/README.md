@@ -4,7 +4,7 @@ Scripts e configuração da CA própria: uma raiz em RSA 4096, que só assina a 
 intermediária, que emite os certificados do servidor e dos clientes. Como cada parte funciona
 está em [`docs/funcionamento.md`](../docs/funcionamento.md#etapa-2-ca).
 
-Na Parte 1, o `./scripts/etapas.sh` chama estes scripts na etapa certa. Não rode `criar_ca.sh`,
+Na Parte 1, os scripts de `scripts/etapas/` chamam estes scripts na etapa certa. Não rode `criar_ca.sh`,
 `emitir_servidor.sh` nem `emitir_cliente.sh admin` à parte: uma execução a mais gera uma chave nova
 que não bate com o certificado em uso. Os scripts daqui rodam à mão só na manutenção da CRL e nas
 falhas 1, 2 e 3.
@@ -22,7 +22,7 @@ falhas 1, 2 e 3.
 
 Cada comando que usa a chave de uma CA pede a senha dela no terminal. Se `SENHA_RAIZ`,
 `SENHA_INTERMEDIARIA` ou `SENHA_P12` estiverem no ambiente, os scripts passam a senha ao OpenSSL
-por elas e não perguntam. O `./scripts/etapas.sh todas` pede as três uma vez e as exporta.
+por elas e não perguntam. O `./scripts/etapas/todas.sh` pede as três uma vez e as exporta.
 
 ## Pastas geradas
 

@@ -106,10 +106,10 @@ python3 -m venv .venv && source .venv/bin/activate && pip install -r requirement
 pytest                  # testes da sessão e da cifragem
 
 # Parte 1: cada etapa roda na ordem e só termina quando a verificação passa
-./scripts/etapas.sh todas   # ou uma de cada vez: ./scripts/etapas.sh 1 ... 8
+./scripts/etapas/todas.sh   # ou uma de cada vez: ./scripts/etapas/01-ambiente-e-ficha.sh ... 08-dados-em-repouso.sh
 
-# Parte 2: cada falha inteira, da injeção ao reteste (N de 1 a 7)
-./scripts/falhas.sh 1
+# Parte 2: cada falha inteira, da injeção ao reteste
+./scripts/falhas/todas.sh   # ou uma de cada vez: ./scripts/falhas/01-certificado-vencido-ou-san-errado.sh ... 07
 
 # Para recomeçar do zero (pede confirmação)
 ./scripts/limpar.sh

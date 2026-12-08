@@ -22,7 +22,7 @@ com a data da revogação, e que o `openssl verify -crl_check` passe a recusar e
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 4`.
+`./scripts/etapas/04-crl.sh`.
 
 Rode a partir da raiz do repositório.
 
@@ -47,7 +47,7 @@ curl -s http://intranet.rh-vertice.lab/crl/intermediaria.crl | openssl crl -info
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 4` (`saidas/etapa-04-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/04-crl.sh` (`saidas/etapa-04-20261205-234520.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -77,7 +77,7 @@ error 23 at 0 depth lookup: certificate revoked
 error ca/clientes/descartavel.crt: verification failed
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 4 ==

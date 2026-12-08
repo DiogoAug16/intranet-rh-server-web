@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Etapa 2: cria a raiz e a intermediária (Ficha 05: RSA 4096, raiz 12 anos, intermediária 6 anos).
 # O OpenSSL pede as senhas das chaves no terminal, a não ser que SENHA_RAIZ e SENHA_INTERMEDIARIA
-# já estejam no ambiente (o etapas.sh todas pede uma vez e exporta).
+# já estejam no ambiente (os scripts de scripts/etapas/ pedem antes e exportam).
 set -euo pipefail
 cd "$(dirname "$0")"
 

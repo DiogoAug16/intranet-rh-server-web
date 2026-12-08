@@ -18,7 +18,7 @@ usam a CRL anterior até terminar.
 ## Injeção
 
 Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
-`caderno/falhas/saidas/`: `./scripts/falhas.sh 3`. Os comandos abaixo são os mesmos, um a um.
+`caderno/falhas/saidas/`: `./scripts/falhas/03-certificado-de-cliente-revogado.sh`. Os comandos abaixo são os mesmos, um a um.
 
 Rode de dentro de `ca/`, numa branch da falha. Deixe o laço rodando num terminal:
 
@@ -41,7 +41,7 @@ Em outro terminal, também dentro de `ca/`, revogue o certificado do admin (pede
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 3` (`saidas/falha-03-20261205-235050.txt`). O script roda o laço em
+Saída de `./scripts/falhas/03-certificado-de-cliente-revogado.sh` (`saidas/falha-03-20261205-235050.txt`). O script roda o laço em
 segundo plano, grava uma linha por requisição e revoga o certificado com o laço no ar. O
 `revogar.sh` publica a CRL e recarrega o nginx em seguida. Os trechos abaixo vêm da saída sem
 edição.

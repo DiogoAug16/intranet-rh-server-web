@@ -5,22 +5,36 @@ saída no caderno. Rode todos a partir da raiz do repositório.
 
 | Script | Para que serve |
 |---|---|
-| `scripts/etapas.sh N` ou `todas` | Roda a etapa N da Parte 1, ou as oito em sequência, confere a verificação e grava a saída |
-| `scripts/falhas.sh N` | Roda a falha N da Parte 2 inteira, da injeção ao reteste, e grava a saída |
+| `scripts/etapas/0N-*.sh` | Um script por etapa da Parte 1, com o mesmo nome da entrada do caderno: roda a etapa, confere a verificação e grava a saída |
+| `scripts/etapas/todas.sh` | Roda em sequência as etapas que ainda não passaram |
+| `scripts/falhas/0N-*.sh` | Um script por falha da Parte 2, com o mesmo nome da entrada do caderno: roda a falha inteira, da injeção ao reteste, e grava a saída |
+| `scripts/falhas/todas.sh` | Roda as sete falhas em sequência |
+| `scripts/alterar_byte.sh` | Inverte um bit de um arquivo enviado, para testar à mão a etapa 8 |
 | `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
-| `scripts/comum.sh` | Funções usadas pelos outros scripts; não roda sozinho |
+| `scripts/comum.sh`, `scripts/etapas/comum.sh` e `scripts/falhas/comum.sh` | Funções usadas pelos outros scripts; não rodam sozinhos |
 
-## etapas.sh
+## Etapas
 
 ```bash
-./scripts/etapas.sh 1       # uma etapa, de 1 a 8
-./scripts/etapas.sh todas   # as que ainda não passaram, na ordem
+./scripts/etapas/01-ambiente-e-ficha.sh
+./scripts/etapas/02-ca.sh
+./scripts/etapas/03-certificados.sh
+./scripts/etapas/04-crl.sh
+./scripts/etapas/05-servidor-web.sh
+./scripts/etapas/06-login-argon2id.sh
+./scripts/etapas/07-sessao.sh
+./scripts/etapas/08-dados-em-repouso.sh
+./scripts/etapas/todas.sh   # as que ainda não passaram, na ordem
 ```
 
-Com `todas`, o script pula as etapas já concluídas, roda as outras na ordem e para na primeira
+Cada script tem duas funções: `etapa`, com os comandos da etapa, e `verificar`, com os itens da
+verificação do enunciado. O que é igual para todas (rodar, conferir e gravar a saída) fica em
+`scripts/etapas/comum.sh`.
+
+O `todas.sh` pula as etapas já concluídas, roda as outras na ordem e para na primeira
 que falhar. Cada etapa grava a própria saída, como se fosse rodada sozinha.
 
-O script segue a regra do enunciado: as etapas rodam na ordem, e cada uma só termina quando a
+Cada script segue a regra do enunciado: as etapas rodam na ordem, e cada uma só termina quando a
 verificação passa. Ele faz três coisas em cada execução:
 
 1. Confere se a etapa anterior já passou. Se não passou, ele para e diz qual etapa rodar antes.
@@ -54,14 +68,14 @@ depender do contracheque que os comandos da etapa já alteraram.
 
 ### O que cada etapa pede
 
-Rodando uma etapa por vez, o OpenSSL pede as senhas a cada comando que usa uma chave de CA. Com
-`todas`, o script pede no começo, uma vez e com confirmação, as senhas que as etapas pendentes
-usam, e passa cada uma ao OpenSSL pelas variáveis `SENHA_RAIZ`, `SENHA_INTERMEDIARIA` e
-`SENHA_P12` (opções `-passin env:` e `-passout env:`).
+Antes de começar, o script pede uma vez, com confirmação e dizendo de qual chave é cada uma, as
+senhas que a etapa usa. O `todas.sh` pede no começo as de todas as etapas pendentes. Depois passa
+cada senha ao OpenSSL pelas variáveis `SENHA_RAIZ`, `SENHA_INTERMEDIARIA` e `SENHA_P12` (opções
+`-passin env:` e `-passout env:`); se elas já estiverem no ambiente, não pergunta.
 
 | Etapa | Pedido |
 |---|---|
-| 2 | Senha nova da raiz e da intermediária, e as mesmas senhas de novo para assinar |
+| 2 | Senha nova da raiz e senha nova da intermediária |
 | 3 | Senha da intermediária e uma senha nova para o `admin.p12` |
 | 4 | Senha da intermediária e uma senha para o `.p12` do descartável |
 | 5 | Senha do `sudo`, só se o `/etc/hosts` ainda não tiver os nomes da ficha |
@@ -69,19 +83,26 @@ usam, e passa cada uma ao OpenSSL pelas variáveis `SENHA_RAIZ`, `SENHA_INTERMED
 A etapa 5 também cria o `app/.env` com chaves novas, se ele não existir ou estiver com chaves
 vazias, e usa a imagem Docker do `testssl.sh` quando ele não está instalado.
 
-## falhas.sh
+## Falhas
 
 ```bash
-./scripts/falhas.sh 1   # certificado vencido e SAN errado
-./scripts/falhas.sh 2   # intermediária sem pathlen e sem keyUsage
-./scripts/falhas.sh 3   # certificado do admin revogado durante um laço no /admin
-./scripts/falhas.sh 4   # TLS 1.0 a 1.2 e suítes CBC no nginx.conf
-./scripts/falhas.sh 5   # ataque de dicionário: MD5 x SHA-256 x Argon2id
-./scripts/falhas.sh 6   # nonce repetido no AES-GCM
-./scripts/falhas.sh 7   # cookie sem Secure e HttpOnly, token sem HMAC e app por HTTP
+./scripts/falhas/01-certificado-vencido-ou-san-errado.sh   # certificado vencido e SAN errado
+./scripts/falhas/02-intermediaria-sem-restricoes.sh        # intermediária sem pathlen e sem keyUsage
+./scripts/falhas/03-certificado-de-cliente-revogado.sh     # admin revogado durante um laço no /admin
+./scripts/falhas/04-tls-antigo-e-suites-cbc.sh             # TLS 1.0 a 1.2 e suítes CBC no nginx.conf
+./scripts/falhas/05-md5-e-sha256-sem-sal.sh                # ataque de dicionário: MD5 x SHA-256 x Argon2id
+./scripts/falhas/06-nonce-reutilizado.sh                   # nonce repetido no AES-GCM
+./scripts/falhas/07-cookie-e-token-desprotegidos.sh        # cookie sem Secure e HttpOnly, token sem HMAC e app por HTTP
+./scripts/falhas/todas.sh                                  # as sete, na ordem
 ```
 
-O script roda os mesmos comandos das entradas em [`caderno/falhas/`](../caderno/falhas/), na
+Cada script tem a função `falha`, com a injeção, a evidência, a correção e o reteste. O que é
+igual para todas (senhas, `nginx` e gravar a saída) fica em `scripts/falhas/comum.sh`. O `todas.sh`
+pede no começo as senhas da CA e para se alguma falha não conseguir começar. Ele roda as sete na
+branch atual, sem o `git switch -c falha-N` de cada uma; como cada falha desfaz a própria injeção
+no fim, o repositório volta ao estado de antes.
+
+Cada script roda os mesmos comandos das entradas em [`caderno/falhas/`](../caderno/falhas/), na
 ordem injeção, evidência, correção e reteste, e grava tudo em
 `caderno/falhas/saidas/falha-0N-AAAAMMDD-HHMMSS.txt`.
 
@@ -96,6 +117,23 @@ Nas falhas 1, 2, 4 e 7, um Ctrl+C no meio também desfaz a injeção. Na falha 7
 8080, que deixa a app acessível sem passar pelo nginx. O que depende do navegador (falhas 1, 2 e 3)
 e do Wireshark (falha 7) fica fora do script; a entrada de cada falha diz o que conferir.
 
+## alterar_byte.sh
+
+```bash
+./scripts/alterar_byte.sh teste1 relatorio.pdf              # inverte um bit do último byte (tag)
+./scripts/alterar_byte.sh teste1 relatorio.pdf 80           # ou de outra posição, a partir de 0
+./scripts/alterar_byte.sh teste1 relatorio.pdf --desfazer   # volta o arquivo original
+```
+
+Faz à mão o que a etapa 8 testa: altera um bit do `.bin` no disco, como faria quem tem acesso ao
+servidor. O arquivo é o nome que aparece na página. O script diz em qual parte do `.bin` o byte
+caiu (nonce da DEK, DEK cifrada, nonce do arquivo, conteúdo cifrado ou tag) e guarda o original em
+`<arquivo>.bin.original`, que a página não lista. Em qualquer parte, o download passa a falhar com
+erro 500; depois do `--desfazer`, volta a funcionar.
+
+O `contracheque.txt` do `teste1` já sai alterado da etapa 8, então o download dele falha desde o
+começo. Para o teste, envie um arquivo novo pela página.
+
 ## limpar.sh
 
 ```bash
@@ -109,10 +147,9 @@ caderno, documentação e os scripts de `ca/` ficam como estão.
 
 ## O que os scripts gravam e o que deixam de fora
 
-Cada saída começa com o nome da entrada, a data e a hora. Os scripts não gravam senhas: o OpenSSL
-pede as senhas direto no terminal, fora da saída, e o `todas` lê as dele sem mostrar na tela e
-passa ao OpenSSL só o nome da variável. As chaves do `app/.env` também não aparecem,
-nem quando a etapa 5 cria o arquivo. A senha do usuário de teste sai como `********`: o `etapas.sh`
-e o `falhas.sh` passam a saída por um filtro (`mascarar`, no `comum.sh`) antes de mostrar e gravar.
+Cada saída começa com o nome da entrada, a data e a hora. Os scripts não gravam senhas: os scripts leem
+as senhas sem mostrar na tela, antes de abrir a saída, e passa ao OpenSSL só o nome da variável. As chaves do `app/.env` também não aparecem,
+nem quando a etapa 5 cria o arquivo. A senha do usuário de teste sai como `********`: os scripts
+passam a saída por um filtro (`mascarar`, no `comum.sh`) antes de mostrar e gravar.
 O token de sessão da etapa 7 aparece na saída; ele expira
 em 30 minutos e vale só para o laboratório.

@@ -33,7 +33,7 @@ chave e para o `app/.env`.
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 1`.
+`./scripts/etapas/01-ambiente-e-ficha.sh`.
 
 Rode a partir da raiz do repositório.
 
@@ -50,7 +50,7 @@ git status --short
 
 ## Evidência
 
-Saída de `./scripts/etapas.sh 1` (`saidas/etapa-01-20261205-234519.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/01-ambiente-e-ficha.sh` (`saidas/etapa-01-20261205-234519.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -72,7 +72,7 @@ $ git check-ignore -v ca/raiz/raiz.key ca/intermediaria/intermediaria.key servid
 .gitignore:4:.env	app/.env
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 1 ==

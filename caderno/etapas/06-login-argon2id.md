@@ -39,7 +39,7 @@ diferentes.
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 6`.
+`./scripts/etapas/06-login-argon2id.sh`.
 
 Rode a partir da raiz do repositório.
 
@@ -51,7 +51,7 @@ free -h
 sysctl -n machdep.cpu.brand_string hw.memsize
 docker info --format '{{.NCPU}} CPUs, {{.MemTotal}} bytes de RAM para o Docker'
 
-# Medição, à parte do etapas.sh: 20 rodadas de cada combinação, dentro do contêiner onde o
+# Medição, à parte do script da etapa: 20 rodadas de cada combinação, dentro do contêiner onde o
 # login roda (leva alguns minutos)
 docker compose run --rm app python medir_argon2.py
 
@@ -113,7 +113,7 @@ memória. Todas respeitam os limites da ficha: memória até 1 GiB e no máximo 
 
 ## Evidência
 
-A medição roda à parte do `etapas.sh`, porque leva alguns minutos. O login saiu da execução das
+A medição roda à parte do script da etapa, porque leva alguns minutos. O login saiu da execução das
 23:50 (`saidas/etapa-06-20261205-235027.txt`), com os parâmetros escolhidos no `senhas.py`. Os
 trechos abaixo vêm das saídas sem edição; `[...]` marca linhas omitidas.
 
@@ -129,7 +129,7 @@ $argon2id$v=19$m=1048576,t=1,p=1$D1WruPe5Dc/qxCTQbxiyOA$3ySxia1dI/+OMBRPPLfaCvqY
 $argon2id$v=19$m=1048576,t=1,p=1$4WrXqFGEVaIq7NtmiEyIaQ$GkKxERxk69eXiV3my2OjdK6/FR72Ei9XuwkpAQnmKT4
 ```
 
-Saída de `./scripts/etapas.sh 6` às 23:50:
+Saída de `./scripts/etapas/06-login-argon2id.sh` às 23:50:
 
 ```text
 $ sysctl -n machdep.cpu.brand_string hw.memsize
@@ -162,7 +162,7 @@ teste1 $argon2id$v=19$m=524288,t=4,p=2$qaOxVPod5rXhz6F6q8KITw$V7UmtHutmFz9DG6IAO
 teste2 $argon2id$v=19$m=524288,t=4,p=2$CyXFy4hokvt4pWNh55pDGg$WWLLZaF0HJs8pIsdAsayKcuIa6SU9pwnU+YZc/EbvwQ
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 6 ==

@@ -23,7 +23,7 @@ deslogada e o `grep -c Logado` deve dar 0.
 ## Comandos
 
 Para rodar a etapa, conferir a verificação e gravar a saída em `caderno/etapas/saidas/`:
-`./scripts/etapas.sh 7`.
+`./scripts/etapas/07-sessao.sh`.
 
 Rode a partir da raiz do repositório, com o usuário `teste1` da etapa 6 já cadastrado.
 
@@ -55,7 +55,7 @@ desenvolvedor (F12 → Aplicativo → Cookies).
 
 ### No terminal
 
-Saída de `./scripts/etapas.sh 7` (`saidas/etapa-07-20261205-235033.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
+Saída de `./scripts/etapas/07-sessao.sh` (`saidas/etapa-07-20261205-235033.txt`). Os trechos abaixo vêm da saída sem edição; `[...]`
 marca linhas omitidas.
 
 ```text
@@ -79,7 +79,7 @@ $ git check-ignore -v app/.env
 .gitignore:4:.env	app/.env
 ```
 
-Verificação automática do `etapas.sh`:
+Verificação automática do script da etapa:
 
 ```text
 == Verificação da etapa 7 ==

@@ -16,7 +16,7 @@ segundo, porque cada tentativa custa os ~500 ms da meta da ficha.
 
 ## Execução
 
-Para rodar a falha e gravar a saída em `caderno/falhas/saidas/`: `./scripts/falhas.sh 5`.
+Para rodar a falha e gravar a saída em `caderno/falhas/saidas/`: `./scripts/falhas/05-md5-e-sha256-sem-sal.sh`.
 
 Rode a partir da raiz do repositório, com o venv ativo.
 
@@ -31,7 +31,7 @@ esquema. O Argon2id usa o mesmo `PasswordHasher` da app, importado de `app/segur
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 5` (`saidas/falha-05-20261205-235150.txt`), sem edição:
+Saída de `./scripts/falhas/05-md5-e-sha256-sem-sal.sh` (`saidas/falha-05-20261205-235150.txt`), sem edição:
 
 ```text
 $ .venv/bin/python falhas/falha5_dicionario.py

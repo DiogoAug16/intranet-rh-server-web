@@ -18,7 +18,7 @@ ser rejeitado.
 ## Injeção
 
 Para rodar a falha inteira (injeção, evidência, correção e reteste) e gravar a saída em
-`caderno/falhas/saidas/`: `./scripts/falhas.sh 7`. Os comandos abaixo são os mesmos, um a um.
+`caderno/falhas/saidas/`: `./scripts/falhas/07-cookie-e-token-desprotegidos.sh`. Os comandos abaixo são os mesmos, um a um.
 
 Rode a partir da raiz do repositório.
 
@@ -73,7 +73,7 @@ resposta `303 See Other`, que traz o `Set-Cookie`.
 
 ## Evidência
 
-Saída de `./scripts/falhas.sh 7` (`saidas/falha-07-20261205-235159.txt`). Os trechos abaixo vêm da
+Saída de `./scripts/falhas/07-cookie-e-token-desprotegidos.sh` (`saidas/falha-07-20261205-235159.txt`). Os trechos abaixo vêm da
 saída sem edição; `[...]` marca linhas omitidas. O `tshark` capturou 36 pacotes na porta 8080, em
 `saidas/falha-07-20261205-235159.pcap`. A captura fica só na máquina e não vai para o Git, porque
 guarda a senha e o cookie em texto claro; o que ela mostra está nos trechos e nas figuras abaixo.

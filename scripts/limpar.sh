@@ -35,4 +35,4 @@ if [ "$SAIDAS" -eq 1 ]; then
 fi
 
 echo
-echo "Pronto. Comece de novo com ./scripts/etapas.sh 1"
+echo "Pronto. Comece de novo com ./scripts/etapas/01-ambiente-e-ficha.sh"
