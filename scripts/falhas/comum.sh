@@ -68,6 +68,12 @@ secao() {
   echo "== $* =="
 }
 
+# pausar "o que mostrar": espera um Enter para dar tempo de mostrar a falha no navegador. Escreve só
+# no terminal, então a pausa não entra na saída gravada. Ctrl+C aqui também desfaz a injeção.
+pausar() {
+  { printf '\n>> %s\n>> Enter para continuar... ' "$*" > /dev/tty && read -r < /dev/tty; } 2>/dev/null || true
+}
+
 # Falhas 1 e 2: volta a cadeia para o certificado da etapa 3 e a intermediária com restrições
 corrigir_cadeia() {
   cd "$RAIZ/ca"

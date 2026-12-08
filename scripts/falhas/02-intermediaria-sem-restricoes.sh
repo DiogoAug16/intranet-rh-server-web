@@ -21,6 +21,7 @@ falha() {
   recarregar_nginx
   rodar 'openssl x509 -in ../servidor/certs/cadeia.pem -noout -issuer'
   rodar 'curl -s --cacert raiz/raiz.crt https://intranet.rh-vertice.lab | grep "<title>"'
+  pausar "Feche o navegador (Cmd+Q) e abra https://intranet.rh-vertice.lab: a página abre sem aviso, emitida pela Intermediaria Fraca"
 
   secao "Correção: cadeia de volta à intermediária com restrições"
   corrigir_cadeia

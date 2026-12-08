@@ -67,6 +67,7 @@ falha() {
     rodar "tshark -r $pcap -Y 'http.request.method == \"POST\" || http.set_cookie' -T fields -e http.request.uri -e urlencoded-form.value -e http.set_cookie"
     rodar "tshark -r $pcap -Y http.cookie -T fields -e http.request.uri -e http.cookie"
   fi
+  pausar "Abra http://127.0.0.1:8080 e faça login: a página funciona sem TLS, e o cookie não tem Secure nem HttpOnly"
 
   secao "Correção: arquivos de volta ao último commit e app reconstruída"
   corrigir

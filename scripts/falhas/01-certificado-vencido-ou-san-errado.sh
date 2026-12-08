@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Falha 1: certificado vencido ou SAN errado. Troca a cadeia do nginx por um certificado vencido e
 # depois por um com SAN errado, mostra o erro no curl e no s_client e volta a cadeia da etapa 3.
-# O navegador fica de fora: a entrada no caderno diz o que conferir nele.
+# Depois de cada injeção, pausa até um Enter para mostrar o erro no navegador.
 N=1
 source "$(dirname "$0")/comum.sh"
 
@@ -21,6 +21,7 @@ falha() {
   recarregar_nginx
   secao "Evidência 1a: o cliente recusa o certificado vencido"
   testar_cliente_tls
+  pausar "Feche o navegador (Cmd+Q) e abra https://intranet.rh-vertice.lab: deve mostrar NET::ERR_CERT_DATE_INVALID"
 
   secao "Injeção 1b: certificado válido, mas emitido para outro nome"
   rodar 'openssl req -config openssl.cnf -new -key ../servidor/certs/servidor.key -subj "/CN=intranet.rh-vertice.lab" -addext "subjectAltName=DNS:outro.rh-vertice.lab" -out intermediaria/san_errado.csr'
@@ -29,6 +30,7 @@ falha() {
   recarregar_nginx
   secao "Evidência 1b: o cliente recusa o SAN errado"
   testar_cliente_tls
+  pausar "Feche o navegador (Cmd+Q) e abra https://intranet.rh-vertice.lab: deve mostrar NET::ERR_CERT_COMMON_NAME_INVALID"
 
   secao "Correção: cadeia de volta ao certificado da etapa 3"
   corrigir_cadeia

@@ -96,6 +96,10 @@ vazias, e usa a imagem Docker do `testssl.sh` quando ele não está instalado.
 ./scripts/falhas/todas.sh                                  # as sete, na ordem
 ```
 
+As falhas 1, 2 e 7 param antes da correção, esperando um Enter, e dizem o que abrir no navegador
+para mostrar a falha no ar. O aviso da pausa aparece só no terminal, fora da saída gravada. Um
+Ctrl+C na pausa também desfaz a injeção.
+
 Cada script tem a função `falha`, com a injeção, a evidência, a correção e o reteste. O que é
 igual para todas (senhas, `nginx` e gravar a saída) fica em `scripts/falhas/comum.sh`. O `todas.sh`
 pede no começo as senhas da CA e para se alguma falha não conseguir começar. Ele roda as sete na
