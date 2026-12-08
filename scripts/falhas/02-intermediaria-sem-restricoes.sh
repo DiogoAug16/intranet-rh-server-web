@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Falha 2: intermediária sem pathLen e sem keyUsage. Cria uma intermediária só com CA:TRUE, emite
-# por ela o certificado do servidor e compara a validação comum, a estrita e o curl.
+# por ela o certificado do servidor e compara a validação comum, a estrita, o curl, o s_client e o
+# Python (falhas/falha2_cliente.py).
 N=2
 source "$(dirname "$0")/comum.sh"
 
@@ -21,6 +22,10 @@ falha() {
   recarregar_nginx
   rodar 'openssl x509 -in ../servidor/certs/cadeia.pem -noout -issuer'
   rodar 'curl -s --cacert raiz/raiz.crt https://intranet.rh-vertice.lab | grep "<title>"'
+  secao "Evidência: a mesma conexão, com validação comum e estrita (s_client e Python)"
+  rodar 'openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -verify_return_error -brief </dev/null 2>&1 | grep -E "Verification|verify error"'
+  rodar 'openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null 2>&1 | grep -E "Verification|verify error"'
+  rodar 'python3 ../falhas/falha2_cliente.py'
   pausar "Feche o navegador (Cmd+Q), abra https://intranet.rh-vertice.lab e veja o certificado pelo cadeado: a cadeia passa pela Intermediaria Fraca, sem limite de CAs abaixo e sem Uso da chave"
 
   secao "Correção: cadeia de volta à intermediária com restrições"

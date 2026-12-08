@@ -45,6 +45,11 @@ openssl verify -x509_strict -CAfile raiz/raiz.crt -untrusted intermediaria/fraca
 cat intermediaria/servidor_fraca.crt intermediaria/fraca.crt > ../servidor/certs/cadeia.pem
 docker compose exec nginx nginx -s reload
 curl --cacert raiz/raiz.crt https://intranet.rh-vertice.lab
+
+# A mesma conexão com validação comum e estrita: s_client e Python
+openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -verify_return_error -brief </dev/null
+openssl s_client -connect intranet.rh-vertice.lab:443 -CAfile raiz/raiz.crt -x509_strict -verify_return_error -brief </dev/null
+python3 ../falhas/falha2_cliente.py
 ```
 
 No navegador, abrimos `https://intranet.rh-vertice.lab` numa janela anônima.

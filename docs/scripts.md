@@ -10,6 +10,7 @@ saída no caderno. Rode todos a partir da raiz do repositório.
 | `scripts/falhas/0N-*.sh` | Um script por falha da Parte 2, com o mesmo nome da entrada do caderno: roda a falha inteira, da injeção ao reteste, e grava a saída |
 | `scripts/falhas/todas.sh` | Roda as sete falhas em sequência |
 | `scripts/alterar_byte.sh` | Inverte um bit de um arquivo enviado, para testar à mão a etapa 8 |
+| `scripts/argon2_memoria.sh` | Muda a memória do Argon2id, prevê e mede o efeito no login |
 | `scripts/importar_admin.sh` | Troca o `admin` do chaveiro do macOS pelo certificado atual |
 | `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
 | `scripts/comum.sh`, `scripts/etapas/comum.sh` e `scripts/falhas/comum.sh` | Funções usadas pelos outros scripts; não rodam sozinhos |
@@ -138,6 +139,21 @@ erro 500; depois do `--desfazer`, volta a funcionar.
 
 O `contracheque.txt` do `teste1` já sai alterado da etapa 8, então o download dele falha desde o
 começo. Para o teste, envie um arquivo novo pela página.
+
+## argon2_memoria.sh
+
+```bash
+./scripts/argon2_memoria.sh 256           # 256 MiB, medindo o login do teste1
+./scripts/argon2_memoria.sh 1024 teste2   # 1 GiB, com outro usuário
+```
+
+Para mostrar o efeito da memória do Argon2id. Pede a senha do usuário (ou lê `SENHA` do ambiente),
+mede 3 logins com os parâmetros atuais e mostra a previsão: o tempo é proporcional à memória, e o
+1º login depois da troca soma dois hashes, porque confere a senha com a memória gravada no hash
+salvo e regrava o hash com a nova. Depois de um Enter, troca o `memory_cost` no
+`app/seguranca/senhas.py`, reconstrói a app e mede de novo. No fim, ou no Ctrl+C, restaura o arquivo
+do último commit, reconstrói a app e faz um login para o hash do usuário voltar aos parâmetros
+originais. Aceita de 8 a 1024 MiB, o limite da ficha.
 
 ## importar_admin.sh
 
