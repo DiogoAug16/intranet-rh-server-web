@@ -158,7 +158,8 @@ Trabalho da disciplina de Segurança de Sistemas, ministrada pelo Prof. Dr. Ruy 
 ## Referências
 
 O enunciado e os slides das aulas que a documentação usa estão em
-[`docs/referencias/`](docs/referencias/).
+[`docs/referencias/`](docs/referencias/), junto com a tabela de cada figura de terceiros do
+caderno, com o número da figura e a licença.
 
 ### Sites e tutoriais
 
@@ -169,3 +170,20 @@ O enunciado e os slides das aulas que a documentação usa estão em
 - [SSD Nodes: mTLS no nginx, certificados de cliente com CA privada](https://www.ssdnodes.com/learn/lang/pt/mtls-client-certificates-nginx). Certificado de cliente com `clientAuth` e nginx pedindo o certificado (etapas 3 e 5).
 - [MDN: Cookies HTTP](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Guides/Cookies). Atributos `Secure`, `HttpOnly` e `SameSite` (etapa 7, falha 7).
 - [OWASP: Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Argon2id com sal no lugar de MD5 e SHA-256 (etapa 6, falha 5).
+
+### Imagens e artigos usados no caderno
+
+- [BNDES: Autenticação Mútua TLS](https://www.bndes.gov.br/sbn/BNDES_online/Arquivos/BNDES-Online-Autenticacao-Mutua-TLS.pdf). Cadeia de certificados de um site real (etapa 2).
+- [SectigoStore: What Is a CRL?](https://sectigostore.com/blog/what-is-a-crl-a-certificate-revocation-list-explained/). Consulta à lista de revogação (etapa 4).
+- Kurose e Ross, slides do cap. 8: [9.ª ed.](https://www.sfu.ca/~ljilja/ENSC427/News/Kurose_Ross/Chapter_8_v9.0.pdf), handshake do TLS 1.3 (etapa 5), e [3.ª ed. em português](https://www.ic.unicamp.br/~rdahab/cursos/inf541/09/Welcome_files/material_didatico/KuroseRoss_Cap8.pdf), resumo de mensagem (etapa 6).
+- [Exploitr: armazenamento de senhas com Argon2id, bcrypt e scrypt](https://exploitr.com/articles/password-storage-argon2id-bcrypt-scrypt/). Os três parâmetros do Argon2id (etapa 6).
+- [Biryukov, Dinu e Khovratovich: especificação do Argon2](https://github.com/P-H-C/phc-winner-argon2/blob/master/argon2-specs.pdf). Matriz de memória do Argon2 (etapa 6).
+- [Hive Systems: Are your passwords in the green? (2025)](https://www.hivesystems.com/blog/are-your-passwords-in-the-green-2025). Tempo de força bruta por tipo de senha (etapa 6, falha 5).
+- [Okta: HMAC](https://www.okta.com/pt-br/identity-101/hmac/). Autenticação de mensagem com chave (etapa 7).
+- [NIST: SP 800-38D](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf). Modo GCM (etapa 8).
+- [Google Cloud: Envelope encryption](https://docs.cloud.google.com/kms/docs/envelope-encryption). Cifragem em envelope com DEK e chave mestra (etapa 8).
+- [Sotirov, Stevens et al.: MD5 considered harmful today](https://marc-stevens.nl/research/hashclash/rogue-ca/). CA falsa criada com colisão de MD5 (falha 2).
+- [Prof. Marcelo Keese Albertini (FACOM/UFU): aula 4b](https://www.facom.ufu.br/~albertini/2sem2023/seguranca/aulas/aula04b-nocoes-fortes.pdf). Modos CBC e CTR (falhas 4 e 6).
+- [NCC Group: Cryptopals, Exploiting CBC Padding Oracles](https://nccgroup.com/sg/research-blog/cryptopals-exploiting-cbc-padding-oracles). Padding oracle num bloco CBC (falha 4).
+- [Auth0: Adding Salt to Hashing](https://auth0.com/blog/adding-salt-to-hashing-a-better-way-to-store-passwords/). Mesma senha sem sal e com sal (falha 5).
+- [Sysdig: Session Hijacking](https://www.sysdig.com/learn-cloud-native/session-hijacking). Roubo de sessão com o token copiado (falha 7).
