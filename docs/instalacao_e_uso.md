@@ -151,7 +151,8 @@ qualquer certificado importado no navegador deixa de valer.
 Toda vez que a CA é recriada (`limpar.sh` e a etapa 2 de novo), a raiz muda de chave, mesmo com o
 mesmo nome, `RH Vertice Raiz`. O navegador que ainda tem a antiga recusa o site com
 `NET::ERR_CERT_AUTHORITY_INVALID`. Os comandos abaixo tiram a raiz antiga e instalam a atual.
-Rode a partir da raiz do repositório e, depois, feche e abra o navegador.
+Rode a partir da raiz do repositório e, depois, feche e abra o navegador. No macOS,
+`./scripts/importar_raiz.sh` faz a troca de uma vez e confere o resultado.
 
 ```bash
 # macOS: chaveiro do sistema (pede a senha do macOS)
@@ -229,7 +230,7 @@ As rotas da app estão em [`arquitetura.md`](arquitetura.md#rotas-da-app).
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
 | `openssl` reclama de opções desconhecidas | O `openssl` do sistema é LibreSSL ou OpenSSL 1.x | Instale o OpenSSL 3 pelo gerenciador de pacotes e confira com `openssl version` |
-| Navegador mostra `NET::ERR_CERT_AUTHORITY_INVALID` | A raiz instalada é de uma CA antiga, recriada depois | Troque pela atual: [Instalar a raiz pelo terminal](#instalar-a-raiz-pelo-terminal). Importe também o `admin.p12` novo, porque o antigo deixou de valer |
+| Navegador mostra `NET::ERR_CERT_AUTHORITY_INVALID` | A raiz instalada é de uma CA antiga, recriada depois | Troque pela atual: no macOS, `./scripts/importar_raiz.sh`; nos outros, [Instalar a raiz pelo terminal](#instalar-a-raiz-pelo-terminal). Importe também o `admin.p12` novo (`./scripts/importar_admin.sh` no macOS), porque o antigo deixou de valer |
 | `$'\r': command not found` ao rodar um script no WSL | O Git do Windows converteu as quebras de linha para CRLF | Clone o repositório dentro do WSL, ou rode `git config core.autocrlf input` e clone de novo |
 | O navegador do Windows não encontra `intranet.rh-vertice.lab` | Falta a linha no hosts do Windows | Acrescente a linha em `C:\Windows\System32\drivers\etc\hosts` (passo 1) |
 | A etapa 2 diz que a CA já existe | O `criar_ca.sh` não sobrescreve uma CA | Para recriar do zero, rode `./scripts/limpar.sh` |

@@ -11,6 +11,7 @@ saída no caderno. Rode todos a partir da raiz do repositório.
 | `scripts/falhas/todas.sh` | Roda as sete falhas em sequência |
 | `scripts/alterar_byte.sh` | Inverte um bit de um arquivo enviado, para testar à mão a etapa 8 |
 | `scripts/argon2_memoria.sh` | Muda a memória do Argon2id, prevê e mede o efeito no login |
+| `scripts/importar_raiz.sh` | Troca a raiz da CA no chaveiro do sistema do macOS pela atual |
 | `scripts/importar_admin.sh` | Troca o `admin` do chaveiro do macOS pelo certificado atual |
 | `scripts/limpar.sh` | Volta o laboratório ao estado inicial |
 | `scripts/comum.sh`, `scripts/etapas/comum.sh` e `scripts/falhas/comum.sh` | Funções usadas pelos outros scripts; não rodam sozinhos |
@@ -154,6 +155,18 @@ salvo e regrava o hash com a nova. Depois de um Enter, troca o `memory_cost` no
 `app/seguranca/senhas.py`, reconstrói a app e mede de novo. No fim, ou no Ctrl+C, restaura o arquivo
 do último commit, reconstrói a app e faz um login para o hash do usuário voltar aos parâmetros
 originais. Aceita de 8 a 1024 MiB, o limite da ficha.
+
+## importar_raiz.sh
+
+```bash
+./scripts/importar_raiz.sh
+```
+
+Só no macOS. Depois de recriar a CA (`limpar.sh` e a etapa 2 de novo), a raiz muda de chave e o
+navegador recusa o site com `NET::ERR_CERT_AUTHORITY_INVALID`. O script tira do chaveiro do sistema
+toda `RH Vertice Raiz` com impressão digital diferente da `ca/raiz/raiz.crt`, instala a atual como
+raiz confiável, se faltar, e confere que o macOS confia nela. Pede a senha do macOS para o `sudo`.
+Depois, feche o navegador (Cmd+Q). Para o `/admin`, rode também o `importar_admin.sh`.
 
 ## importar_admin.sh
 

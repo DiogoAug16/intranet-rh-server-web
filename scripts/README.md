@@ -12,6 +12,7 @@ repositório. A descrição completa, com o que cada verificação confere, est�
 | `falhas/todas.sh` | `./scripts/falhas/todas.sh` | Roda as sete falhas em sequência |
 | `alterar_byte.sh` | `./scripts/alterar_byte.sh <usuário> <arquivo> [posição]` e `--desfazer` | Teste à mão da etapa 8: inverte um bit de um arquivo cifrado no disco, para o download falhar, e guarda o original para desfazer |
 | `argon2_memoria.sh` | `./scripts/argon2_memoria.sh <MiB> [usuário]` | Etapa 6 na apresentação: muda a memória do Argon2id, mostra a previsão do tempo, mede o login e restaura o `senhas.py` |
+| `importar_raiz.sh` | `./scripts/importar_raiz.sh` | Só no macOS: troca a `RH Vertice Raiz` do chaveiro do sistema pela `ca/raiz/raiz.crt` atual, para o navegador confiar no site depois de recriar a CA. Pede a senha do macOS |
 | `importar_admin.sh` | `./scripts/importar_admin.sh` | Só no macOS: troca o `admin` do chaveiro de login pelo `ca/clientes/admin.p12` atual, para o navegador abrir o `/admin` |
 | `limpar.sh` | `./scripts/limpar.sh [--saidas]` | Derruba os contêineres e apaga CA, certificados, dados, `.env` e marcações, depois de pedir confirmação |
 | `comum.sh` | carregado pelos outros | Funções compartilhadas: mostrar e rodar comandos, esperar a app e nomear as saídas |
