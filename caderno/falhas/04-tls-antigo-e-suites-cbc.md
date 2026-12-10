@@ -142,3 +142,43 @@ só deve oferecer o TLS 1.3.
 A configuração vale para todos os clientes de uma vez. Com as duas linhas da injeção, qualquer
 cliente antigo passa a conseguir conectar com cifras fracas, sem nenhum aviso no servidor; só uma
 varredura como a do `testssl.sh` mostra a diferença.
+
+A Figura 1 resume a falha com o mesmo pedido do `s_client -tls1_2`. Com a injeção, o nginx aceita
+o TLS 1.2 com uma suíte CBC, e o registro passa a depender do preenchimento e do HMAC-SHA1. Com a
+correção, o nginx só fala TLS 1.3 e responde com o alerta 70.
+
+![Duas linhas: com a injeção, o cliente pede TLS 1.2 com AES-CBC e o nginx aceita com ECDHE-ECDSA-AES256-SHA; com a correção, o mesmo pedido recebe o alerta 70, protocol version](img/falha-04-tls-antigo.png)
+
+*Figura 1: o mesmo pedido de TLS 1.2 com AES-CBC antes e depois da correção, com a suíte e o
+alerta desta falha.*
+
+A Figura 2 mostra o modo CBC das suítes que a injeção liberou. Antes de cifrar, cada bloco de texto
+claro $m_i$ entra num XOR com o bloco cifrado anterior, e o primeiro usa o IV, que segue junto como
+$c_0$. O CBC só cifra e não tem tag. Nas suítes CBC do TLS antigo, a integridade vem de um HMAC-SHA1
+calculado à parte, sobre o texto claro, antes do preenchimento (padding) e da cifragem. O receptor
+precisa decifrar e conferir o preenchimento antes de conferir o HMAC, e diferenças de tempo ou de
+erro nessas conferências vazam informação: é o que os ataques de padding oracle exploram. O GCM
+confere a tag sobre o texto cifrado e recusa o registro inteiro se ela não bater (Figura 1 da
+[etapa 8](../etapas/08-dados-em-repouso.md)).
+
+![Diagrama do CBC: o IV e cada bloco cifrado entram em XOR com o próximo bloco de texto claro, antes de passar pela cifra de bloco F_k](img/falha-04-cbc.png)
+
+*Figura 2: cifragem no modo CBC. $m_1, m_2, \ldots, m_t$ são os blocos de texto claro, $F_k$ a
+cifra de bloco com a chave $k$ (o AES nas suítes da injeção) e $c_0, c_1, \ldots, c_t$ o texto
+cifrado, com o IV em $c_0$. Slide do Prof. Marcelo Keese Albertini, disciplina de Segurança da Informação da FACOM/UFU, [aula 4b](https://www.facom.ufu.br/~albertini/2sem2023/seguranca/aulas/aula04b-nocoes-fortes.pdf), p. 19.*
+
+A Figura 3 mostra o padding oracle num bloco. O atacante não tem a chave, mas pode trocar o IV (ou
+o bloco cifrado anterior) e reenviar o registro ao servidor. Ele testa os 256 valores do último
+byte até o servidor aceitar o preenchimento, o que só acontece quando o último byte decifrado vale
+`01`. Na figura, isso aconteceu com `2e`. Como `2e` XOR `01` = `2f`, o atacante descobre o último
+byte da saída da decifragem e, com o IV original, o último byte do texto claro. Repetindo byte a
+byte, ele lê o bloco inteiro. Nas suítes da injeção, o HMAC-SHA1 vem antes do preenchimento, e a
+diferença entre preenchimento aceito e recusado aparece no tipo de erro ou no tempo de resposta.
+
+![Decifragem CBC de um bloco: o IV com o último byte trocado para 2e entra no XOR com a saída da decifragem, e o último byte do texto claro sai 01, um preenchimento válido](img/falha-04-padding-oracle.png)
+
+*Figura 3: último quadro da animação do ataque de padding oracle a um bloco CBC. "initialization
+vector" é o IV, "ciphertext block 1" o bloco cifrado, "DEC_key" a decifragem com a chave, a linha
+do meio a saída da decifragem antes do XOR e "plaintext block 1" o bloco de texto claro; em verde,
+o byte do IV que o atacante achou e o `01` do preenchimento válido. Fonte: Eli Sohl, NCC Group,
+[Cryptopals: Exploiting CBC Padding Oracles](https://nccgroup.com/sg/research-blog/cryptopals-exploiting-cbc-padding-oracles).*

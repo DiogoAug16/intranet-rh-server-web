@@ -154,6 +154,8 @@ cookie de sessão e devolve 401 quando o token não confere ou expirou.
 │   ├── README.md             índice dos scripts das falhas
 │   ├── falha5_dicionario.py  ataque de dicionário: MD5 x SHA-256 x Argon2id
 │   ├── falha6_nonce.py       nonce repetido no AES-GCM
+│   ├── falha6_imagem.py      o mesmo nonce repetido, em imagem (Figura 2 do caderno)
+│   ├── falha6_passo_a_passo.py  as contas da falha 6, uma por vez, com pausas
 │   └── falha7_token.py       forja de token de sessão
 ├── caderno/
 │   ├── README.md             índice das entradas

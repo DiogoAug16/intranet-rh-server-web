@@ -157,3 +157,27 @@ Os dois logins da etapa deram tokens diferentes, porque o `exp` mudou um segundo
 e o `grep -c Logado` deu 0: a requisição foi tratada como deslogada. A chave do HMAC fica no
 `app/.env`, que o `.gitignore` bloqueia.
 
+A Figura 2 mostra as partes do token e as duas conferências desta etapa. O corpo leva o usuário e
+o vencimento, e a assinatura é o HMAC do corpo com a `CHAVE_SESSAO`. O token original passa; no
+forjado, o corpo mudou e a assinatura não, e o HMAC recalculado deixa de conferir.
+
+![O token é o corpo em base64 com usuário e vencimento, um ponto e a assinatura HMAC-SHA-256 com a CHAVE_SESSAO; o token original passa na conferência e o forjado, com teste2 e a assinatura antiga, é recusado](img/etapa-07-token.png)
+
+*Figura 2: o token de sessão, os atributos do cookie e a conferência do token original e do forjado.*
+
+A Figura 3 mostra o esquema de um código de autenticação de mensagem (MAC); o HMAC é a forma
+padronizada de construir esse código com uma função hash. Quem envia calcula o código a partir da
+mensagem e de uma chave secreta e manda os dois juntos. Quem recebe recalcula o código com a mesma
+chave e compara. Na app, o servidor faz os dois papéis: no login, `assinar` calcula o HMAC-SHA-256
+do corpo do token com a `CHAVE_SESSAO`, e a cada pedido o servidor recalcula a assinatura do corpo
+que chegou no cookie e compara com `hmac.compare_digest`. Quem altera o corpo sem a chave não
+consegue calcular o código certo, e o pedido volta para o login.
+
+![Fluxo do MAC: o remetente gera o código com a chave compartilhada, envia a mensagem com o código, e o destinatário confere o código com a mesma chave](img/etapa-07-hmac.png)
+
+*Figura 3: autenticação de mensagem com chave compartilhada. "Message sender" é o remetente,
+"Generate Message Authentication Code (MAC)" é gerar o código, "Message + MAC" a mensagem com o
+código, "Check MAC" conferir o código, "Recipient" o destinatário e "Shared key" a chave
+compartilhada; o texto do meio diz que os dois lados usam a mesma chave para gerar e conferir o
+código. Fonte: Okta,
+[HMAC (Hash-Based Message Authentication Codes)](https://www.okta.com/pt-br/identity-101/hmac/).*

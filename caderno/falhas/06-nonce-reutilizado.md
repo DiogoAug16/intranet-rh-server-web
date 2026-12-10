@@ -110,6 +110,18 @@ m_2 &= (c_1 \oplus c_2) \oplus m_1
 \end{aligned}
 $$
 
+A Figura 1 mostra o modo contador. O contador começa no valor $ctr$, que vem do nonce, e
+aumenta de um em um. Em cada bloco, o AES ($F_k$) cifra o contador, e o resultado é um bloco do
+fluxo de chave, que entra no XOR com o texto claro. A chave e o nonce eram os mesmos nas duas
+cifragens, e os contadores também, então os blocos do fluxo saíram idênticos.
+
+![Diagrama do modo contador: os valores ctr+1, ctr+2 até ctr+t passam pela cifra F_k, e cada saída entra em XOR com um bloco de texto claro m para gerar o bloco cifrado c](img/falha-06-modo-ctr.png)
+
+*Figura 1: modo contador (CTR), a parte de cifragem do GCM. $ctr$ é o valor inicial do contador,
+$F_k$ a cifra de bloco com a chave $k$, $m_1, \ldots, m_t$ os blocos de texto claro e
+$c_1, \ldots, c_t$ os blocos cifrados; $c_0$ leva o valor inicial junto com a mensagem.
+Slide do Prof. Marcelo Keese Albertini, disciplina de Segurança da Informação da FACOM/UFU, [aula 4b](https://www.facom.ufu.br/~albertini/2sem2023/seguranca/aulas/aula04b-nocoes-fortes.pdf), p. 16.*
+
 A tabela da evidência confere a conta byte a byte. Nas posições em que as mensagens são iguais, o
 XOR de um caractere com ele mesmo dá zero; nas outras, sobra a diferença entre os códigos ASCII,
 como `A` (`0x41`) XOR `B` (`0x42`) = `0x03`. Quem vê só os dois textos cifrados já descobre onde
@@ -118,6 +130,24 @@ eles diferem, sem saber nada da chave.
 Como conhecíamos `m1`, a última linha da conta devolveu `m2` inteira: `Salario de Bia: R$ 9.200,00`.
 Para isso bastaram um texto claro conhecido e o nonce repetido, sem nenhum ataque ao AES. Com um
 nonce novo, a igualdade sumiu, porque cada cifragem passou a usar outro $K$.
+
+Para ver o mesmo efeito em imagem, o `falhas/falha6_imagem.py` cifra dois desenhos em preto e
+branco, um byte por pixel, com o mesmo AES-GCM, a mesma chave e o mesmo nonce fixo em zeros, e
+grava os quadros lado a lado:
+
+```bash
+.venv/bin/python falhas/falha6_imagem.py
+```
+
+![Seis quadros lado a lado: um círculo branco, um quadrado branco, dois quadros de ruído, o círculo e o quadrado juntos com a parte em comum apagada, e mais um quadro de ruído](img/falha-06-imagens.png)
+
+*Figura 2: da esquerda para a direita, $m_1$ (círculo), $m_2$ (quadrado), $c_1$, $c_2$,
+$c_1 \oplus c_2$ com o nonce repetido e $c_1 \oplus c_2$ com um nonce novo para $m_2$.*
+
+Cada cifrado, sozinho, parece ruído e não mostra o desenho. O XOR dos dois, com o nonce repetido,
+devolve o círculo e o quadrado sem usar a chave: é o $m_1 \oplus m_2$ da conta acima. Onde os dois
+desenhos se cruzam, branco XOR branco dá preto e a figura some, como os zeros nas posições em que
+as duas mensagens de texto são iguais. Com um nonce novo, o último quadro volta a ser ruído.
 
 Repetir o nonce também enfraquece a tag do GCM: com duas tags feitas com o mesmo nonce, o atacante
 consegue forjar tags para mensagens alteradas. Por isso a app sorteia um nonce de 12 bytes a cada

@@ -162,7 +162,45 @@ que aceitaram esta cadeia aceitariam também um certificado dessa sub-CA para qu
 intermediária correta, `pathlen:0` e o `keyUsage` limitam o que ela assina, seja qual for o
 cliente.
 
+A Figura 1 mostra o risco lado a lado. À esquerda, a intermediária fraca assina uma sub-CA do
+atacante, que emite um certificado falso, e a cadeia inteira chega à `RH Vertice Raiz`. À direita,
+o `pathlen:0` da intermediária correta proíbe qualquer CA abaixo dela, e o cliente recusa a cadeia
+já no primeiro elo extra. Esta falha não emitiu a sub-CA; a figura mostra o que a intermediária
+fraca permitiria.
+
+![Duas cadeias lado a lado: à esquerda, RH Vertice Raiz, Intermediaria Fraca sem pathlen, sub-CA do atacante e certificado falso, aceita; à direita, RH Vertice Raiz e RH Vertice Intermediaria com pathlen:0, com a sub-CA e o certificado falso barrados](img/falha-02-pathlen.png)
+
+*Figura 1: a cadeia com a intermediária fraca da injeção e com a intermediária correta.*
+
 No reteste, com a cadeia de volta à intermediária da etapa 3, a validação estrita passou: o
 `verify -x509_strict` deu `OK`, e o `s_client` com `-x509_strict` conectou ao servidor com
 `Verification: OK`. A intermediária correta tem tudo o que o modo estrito cobra, então ela passa
 nos clientes comuns e nos estritos.
+
+A Figura 2 é a cadeia de três níveis do projeto: raiz, intermediária e certificado do servidor.
+O `pathlen:0` da intermediária garante que a cadeia pare no terceiro nível. Sem ele, quem tivesse
+a chave da intermediária fraca poderia criar um nível a mais, uma sub-CA própria entre a
+`RH Vertice Intermediaria` e o certificado final, e os certificados dessa sub-CA também chegariam
+à `RH Vertice Raiz`.
+
+![Visualizador de certificados do Chrome para intranet.rh-vertice.lab: RH Vertice Raiz, abaixo RH Vertice Intermediaria e abaixo intranet.rh-vertice.lab](../etapas/img/etapa-02-hierarquia-intranet.png)
+
+*Figura 2: hierarquia de certificados da intranet no navegador. É a mesma Figura 2 da
+[etapa 2](../etapas/02-ca.md).*
+
+A Figura 3 mostra um caso real do mesmo risco. Em 2008, um grupo de pesquisadores pediu a uma CA
+comercial um certificado comum de site (1a) e, com uma colisão de MD5, montou um certificado de CA
+com a mesma assinatura (1b). Com essa CA falsa, eles emitiram certificados de site (2), e os
+navegadores aceitaram a cadeia porque ela subia até uma raiz confiável (3). A causa foi outra, a
+colisão do MD5, mas o efeito é o que esta falha teme: uma CA a mais, fora do controle de quem cuida
+da raiz, emitindo certificados que os clientes aceitam.
+
+![Fluxo do ataque: o atacante pede um certificado de site à CA comercial, cria uma CA falsa com a assinatura copiada, emite um certificado de site falso, e o navegador do usuário aceita a cadeia da CA falsa](img/falha-02-ca-falsa.png)
+
+*Figura 3: o ataque da CA falsa de 2008. "secure web site" é o site legítimo, "Certification
+Authority (CA)" a CA comercial, "attacker" o atacante, "rogue CA" a CA falsa, "rogue web site" o
+site falso, "browser vendor" o fabricante do navegador, que distribui o certificado raiz, e "user
+at PC with browser" o usuário. Nas cores: certificado raiz (branco), certificado do site legítimo
+(verde), certificado de site pedido pelo atacante (azul), certificado da CA falsa (preto) e
+certificado do site falso (vermelho). Fonte: A. Sotirov, M. Stevens et al.,
+[MD5 considered harmful today: Creating a rogue CA certificate](https://marc-stevens.nl/research/hashclash/rogue-ca/) (2008).*

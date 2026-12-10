@@ -33,8 +33,8 @@ diferentes.
 | Item | Valor |
 |---|---|
 | CPU | Apple M4 |
-| RAM da máquina | 17179869184 bytes (16 GiB) |
-| CPUs e RAM liberadas para o Docker | 10 CPUs, 3124649984 bytes (cerca de 2,9 GiB) |
+| RAM da máquina | 16 GiB |
+| CPUs e RAM liberadas para o Docker | 10 CPUs, cerca de 2,9 GiB |
 
 ## Comandos
 
@@ -207,5 +207,74 @@ verificação, com dois usuários novos, mediu 0,491 s, dentro da meta de ~500 m
 `verifica_a_235030` e `verifica_b_235030`. Cada hash carrega o salt e os parâmetros no próprio
 texto, então a app confere a senha sem guardar nada à parte.
 
+A Figura 1 mostra o que a verificação conferiu. `teste1` e `teste2` têm a mesma senha, mas cada
+cadastro sorteou um salt, e o Argon2id, com os mesmos parâmetros, devolveu hashes diferentes. É do
+salt e dos parâmetros guardados no hash que a app parte no login.
+
+![teste1 e teste2 com a mesma senha mascarada: cada um recebe um salt sorteado e o Argon2id com m=524288, t=4 e p=2 devolve hashes diferentes, em cerca de 0,49 s por login](img/etapa-06-mesma-senha.png)
+
+*Figura 1: a mesma senha em dois usuários, com os salts e o começo dos hashes desta etapa.*
+
 Cada login aloca 512 MiB, e o Docker desta máquina tem cerca de 2,9 GiB. A app calcula um hash por
 vez, então logins simultâneos esperam na fila em vez de esgotar a memória.
+
+Outras quatro figuras dão contexto aos números desta etapa. A Figura 2 mostra o que uma função hash faz:
+recebe uma mensagem de qualquer tamanho e devolve um resumo de tamanho fixo. Muitas mensagens
+levam ao mesmo tamanho de resumo, e voltar do resumo para a mensagem é inviável. Por isso a app
+guarda o resumo da senha, e não a senha: no login, ela calcula o resumo da senha digitada com o
+mesmo sal e os mesmos parâmetros e compara os dois. O atacante que rouba o arquivo de usuários
+fica só com os resumos e precisa testar senha por senha.
+
+![Bob escreve uma mensagem longa m, que passa por uma função de hash muitos-para-um e vira um resumo de tamanho fixo H(m)](img/etapa-06-funcao-hash.png)
+
+*Figura 2: resumo de mensagem. A função de hash transforma a mensagem longa $m$ num resumo de
+tamanho fixo $H(m)$. Fonte: J. F. Kurose e K. W. Ross, slides do capítulo 8 de "Redes de
+computadores e a Internet", 3.ª ed., Pearson Education, 2005, slide 8-39
+([PDF](https://www.ic.unicamp.br/~rdahab/cursos/inf541/09/Welcome_files/material_didatico/KuroseRoss_Cap8.pdf)).*
+
+A Figura 3 resume o Argon2id. A senha entra na caixa, os três botões são os parâmetros, memória
+(`m`), iterações (`t`) e paralelismo (`p`), e sai o hash guardado, com o algoritmo, a versão e os
+parâmetros escritos no começo. O exemplo da figura usa `m=19456,t=2,p=1`: com `m` em KiB, são
+19 MiB de memória, duas passadas e uma thread. Na app, os botões estão em `m=524288,t=4,p=2`, ou
+512 MiB, quatro passadas e duas threads, ajustados na tabela de medições para que um login leve
+cerca de 500 ms nesta máquina. Os cubos vermelhos dentro da caixa são os blocos de memória, que a
+Figura 4 mostra em detalhe.
+
+![Ilustração do Argon2id: a senha correct-horse-battery entra numa caixa com três botões, memória, iterações e paralelismo, e sai o hash guardado, que começa com argon2id, v=19 e m=19456,t=2,p=1](img/etapa-06-argon2id-visao-geral.png)
+
+*Figura 3: o Argon2id como uma caixa com três ajustes. "Password" é a senha, "Memory" a memória,
+"Iterations" as iterações, "Parallelism" o paralelismo e "Stored hash" o hash guardado. Fonte:
+Exploitr, [artigo sobre armazenamento de senhas com Argon2id, bcrypt e scrypt](https://exploitr.com/articles/password-storage-argon2id-bcrypt-scrypt/).*
+
+A Figura 4 mostra o Argon2 por dentro, na especificação dos autores. A senha ("message"), o salt
+("nonce") e os parâmetros passam por um hash ($H$) e preenchem os primeiros blocos de uma matriz na
+memória. Cada bloco tem 1 KiB, então os 512 MiB da app são $524\,288$ blocos: o `m=524288` que
+aparece no hash. As linhas da matriz ("lanes") são o `p`: com `p=2`, duas threads preenchem cada
+uma a sua linha de 256 MiB ao mesmo tempo, e as quatro fatias ("slices") marcam onde uma espera a
+outra. Cada bloco novo depende do anterior e de outro bloco já calculado (as setas tracejadas), e
+o `t=4` repete a varredura quatro vezes. No fim, a última coluna passa por XOR e por $H$ e vira a
+saída ("Tag"), o hash guardado no arquivo de usuários. Quem tenta adivinhar a senha refaz a matriz
+inteira a cada palpite, e uma placa de vídeo com milhares de núcleos esbarra nos 512 MiB que cada
+tentativa exige.
+
+![Diagrama do Argon2: mensagem, nonce e parâmetros passam por H e preenchem uma matriz de blocos com p linhas e 4 fatias; setas tracejadas ligam cada bloco a blocos anteriores, e a última coluna passa por XOR e H para formar a tag](img/etapa-06-argon2.png)
+
+*Figura 4: uma passada do Argon2 com $p$ linhas ("p lanes") e 4 fatias ("4 slices"). "message" é
+a senha, "nonce" o salt, "parameters" os parâmetros (`t`, `m`, `p` e o tamanho da saída), $B[i][j]$
+o bloco da linha $i$ e coluna $j$, e "Tag" a saída. Fonte: A. Biryukov, D. Dinu e D. Khovratovich,
+[Argon2: the memory-hard function for password hashing and other applications](https://github.com/P-H-C/phc-winner-argon2/blob/master/argon2-specs.pdf),
+Figura 2, licença [CC0](https://creativecommons.org/publicdomain/zero/1.0/).*
+
+A Figura 5 mostra quanto um hash lento atrasa a força bruta. A Hive Systems estimou um ataque com
+12 placas de vídeo RTX 5090 contra senhas guardadas com bcrypt de custo 10, outro hash lento de
+propósito. Uma senha aleatória de 8 letras minúsculas resiste 3 semanas; com 12 caracteres
+misturando números, maiúsculas, minúsculas e símbolos, bilhões de anos. O Argon2id da app custa
+mais por tentativa que o bcrypt de custo 10, em tempo e em memória. A tabela vale para senhas
+sorteadas ao acaso: senhas de dicionário caem muito antes, como mostra a falha 5.
+
+![Tabela colorida com o tempo de força bruta por número de caracteres, de 4 a 18, e por tipo de caractere, indo de "Instantly" a quintilhões de anos](img/etapa-06-hive-bcrypt.png)
+
+*Figura 5: tempo para quebrar uma senha por força bruta em 2025, com 12 RTX 5090 contra bcrypt de
+custo 10, por número de caracteres ("Number of Characters") e tipo: só números, letras minúsculas,
+maiúsculas e minúsculas, mais números e mais símbolos. "Instantly" quer dizer na hora; "k", "m",
+"bn", "tn", "qd" e "qn" são mil, milhão, bilhão, trilhão, quatrilhão e quintilhão. Fonte: Hive Systems, [Are Your Passwords in the Green? (2025)](https://www.hivesystems.com/blog/are-your-passwords-in-the-green-2025). © Hive Systems.*

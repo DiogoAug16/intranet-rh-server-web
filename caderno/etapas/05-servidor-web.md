@@ -278,3 +278,33 @@ conexão segura (Figura 1). O certificado foi emitido pela intermediária e vale
 a ficha, e as impressões digitais da captura batem com as do `cadeia.pem`. Com o `admin.p12`
 importado, o navegador apresentou o certificado do admin, e a área administrativa abriu com o DN dele
 (Figura 2).
+
+A Figura 3 mostra onde o Diffie-Hellman entra no handshake do TLS 1.3. No `client hello`, o
+cliente já manda o grupo e a sua parte pública da troca de chaves, apostando no grupo que o
+servidor vai aceitar. No `server hello`, o servidor escolhe a suíte, devolve a parte pública dele e
+envia o certificado assinado. Cada lado combina a parte pública recebida com o próprio número
+secreto, sorteado para esta conexão, e os dois chegam ao mesmo segredo sem que ele passe pela
+rede. É o ECDHE no grupo X25519 que o `s_client` negociou: as partes públicas viajam na extensão
+`key_share`, e do segredo comum o TLS deriva as chaves do AES-GCM. Tudo cabe em uma ida e volta,
+por isso o slide fala em "1 RTT".
+
+![Handshake do TLS 1.3: o cliente envia o client hello com as suítes e os parâmetros do Diffie-Hellman, o servidor responde com o server hello, a suíte escolhida e a parte dele do Diffie-Hellman, e o cliente confere o certificado e gera a chave](img/etapa-05-tls13-handshake.png)
+
+*Figura 3: handshake do TLS 1.3 em uma ida e volta ("1 RTT"). "supported cipher suites" e
+"selected cipher suite" são as suítes oferecidas e a escolhida, e "DH key agreement protocol,
+parameters" é o grupo com a parte pública do Diffie-Hellman. À direita: (1) o cliente supõe o
+protocolo de acordo de chaves e lista as suítes que aceita; (2) o servidor escolhe o protocolo e a
+suíte e envia o certificado assinado; (3) o cliente confere o certificado, gera a chave e já pode
+fazer o pedido HTTPS. Fonte: J. F. Kurose e K. W. Ross, slides do capítulo 8 de "Computer
+Networking: A Top-Down Approach", 9.ª ed., Pearson, 2025, slide 8-72
+([PDF](https://www.sfu.ca/~ljilja/ENSC427/News/Kurose_Ross/Chapter_8_v9.0.pdf)). © J. F. Kurose e
+K. W. Ross; os autores liberam o uso dos slides com citação da fonte.*
+
+A Figura 4 junta o caminho de um pedido. Pela porta 80, o nginx só redireciona para HTTPS e
+publica a CRL em `/crl/`. Pela porta 443, ele negocia o TLS da ficha e repassa o pedido à app na
+porta 5000. No `/admin`, ele confere antes o certificado de cliente, e a app só recebe o pedido
+do admin válido.
+
+![O navegador fala com o nginx na porta 80, que redireciona para HTTPS e publica a CRL, e na porta 443, com TLS 1.3 e AES-GCM, que repassa à app na porta 5000; no /admin, sem certificado dá 403, com o descartavel revogado dá 400 e com o admin dá 200](img/etapa-05-caminho.png)
+
+*Figura 4: o caminho de um pedido do navegador até a app, com as três respostas do `/admin`.*

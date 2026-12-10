@@ -91,3 +91,12 @@ etapa 1 roda antes de qualquer chave ser gerada. Mesmo assim, o `git check-ignor
 `.gitignore` para cada um dos cinco caminhos testados, incluindo o `app/.env`: as chaves das etapas
 seguintes já nascem ignoradas. A verificação conferiu também que o README traz a tabela da Ficha 05
 e que nenhuma chave, `.p12` ou `.env` está versionado.
+
+A Figura 1 mostra como o repositório está organizado. As pastas `ca/`, `servidor/` e `app/`
+montam o laboratório; `scripts/`, `falhas/`, `tests/` e `caderno/` rodam e registram as etapas e
+as falhas; o `README.md` e a `docs/` explicam o projeto. As chaves, o `admin.p12`, o `app/.env` e
+os arquivos cifrados nascem nas pastas da última faixa, que o `.gitignore` deixa fora do Git.
+
+![Três grupos de pastas: o laboratório (ca/, servidor/, app/ e compose.yaml), testes e evidências (scripts/, falhas/, tests/ e caderno/) e documentação (README.md e docs/); abaixo, as pastas geradas na máquina e fora do Git: ca/raiz/, ca/intermediaria/, ca/clientes/, servidor/certs/, app/.env e app/dados/](img/etapa-01-repositorio.png)
+
+*Figura 1: as pastas do repositório e o que o `.gitignore` deixa fora do Git.*

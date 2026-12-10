@@ -156,3 +156,10 @@ intermediária, emitido pela raiz.
 Neste laboratório, a máquina do usuário e a CA são o mesmo computador. O `emitir_cliente.sh`
 separa os dois lados: a chave nasce em `ca/clientes/` e só a CSR é assinada pela CA.
 
+A Figura 1 mostra os dois certificados lado a lado. Os dois têm chave ECDSA P-256 e assinatura RSA
+da intermediária; o que muda é o uso, a validade e o caminho de cada um. O do servidor vai no
+`cadeia.pem` para o nginx, e o do admin vai no `admin.p12` para o navegador.
+
+![A RH Vertice Intermediaria emite dois certificados: o do servidor intranet.rh-vertice.lab, com os três SANs, serverAuth e 180 dias, e o do admin, com clientAuth, 60 dias e entregue no admin.p12](img/etapa-03-certificados.png)
+
+*Figura 1: os certificados do servidor e do admin emitidos nesta etapa.*

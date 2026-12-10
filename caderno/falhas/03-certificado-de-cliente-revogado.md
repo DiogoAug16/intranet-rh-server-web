@@ -145,9 +145,31 @@ O tempo curto vem do reload no próprio `revogar.sh`. A revogação vale no banc
 que o `openssl ca` termina, mas o nginx só a aplica quando lê o arquivo novo. Sem o reload, quem
 tivesse o certificado revogado continuaria entrando no `/admin`: revogar não basta, o servidor
 precisa ler a CRL nova. Um cliente que só baixa a CRL publicada por HTTP pode levar até os 7 dias
-do `Next Update` para ver a revogação ([etapa 4](../etapas/04-crl.md)).
+do `Next Update` para ver a revogação ([etapa 4](../etapas/04-crl.md)). A Figura 2 da etapa 4
+mostra a consulta à CRL passo a passo; aqui, quem consulta é o nginx, e o certificado conferido é
+o do admin.
+
+A Figura 1 mostra os dois momentos do laço. Antes do reload, o nginx confere o certificado do
+admin com a CRL que tem em memória, onde o número de série `...9DC7` ainda não aparece, e libera o
+`/admin`. Depois do reload, ele lê o `crl.pem` novo, encontra o número de série na lista e recusa
+com 400.
+
+![Duas linhas: antes do reload, o admin pede /admin com o certificado ...9DC7 e o nginx, com a CRL antiga em memória, responde 200; depois do reload, o nginx lê o crl.pem novo, encontra ...9DC7 na lista e responde 400](img/falha-03-crl-reload.png)
+
+*Figura 1: o mesmo pedido ao `/admin` antes e depois do reload do nginx, com os horários desta
+falha.*
 
 O certificado novo do admin tem outro número de série (`...9DCB`) e entrou no `/admin` com 200. O
 revogado (`...9DC7`) continua na CRL e continua recusado com 400. A revogação vale para aquele
 certificado, e não para a pessoa: o admin volta a entrar com um certificado novo, e o antigo,
 mesmo que alguém o tenha copiado, não abre mais o `/admin`.
+
+A Figura 2 mostra a mesma recusa no navegador. Com o certificado revogado no chaveiro, o `/admin`
+abre a página de erro do nginx: ele achou o número de série na CRL e recusou o certificado antes
+de repassar o pedido à app. A captura é de uma execução posterior desta falha, com outro
+certificado revogado (`...57F5`), e a resposta é a mesma.
+
+![Página de erro do nginx no navegador: 400 Bad Request, The SSL certificate error](img/falha-03-navegador-revogado.png)
+
+*Figura 2: o `/admin` aberto no navegador com o certificado revogado do admin. "The SSL certificate
+error" é a mensagem do nginx para um certificado de cliente recusado.*

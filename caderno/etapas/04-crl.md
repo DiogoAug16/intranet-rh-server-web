@@ -101,6 +101,30 @@ a CRL publicada. Esse cliente guarda a lista até o `Next Update`. No pior caso,
 logo depois de uma publicação, e ele só a vê na seguinte, até 7 dias depois (o intervalo entre
 `Last Update` e `Next Update`).
 
+A Figura 1 mostra o que o `revogar.sh` faz, em quatro passos, com a CRL que saiu desta etapa.
+Nesta execução, o reload do passo 4 falhou porque o nginx ainda não estava no ar; ele leu a CRL
+nova quando subiu, na etapa 5.
+
+![Quatro passos do revogar.sh: openssl ca -revoke marca o número de série, gerar_crl.sh gera a CRL válida por 7 dias, a CRL é publicada para o nginx e por HTTP, e o nginx recarrega; abaixo, a CRL com o número de série do descartavel e o openssl verify recusando com certificate revoked](img/etapa-04-revogacao.png)
+
+*Figura 1: a revogação do certificado `descartavel` passo a passo.*
+
+A Figura 2 mostra a consulta à CRL no caso mais comum, o do navegador conferindo um site. O
+cliente recebe o certificado do servidor com o número de série (passos 1 e 2), baixa a CRL da CA
+(3 e 4), procura o número de série na lista (5) e só conecta se ele não estiver lá (6). No
+projeto, os papéis se invertem no `/admin`: quem confere é o nginx, e o certificado conferido é o
+do cliente. O nginx não baixa a CRL a cada conexão; ele lê o arquivo `crl.pem` do disco, por isso
+a revogação vale quando ele recarrega.
+
+![Consulta à CRL em seis passos: o cliente pede a página, recebe o certificado com o número de série, pede a CRL à CA, recebe a lista, confere o certificado nela e conecta se ele não estiver revogado](img/etapa-04-crl.png)
+
+*Figura 2: como funciona a CRL. "Client" é o cliente, "Server" o servidor e "Certificate
+Authority" a CA. Passos: (1) o cliente pede a página ao servidor; (2) o servidor manda o
+certificado, com um número de série único; (3) o navegador pede a lista à CA ou a quem publica a
+CRL; (4) a CA manda a lista; (5) o navegador confere o certificado na CRL; (6) se ele não estiver
+na lista, o navegador conecta. Fonte: SectigoStore, [What Is a CRL? A Certificate Revocation List
+Explained](https://sectigostore.com/blog/what-is-a-crl-a-certificate-revocation-list-explained/).*
+
 Um intervalo de 1 dia reduziria essa janela, mas obrigaria a CA a assinar uma lista nova todo dia,
 com a senha da intermediária. Se a CRL vence sem ser renovada, o nginx passa a recusar todos os
 certificados de cliente, até os válidos. Com 7 dias, a renovação é semanal e sobra folga para

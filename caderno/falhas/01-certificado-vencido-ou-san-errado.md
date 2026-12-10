@@ -179,6 +179,14 @@ só aceita o certificado se as duas condições valem: a data da conexão está 
   certificado era `outro.rh-vertice.lab`, e a segunda condição falhou. Um certificado legítimo, emitido pela CA
   certa para outro nome, não serve para se passar por `intranet.rh-vertice.lab`.
 
+A Figura 1 resume as duas perguntas. O navegador pede a intranet, recebe o certificado e confere
+a data e o nome. Cada injeção derruba uma das perguntas, e cada uma tem o seu código de erro.
+
+![Navegador pede https://intranet.rh-vertice.lab e recebe o certificado; depois confere a validade, que falha no certificado vencido com NET::ERR_CERT_DATE_INVALID, e o nome no SAN, que falha no SAN errado com NET::ERR_CERT_COMMON_NAME_INVALID](img/falha-01-verificacoes.png)
+
+*Figura 1: as duas conferências que derrubaram os certificados da injeção, com as datas e o SAN
+usados nesta falha.*
+
 O `CN=intranet.rh-vertice.lab` do certificado com SAN errado não salvou a conexão: quando o
 certificado tem a extensão Subject Alternative Name, os clientes conferem só os nomes dela e
 ignoram o CN.

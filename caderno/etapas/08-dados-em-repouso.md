@@ -125,6 +125,13 @@ $$
 O contracheque tem 44 bytes e virou um `.bin` de $44 + 88 = 132$; o arquivo da verificação tem 34 e
 virou $34 + 88 = 122$. O `ls -l app/dados/arquivos/teste1/` mostra esses tamanhos.
 
+A Figura 1 mostra esse formato byte a byte. A `CHAVE_MESTRA` cifra a DEK, e a DEK, sorteada a cada
+upload, cifra o arquivo; cada cifragem leva o seu nonce e a sua tag.
+
+![O .bin de 132 bytes: nonce da DEK, 12 bytes, DEK cifrada com tag, 48, cifradas com a CHAVE_MESTRA; nonce do arquivo, 12, contracheque cifrado, 44, e tag do arquivo, 16, cifrados com a DEK](img/etapa-08-arquivo-bin.png)
+
+*Figura 1: o arquivo `.bin` do contracheque, com os 88 bytes fixos e os 44 do conteúdo.*
+
 O download do arquivo íntegro devolveu o texto original. Depois de inverter um bit do último byte,
 que faz parte da tag do GCM, a app recusou o download com status 500 e mostrou a página de erro
 com "Arquivo alterado ou corrompido, download bloqueado", sem entregar nenhum byte do conteúdo. A
@@ -133,3 +140,41 @@ verificação repetiu o teste com outro arquivo e chegou ao mesmo resultado.
 O GCM calcula a tag sobre o texto cifrado e, ao decifrar, recalcula e compara com a tag gravada.
 O bit invertido mudou a tag gravada, e as duas deixaram de bater. Se o bit invertido estivesse no
 texto cifrado, a tag recalculada mudaria e a comparação falharia do mesmo jeito.
+
+Outras três figuras mostram o esquema da app. A Figura 2 é o AES-GCM como o NIST o define. Do nonce
+("IV") sai o bloco inicial $J_0$; a partir dele, os contadores incrementados ("inc32") alimentam o
+modo contador ("GCTR"), que cifra o texto claro $P$ e gera o texto cifrado $C$. Em seguida, $C$,
+os dados associados $A$ e os tamanhos dos dois passam pelo GHASH, um cálculo com a chave $H$, que
+o AES deriva cifrando um bloco de zeros. O resultado é cifrado com $J_0$ e vira a tag $T$. Como
+a tag depende de cada bloco de $C$, inverter um bit em qualquer ponto do arquivo cifrado muda a
+tag recalculada, e o download falha.
+
+![Diagrama do GCM do NIST: IV vira J0, que passa por inc32 e GCTR para cifrar P em C; A, C e os tamanhos passam por GHASH com a chave H, e o resultado passa por GCTR e MSB para formar a tag T](img/etapa-08-gcm.png)
+
+*Figura 2: cifragem autenticada no GCM. $P$ é o texto claro, $C$ o texto cifrado, $A$ os dados
+associados (a app não usa), $0^v$ e $0^u$ os zeros de preenchimento, $[\mathrm{len}(A)]_{64}$ e
+$[\mathrm{len}(C)]_{64}$ os tamanhos, "CIPH" o AES com a chave $K$, "MSB" o corte da tag no tamanho
+pedido e $T$ a tag. Fonte: NIST,
+[SP 800-38D](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf),
+Figura 3. Domínio público, como trabalho do governo dos EUA.*
+
+As Figuras 3 e 4 mostram a cifragem em envelope como a documentação do Google Cloud a descreve. No
+upload (Figura 3), a aplicação cifra os dados com a DEK, a KEK cifra a DEK ("wrapped DEK"), e o
+armazenamento guarda os dados cifrados junto com a DEK cifrada. No download (Figura 4), a DEK
+cifrada vai até a KEK, volta decifrada e decifra os dados. A app faz o mesmo, com uma diferença: a
+KEK é a `CHAVE_MESTRA` do `app/.env`, dentro da própria app, enquanto no Google Cloud ela fica num
+serviço à parte, o KMS, e nunca sai de lá.
+
+![Upload na cifragem em envelope: a aplicação cifra os dados com a DEK, o armazenamento guarda os dados com a DEK cifrada, e a KEK fica no KMS](img/etapa-08-envelope-upload.png)
+
+*Figura 3: upload na cifragem em envelope. "Application" é a aplicação, "Encrypt data chunk with
+DEK" é cifrar os dados com a DEK, "Wrapped DEK" a DEK cifrada, "Storage system" o armazenamento e
+"KEK stored in KMS" a chave mestra guardada no KMS. Fonte: Google Cloud,
+[Envelope encryption](https://docs.cloud.google.com/kms/docs/envelope-encryption), licença
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).*
+
+![Download na cifragem em envelope: o armazenamento pede ao KMS para decifrar a DEK, recebe a DEK decifrada e devolve os dados decifrados à aplicação](img/etapa-08-envelope-download.png)
+
+*Figura 4: download na cifragem em envelope. "Request for data" é o pedido dos dados, "Request for
+unwrapping DEK" o pedido para decifrar a DEK, "Return unwrapped DEK" a DEK decifrada devolvida, e
+"Return decrypted data" os dados decifrados devolvidos. Mesma fonte e licença da Figura 3.*

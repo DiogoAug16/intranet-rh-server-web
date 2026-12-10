@@ -84,7 +84,39 @@ MD5, levou 0,006 s. Com salt, a mesma senha gera um hash diferente em cada usuá
 precisa de uma passada para cada um. No Argon2id, uma passada leva 2,7 h (o script usa a taxa sem
 arredondar), e os 10 usuários da base levariam 27 h.
 
+A Figura 1 mostra o ataque com os números desta falha. O atacante calcula o hash de cada palavra
+do dicionário e compara com os hashes da base. Sem salt, uma passada serve para os 10 usuários; no
+Argon2id, cada tentativa custa 512 MiB e o salt obriga uma passada por usuário.
+
+![Fluxo do ataque de dicionário: 20 mil senhas comuns, hash de cada palavra, comparação com os hashes de 10 usuários; MD5 ou SHA-256 sem salt fazem mais de 3,6 milhões de tentativas por segundo e acham 10 de 10 senhas em até 0,006 s; Argon2id com salt faz 2,1 tentativas por segundo, 2,7 h por usuário](img/falha-05-dicionario.png)
+
+*Figura 1: o ataque de dicionário contra a base sem salt e contra o Argon2id da app.*
+
+A Figura 2 mostra a diferença. Dois usuários com a mesma senha: sem salt, os hashes saem iguais,
+e quem quebra um quebra os dois; com um salt diferente para cada um, os hashes saem diferentes.
+Na app é o que acontece com `teste1` e `teste2`, que usam a mesma senha e têm hashes Argon2id
+diferentes (etapa 6).
+
+![Tabela com quatro usuários e a mesma senha p4s5w3rdz: sem salt, os dois hashes são iguais, f4c31aa; com os salts et52ed e ye5sf8, os hashes são diferentes, lvn49sa e z32i6t0](img/falha-05-salt.png)
+
+*Figura 2: a mesma senha sem salt e com salt. "Password" é a senha, "Salt" o salt e "Hash" o
+resultado; os valores são ilustrativos. Fonte: Auth0,
+[Adding Salt to Hashing: A Better Way to Store Passwords](https://auth0.com/blog/adding-salt-to-hashing-a-better-way-to-store-passwords/).*
+
 MD5 e SHA-256 ficaram com taxas parecidas, e o SHA-256 saiu até um pouco mais rápido. Nos dois
 casos, o tempo do laço em Python pesa mais que o cálculo do hash, então a comparação que importa
 nesta falha é a ordem de grandeza contra o Argon2id.
 
+A Figura 3 mostra o mesmo efeito numa escala maior. A Hive Systems estimou quanto tempo uma senha
+resiste quando ela já vazou antes, usa palavras de dicionário ou é reutilizada em outro site: em
+todas as combinações de tamanho e tipo de caractere, a resposta é "na hora". O atacante testa
+primeiro as senhas conhecidas, e a senha certa aparece entre as primeiras tentativas. Foi o que
+aconteceu aqui, com as 10 senhas dentro do dicionário de 20 mil. O Argon2id deixa cada tentativa
+cara, e o dicionário inteiro levaria 2,7 h por usuário, mas uma senha que está nas listas continua
+ao alcance do atacante.
+
+![Tabela com o tempo para quebrar senhas vazadas, de dicionário ou reutilizadas: "Instantly" em todas as células, de 4 a 18 caracteres e em todos os tipos de caractere](img/falha-05-hive-dicionario.png)
+
+*Figura 3: tempo para quebrar uma senha que já vazou, usa palavras de dicionário ou é reutilizada
+entre sites, por número de caracteres ("Number of Characters") e tipo de caractere. "Instantly"
+quer dizer na hora. Fonte: Hive Systems, [Are Your Passwords in the Green? (2025)](https://www.hivesystems.com/blog/are-your-passwords-in-the-green-2025). © Hive Systems.*

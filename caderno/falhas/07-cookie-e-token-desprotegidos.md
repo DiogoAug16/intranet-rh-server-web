@@ -216,6 +216,21 @@ saber a senha. O `Secure` impede o navegador de mandar o cookie por HTTP, então
 alguém abrir um link `http://` para o site. O `HttpOnly` esconde o cookie do JavaScript da página, o
 que tira dele um script injetado por XSS.
 
+A Figura 3 mostra por que o cookie copiado basta. O usuário faz login (1) e o servidor entrega o
+token (2), sem pedir a senha de novo nos próximos pedidos. O atacante apresenta a cópia (3), e o
+servidor valida o token (4), porque ele é legítimo: foi o próprio servidor que o assinou. Os dois
+entram (5). O HMAC não impede esse ataque, já que a assinatura do token copiado confere; o que
+impede é o token não vazar, com TLS e o `Secure`, e expirar, com o `Max-Age`.
+
+![Fluxo do roubo de sessão: o usuário se autentica e recebe o token; o atacante reapresenta a cópia, o servidor valida o token e libera o acesso aos dois](img/falha-07-token-roubado.png)
+
+*Figura 3: como o token de sessão vira a identidade do usuário. "Authenticate" é a autenticação
+("Password + MFA", senha e segundo fator; na app, só a senha), "Token issued" o token entregue
+("Server stops asking", o servidor para de pedir a senha), "Replay" a reapresentação da cópia
+roubada ("Presents stolen copy"), "Server validates the token" a validação, e "Access granted to
+both" o acesso liberado aos dois ("Possession of the token = identity", ter o token é ser o
+usuário). Fonte: Sysdig, [Session Hijacking: How It Works and How to Stop It](https://www.sysdig.com/learn-cloud-native/session-hijacking).*
+
 O token é um JSON em base64, que é só uma codificação: `eyJ1c3VhcmlvIjogInRlc3RlMSIs...` decodifica
 para `{"usuario": "teste1", "exp": 1796530924}`. Qualquer um troca o usuário e codifica de novo, e o
 `falha7_token.py` fez isso. A assinatura é o que impede a troca. No login, a app calcula o
