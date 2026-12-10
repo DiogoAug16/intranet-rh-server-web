@@ -48,5 +48,5 @@ crédito e a licença.
 
 A Figura 2 da falha 6 não é de terceiros: o
 [`falhas/falha6_imagem.py`](../../falhas/falha6_imagem.py) a gera com o AES-GCM do projeto.
-Também são nossos os diagramas feitos com os valores do projeto: a Figura 1 das falhas 1 a 5 e das
-etapas 1, 2, 3, 4, 6 e 8, a Figura 2 da etapa 7 e a Figura 4 da etapa 5.
+Também são nossos os diagramas feitos com os valores do projeto: a Figura 1 das falhas 2 a 5 e das
+etapas 1, 2, 3, 4, 6 e 8, a Figura 2 da etapa 7, a Figura 3 da falha 1 e a Figura 4 da etapa 5.

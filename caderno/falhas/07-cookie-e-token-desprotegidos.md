@@ -220,7 +220,9 @@ A Figura 3 mostra por que o cookie copiado basta. O usuário faz login (1) e o s
 token (2), sem pedir a senha de novo nos próximos pedidos. O atacante apresenta a cópia (3), e o
 servidor valida o token (4), porque ele é legítimo: foi o próprio servidor que o assinou. Os dois
 entram (5). O HMAC não impede esse ataque, já que a assinatura do token copiado confere; o que
-impede é o token não vazar, com TLS e o `Secure`, e expirar, com o `Max-Age`.
+impede é o token não vazar, com TLS e o `Secure`, e vencer, com o `exp` que o servidor confere
+dentro do token. O `Max-Age` só faz o navegador da vítima apagar o cookie; quem copiou o token
+ignora esse atributo.
 
 ![Fluxo do roubo de sessão: o usuário se autentica e recebe o token; o atacante reapresenta a cópia, o servidor valida o token e libera o acesso aos dois](img/falha-07-token-roubado.png)
 

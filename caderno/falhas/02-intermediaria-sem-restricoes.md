@@ -178,9 +178,9 @@ No reteste, com a cadeia de volta à intermediária da etapa 3, a validação es
 nos clientes comuns e nos estritos.
 
 A Figura 2 é a cadeia de três níveis do projeto: raiz, intermediária e certificado do servidor.
-O `pathlen:0` da intermediária garante que a cadeia pare no terceiro nível. Sem ele, quem tivesse
-a chave da intermediária fraca poderia criar um nível a mais, uma sub-CA própria entre a
-`RH Vertice Intermediaria` e o certificado final, e os certificados dessa sub-CA também chegariam
+O `pathlen:0` da intermediária garante que a cadeia pare no terceiro nível. Sem ele, como na
+`Intermediaria Fraca`, quem tivesse a chave da intermediária poderia criar um nível a mais, uma
+sub-CA própria entre ela e o certificado final, e os certificados dessa sub-CA também chegariam
 à `RH Vertice Raiz`.
 
 ![Visualizador de certificados do Chrome para intranet.rh-vertice.lab: RH Vertice Raiz, abaixo RH Vertice Intermediaria e abaixo intranet.rh-vertice.lab](../etapas/img/etapa-02-hierarquia-intranet.png)
